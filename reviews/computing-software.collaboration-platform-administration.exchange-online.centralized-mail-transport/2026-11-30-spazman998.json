@@ -1,0 +1,92 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.collaboration-platform-administration.exchange-online.centralized-mail-transport",
+    "version": "2",
+    "sha256": "025dd8efa08b6dc7fda9b044606988e23694581af86b71c369e46d6ac989885a"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-11-30",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/exchange/exchange-online",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "cb47e0b702b33ce5c461a7fd7fa87cbb34fff60793010d607da70a36fbb7faa4"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/exchange/exchange-online-powershell",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "b12cb8e0fe11eb247fb6376f91e26a09a2444af01b3abc5946ec275c1398e582"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Route outbound internet mail via on-premises for compliance appliances.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'centralized', 'outbound', 'on-prem' and 'compliance' have 0 hits on both listed pages; the Exchange Online overview fetched describes the cloud service and admin centers only, so this routing behaviour is covered by no listed source."
+    },
+    {
+      "claim": "HCW option 'Centralized Mail Transport' routes cloud mail out through on-premises send connector.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'centralized' and 'hybrid' have 0 hits on both listed pages; the unlisted learn.microsoft.com/en-us/exchange/transport-options page fetched for context (200) states centralized mail transport routes all mail from Exchange Online senders through the on-premises organization before delivery to the internet, so the skill should cite it."
+    },
+    {
+      "claim": "Cloud outbound connector uses smart host and TLS.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'smart host' and 'tls' have 0 hits on both listed pages; even the Exchange connectors article fetched for context (use-connectors-to-configure-mail-flow) mentions TLS but never 'smart host', so no listed source covers this."
+    },
+    {
+      "claim": "hybrid servers must be sized for all mail.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'sized', 'sizing' and 'capacity' have 0 hits on both listed pages; this impact statement is covered by no listed source."
+    },
+    {
+      "claim": "Disable when the on-prem appliance retires.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "the only 'disable' on either listed page is the PowerShell article-index entry 'enable or disable access to exchange online powershell'; 'retire' and 'appliance' have 0 hits, so no listed source covers disabling CMT."
+    },
+    {
+      "claim": "Creates a single point of failure on premises.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'single point' has 0 hits on both listed pages; this gotcha is practitioner guidance not stated by either source."
+    },
+    {
+      "claim": "Mail loops if connectors and accepted domains disagree.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'loop' and 'accepted domain' have 0 hits on both listed pages; the PowerShell page's single 'connector' hit is a generic sentence about configuring mail flow rules and connectors."
+    },
+    {
+      "claim": "Message trace shows hops via the on-premises connector.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'trace' has 0 hits on both listed pages; message trace is documented on learn.microsoft.com/en-us/exchange/monitoring/trace-an-email-message (fetched today, 200), which is not a listed source."
+    }
+  ],
+  "coverage": "I took every concrete claim in the skill body - the Goal's route-outbound-internet-mail-via-on-premises behaviour, the HCW 'Centralized Mail Transport' routing claim, the smart-host-and-TLS outbound-connector claim, the hybrid-server sizing impact, the disable-when-the-appliance-retires step, both Gotchas (single point of failure on premises, mail loops from connector/accepted-domain disagreement) and the Message trace self-check - and checked each against both listed sources fetched today (both 200); the skill contains no commands, flags, numbers or limits beyond these eight statements.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but every claim is unverifiable because both listed sources are generic landing pages: the Exchange Online overview describes the cloud service, admin centers and EAC access, and the Exchange Online PowerShell page is an article index; neither mentions centralized mail transport, hybrid routing, HCW, smart hosts, TLS, sizing, mail loops or message trace. A fix PR should bump version and replace or extend sources with pages that actually document the feature: the hybrid transport options article (https://learn.microsoft.com/en-us/exchange/transport-options, fetched today, 200) for the Goal, HCW and routing claims (it states centralized mail transport routes all mail from Exchange Online senders through the on-premises organization before delivery to the internet), and the message trace article (https://learn.microsoft.com/en-us/exchange/monitoring/trace-an-email-message, fetched today, 200) for the self-check line; the smart-host-and-TLS claim needs a connector-configuration source (the use-connectors-to-configure-mail-flow page I fetched mentions TLS but never 'smart host'), and the sizing, single-point-of-failure, mail-loop and retire-when-appliance-retires statements appear to be practitioner guidance that no Microsoft overview page states, so trim or reword them so every remaining sentence is checkable against a cited page.",
+  "attestation_sha256": "5e0c9213a57f68fb8d17116c16291a971bf51ae9c7d47e4a0b2ba7387162fa1c"
+}
