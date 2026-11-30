@@ -1,0 +1,161 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.it-support-helpdesk.device-provisioning.leaver-mailbox-and-onedrive-retention",
+    "version": "3",
+    "sha256": "6ac001711eba172faaabb0bf6e01efc4637fe73cf2d4562b1cf0ec52b1290f3f"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-11-30",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/admin/email/convert-user-mailbox-to-shared-mailbox",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "d7d782b21466adf267a6aa4ea316fa85796299c4837e6b91fd630070509b5628"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/purview/inactive-mailboxes-in-office-365",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "68b276e5518f996b32bd68014a39968f0c757203b535f30370aae4411ce44710"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/sharepoint/retention-and-deletion",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "94af68b974e4ece520a8fb0133c70303961fa5519fbd50a25ee6e575e1133948"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Set-Mailbox -Identity jsmith -Type Shared",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/microsoft-365/admin/email/convert-user-mailbox-to-shared-mailbox",
+      "evidence_quote": "you can use the Exchange Management Shell to change a user mailbox to a shared mailbox on-premises. For example, Set-Mailbox -Identity mailbox1@contoso.com -Type Shared",
+      "note": "The page documents this cmdlet form only in an on-premises/hybrid note; no listed source shows Exchange Online running Set-Mailbox -Type Shared."
+    },
+    {
+      "claim": "grant FullAccess/SendAs to the manager",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'fullaccess' and 'send as' have 0 hits across all three fetched pages; shared-mailbox permission granting is covered by no listed source."
+    },
+    {
+      "claim": "remove the licence afterwards (shared mailboxes under 50 GB without archive/hold do not need one)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/microsoft-365/admin/email/convert-user-mailbox-to-shared-mailbox",
+      "evidence_quote": "After converting the user mailbox to a shared mailbox, you can remove the license from the user's account",
+      "note": "The quote covers licence removal after conversion; the parenthetical is also on the page: 'Without a license, shared mailboxes are limited to 50 GB', and holds/archives need a licence per the litigation-hold sentence."
+    },
+    {
+      "claim": "Apply a retention policy or litigation hold **before** deleting the user",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/purview/inactive-mailboxes-in-office-365",
+      "evidence_quote": "But if a hold is applied to the mailbox prior to deleting the Microsoft 365 account, the mailbox will be converted into an inactive mailbox",
+      "note": "The page names both hold types: 'applying a Microsoft 365 retention policy or retention labels' and 'Litigation hold remains supported as an alternative method'."
+    },
+    {
+      "claim": "the mailbox becomes **inactive** and is kept with no licence",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Purview page confirms 'the mailbox will be converted into an inactive mailbox' when a hold precedes deletion, but 'licens' has 0 hits on it and no listed source states the no-licence part of the claim."
+    },
+    {
+      "claim": "Set-MailboxAutoReplyConfiguration -Identity jsmith -AutoReplyState Enabled -ExternalMessage",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'autoreply', 'auto-reply' and 'auto reply' have 0 hits on all three fetched pages; the auto-reply cmdlet is documented in Exchange cmdlet references, not the listed sources."
+    },
+    {
+      "claim": "forwarding outside the org is often blocked",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'forward' has 0 hits on all three fetched pages; no listed source covers external forwarding being blocked."
+    },
+    {
+      "claim": "OneDrive is kept for the retention period (default 30 days,",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/sharepoint/retention-and-deletion",
+      "evidence_quote": "The default retention period for OneDrive is also 30 days, but you can change this in the SharePoint admin center",
+      "note": ""
+    },
+    {
+      "claim": "configurable in SharePoint admin center > Settings > OneDrive retention",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/sharepoint/retention-and-deletion",
+      "evidence_quote": "The default retention period for OneDrive is also 30 days, but you can change this in the SharePoint admin center",
+      "note": "The page says to change the period 'in the SharePoint admin center' and links 'Set the OneDrive retention for deleted users'; the exact 'Settings > OneDrive retention' menu path is not on this page."
+    },
+    {
+      "claim": "the manager\n  gets access by email",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/sharepoint/retention-and-deletion",
+      "evidence_quote": "If a manager is specified for the deleted user, the manager receives an email telling them that they have access to the OneDrive",
+      "note": "The page also states 'the user's manager is automatically given access to the user's OneDrive'."
+    },
+    {
+      "claim": "Retention policies in Purview keep content beyond that if required",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/sharepoint/retention-and-deletion",
+      "evidence_quote": "content included for OneDrive retention could be deleted before 30 days or retained for longer than the OneDrive retention period",
+      "note": "The page says Microsoft 365 retention settings 'always take precedence to the standard OneDrive deletion process'."
+    },
+    {
+      "claim": "Disable sign-in and revoke sessions",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'revoke' has 0 hits on all three pages; the convert page only says to 'take additional steps to make sure that they cannot log in anymore' and the OneDrive page mentions 'blocking the user from signing in' only to say it does not start OneDrive cleanup."
+    },
+    {
+      "claim": "deleted users are recoverable for 30 days",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/purview/inactive-mailboxes-in-office-365",
+      "evidence_quote": "You can still recover the corresponding user account for a 30-day period",
+      "note": "The OneDrive page adds 'The deleted user appears in the Microsoft 365 admin center for 30 days'."
+    },
+    {
+      "claim": "Removing the licence before conversion or hold can start mailbox deletion after the\n  grace period",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The convert page requires a licence before conversion ('Otherwise, you won't see the option to convert the mailbox') but 'grace' has 0 hits on all three pages; no listed source describes mailbox deletion after a grace period."
+    },
+    {
+      "claim": "Mailboxes with an archive or over 50 GB still need a licence as shared",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/microsoft-365/admin/email/convert-user-mailbox-to-shared-mailbox",
+      "evidence_quote": "Without a license, shared mailboxes are limited to 50 GB",
+      "note": "The quote covers the over-50 GB case; the same page covers archive and hold licences ('Exchange Online Archiving add-on license', 'To put an In-Place Hold or a Litigation Hold on a shared mailbox, you must assign an Exchange Online Plan 2 license')."
+    },
+    {
+      "claim": "Litigation hold requires an appropriate licence while the user is licensed",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The convert page requires a licence only to hold a shared mailbox; the Purview inactive-mailbox page never mentions licences ('licens' 0 hits), so the user-mailbox litigation-hold licence claim has no listed source."
+    },
+    {
+      "claim": "Get-Mailbox -InactiveMailboxOnly`\nlists the mailbox where a hold was used",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'get-mailbox' and 'inactivemailboxonly' have 0 hits on all three fetched pages; the cmdlet is documented on other Microsoft pages such as create-an-inactive-mailbox, not the listed sources."
+    }
+  ],
+  "coverage": "I took every command, flag, number, limit and behaviour in the skill body - the Set-Mailbox, Set-MailboxAutoReplyConfiguration and Get-Mailbox commands with their flags, both 50 GB licence conditions, the hold-before-delete and inactive-mailbox behaviour, the OneDrive default 30-day retention with its SharePoint admin center configurability and manager access by email, Purview retention beyond the default, 30-day user recoverability, the FullAccess/SendAs grant, the disable-sign-in and external-forwarding steps, and all three Gotchas (licence removal before conversion, archive/50 GB licensing, litigation-hold licensing) - and checked each against all three listed sources fetched today, all returning 200; the frontmatter description and the Verify line's restated outcomes were not treated as separate claims.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but eight claims have no support in the listed sources, so a fix PR should bump version and either add sources or trim the skill: cite the Exchange litigation-holds page for 'Litigation hold requires an appropriate licence', a create-an-inactive-mailbox page for 'Get-Mailbox -InactiveMailboxOnly' and the inactive-mailbox no-licence statement (the Purview overview fetched here never mentions licences), the remove-a-former-employee page linked from the convert page for disabling sign-in, session revocation, the licence-removal grace period and the auto-reply/forwarding guidance, sharepoint/set-retention for the exact 'Settings > OneDrive retention' path, and shared-mailbox permission docs for FullAccess/SendAs; note also that the convert page documents Set-Mailbox -Type Shared only for the on-premises Exchange Management Shell.",
+  "attestation_sha256": "c5d32739d9a39ffaa587877c13299e0c893589b048e2179a09ffafc0de3b75b1"
+}
