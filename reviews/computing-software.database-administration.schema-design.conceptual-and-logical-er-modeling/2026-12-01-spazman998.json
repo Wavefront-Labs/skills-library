@@ -1,0 +1,190 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.database-administration.schema-design.conceptual-and-logical-er-modeling",
+    "version": "2",
+    "sha256": "fd0b1033a146317f5345338a2840cbc1f0f2f3c0cbb9b8d3071712fc651f666c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://dbml.dbdiagram.io/docs/",
+      "fetched_at": "2026-12-01T21:33:48Z",
+      "http_status": 200,
+      "content_sha256": "014d4bc70a6b115d5eb00df1fd1ac901a2506fa04775d1abd3cbde6261c73c22"
+    },
+    {
+      "url": "https://mermaid.js.org/syntax/entityRelationshipDiagram.html",
+      "fetched_at": "2026-12-01T21:33:48Z",
+      "http_status": 200,
+      "content_sha256": "9e9c919d4d679e7dacf7e6f89edf17e7b16db4e5c2c48bdbcab84463ada16afb"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Run conceptual, logical and physical data modeling: entities, relationships, cardinality and optionality in ER diagrams, then map to tables, keys and constraints.",
+      "verdict": "confirmed",
+      "source_url": "https://mermaid.js.org/syntax/entityRelationshipDiagram.html",
+      "evidence_quote": "ER diagrams can be used for various purposes, ranging from abstract logical models devoid of any implementation details, through to physical models of relational database tables.",
+      "note": "The Mermaid quote states the ER-diagram range the description claims; the keys-and-constraints detail is further supported by the DBML docs, which cover constructs that define database structure and map directly to SQL output and foreign key constraints."
+    },
+    {
+      "claim": "Entities, relationships, key business rules; no attributes beyond identifiers",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Covered only by the O'Reilly source, which returned HTTP 403 Forbidden to both the web fetch tool and attest.py's own refetch fetcher, so the conceptual-level contents could not be checked."
+    },
+    {
+      "claim": "All attributes, keys, cardinality/optionality, normalised to 3NF; DBMS-independent",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 3NF normalisation claim would be covered by the blocked O'Reilly source; no listed source states it."
+    },
+    {
+      "claim": "Tables, types, indexes, partitions, constraints for a specific engine",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Covered only by the blocked O'Reilly source; the Mermaid docs go only as far as physical models of relational database tables."
+    },
+    {
+      "claim": "Running the conceptual session (Hernandez-style)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The attribution to Hernandez could only be checked on the O'Reilly page (URL slug database-design-for), which returned HTTP 403 to both fetchers."
+    },
+    {
+      "claim": "Interview users; collect nouns (candidate entities) and verbs (relationships) from forms, reports, and process descriptions.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Hernandez methodology claim; the only covering source (O'Reilly) returned HTTP 403 to both fetchers."
+    },
+    {
+      "claim": "For each relationship ask two questions both ways: \"Can a customer have more than one order?\" (cardinality) and \"Must every order have a customer?\" (optionality).",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The two-questions technique is Hernandez material; the only covering source (O'Reilly) returned HTTP 403 to both fetchers."
+    },
+    {
+      "claim": "Record business rules as you go (\"an order needs at least one line\", \"a product may be discontinued but stays on old invoices\").",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Hernandez methodology claim; the only covering source (O'Reilly) returned HTTP 403 to both fetchers."
+    },
+    {
+      "claim": "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ ORDER_LINE : contains\n  PRODUCT ||--o{ ORDER_LINE : \"appears in\"",
+      "verdict": "confirmed",
+      "source_url": "https://mermaid.js.org/syntax/entityRelationshipDiagram.html",
+      "evidence_quote": "CUSTOMER ||--o{ ORDER : places ORDER ||--|{ LINE-ITEM : contains CUSTOMER }|..|{ DELIVERY-ADDRESS : uses",
+      "note": "The docs' own first example contains the skill's first line verbatim and the same statement shape for the other two lines, which use the skill's own entity names."
+    },
+    {
+      "claim": "`||` exactly one, `o|` zero or one, `|{` one or many, `o{` zero or many.",
+      "verdict": "confirmed",
+      "source_url": "https://mermaid.js.org/syntax/entityRelationshipDiagram.html",
+      "evidence_quote": "|o o| zero or one || || exactly one }o o{ zero or more (no upper limit) }| |{ one or more (no upper limit)",
+      "note": "The quote is the docs' cardinality table, which lists both marker orientations per row; the skill's forms match the right-side markers, and one-or-many and zero-or-many are documented aliases. The docs also state Mermaid uses the most popular crow's foot notation."
+    },
+    {
+      "claim": "Attributes per entity, each atomic (1NF); identify candidate keys.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 1NF atomicity claim would be covered by the blocked O'Reilly source; no listed source states it."
+    },
+    {
+      "claim": "Resolve many-to-many into associative entities (ORDER_LINE).",
+      "verdict": "confirmed",
+      "source_url": "https://mermaid.js.org/syntax/entityRelationshipDiagram.html",
+      "evidence_quote": "But when this many-to-many relationship is resolved into two one-to-many relationships, we observe that a NAMED-DRIVER cannot exist without both a PERSON and a CAR",
+      "note": "The docs state the many-to-many resolution into two one-to-many relationships; the term associative entity itself appears in no listed source, but the resolution behaviour is stated."
+    },
+    {
+      "claim": "Normalise to 3NF; record deliberate denormalisation as a physical decision later.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Covered only by the blocked O'Reilly source; no listed source mentions 3NF or denormalisation."
+    },
+    {
+      "claim": "Attribute specifications: domain, allowed values, nullability, default, source.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The full attribute-specification list would be covered by the blocked O'Reilly source; the DBML docs cover only the nullability and default items (column settings null or not null, and default)."
+    },
+    {
+      "claim": "Subtypes/supertypes (party → person/organisation): choose single table, table per type, or table per concrete class at physical level.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Covered only by the blocked O'Reilly source; no listed source mentions subtypes or supertypes."
+    },
+    {
+      "claim": "Entity → table; identifier → PK (surrogate or natural) + UNIQUE alternates.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The entity-to-table mapping rule would be covered by the blocked O'Reilly source; the DBML docs show pk and unique column settings but make no such mapping statement."
+    },
+    {
+      "claim": "Relationship 1:N → FK on the N side with NOT NULL if mandatory; 1:1 → FK with UNIQUE; M:N → junction table.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The mapping rules would be covered by the blocked O'Reilly source; the DBML docs confirm only that relationships are used to define foreign key constraints between tables, not the N-side placement, NOT NULL, UNIQUE or junction-table specifics."
+    },
+    {
+      "claim": "Business rules → CHECK, FK actions, triggers, or application logic (documented).",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The full rule would be covered by the blocked O'Reilly source; the DBML docs cover only the CHECK and FK-action items (check expressions and delete/update referential actions), not triggers or application logic."
+    },
+    {
+      "claim": "Diagram as code keeps models versioned: DBML (dbdiagram.io), Mermaid `erDiagram`, PlantUML;",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this: the DBML page documents DBML syntax on the dbdiagram.io docs domain (title DBML Syntax — Core Database Markup) and the Mermaid page documents erDiagram and mentions PlantUML compatibility, but neither page claims these tools keep models versioned as diagram-as-code."
+    },
+    {
+      "claim": "reverse-engineer existing databases with SchemaSpy, DBeaver ER diagrams, `pg_dump -s` into dbdiagram imports.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's only command and flag: the fetched DBML docs page contains no occurrence of import, pg_dump, SchemaSpy or DBeaver, and PostgreSQL's pg_dump -s behaviour is covered by none of the three listed sources."
+    },
+    {
+      "claim": "Walk the diagram with business users using concrete examples (one real customer's orders);",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verification practice from the blocked O'Reilly source; no listed source states it."
+    },
+    {
+      "claim": "every report requirement can be answered by a query path through the model.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verification practice from the blocked O'Reilly source; no listed source states it."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every concrete statement: the frontmatter description, all three rows of the levels table, the conceptual-session heading and its three steps, the Mermaid example block and its cardinality-symbol meanings, all five logical-model bullets, all three physical-mapping bullets, the tooling paragraph including the skill's only command and flag (pg_dump -s), and both verify sentences; the O'Reilly source returned HTTP 403 to both the web fetch tool and attest.py's own fetcher, so claims covered only by it are marked gated, and the two tooling claims that no listed source covers are unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "The two unverifiable tooling claims need sources: add the PostgreSQL pg_dump reference for the -s schema-only flag, dbdiagram.io import documentation plus SchemaSpy/DBeaver pages for the reverse-engineering sentence, and a page that actually states the diagram-as-code versioning claim for DBML, Mermaid erDiagram and PlantUML. The O'Reilly URL returns HTTP 403 to both the review fetcher and attest.py's refetch, gating 16 of 22 claims (the Hernandez methodology, the three-level contents, 3NF, subtypes and the physical-mapping rules); replace or supplement it with a fetchable source stating the author and methodology so a future review can check them. Everything checkable passed: the Mermaid erDiagram syntax, cardinality notation, example line and many-to-many resolution were confirmed and nothing was contradicted.",
+  "attestation_sha256": "fd66dba0722ca7bb956179dc0622635a0b24a32edcba1feb45a780286b682634"
+}
