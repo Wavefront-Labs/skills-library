@@ -1,0 +1,58 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.mainframe-zos.sdsf-operations",
+    "version": "2",
+    "sha256": "a685dde01b155824b9e70f19fa641d1b08925e97dbe0e9a2a17c6eaabcc64d00"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [],
+  "claims": [
+    {
+      "claim": "`ST` status, `H` held output, `DA` active jobs, `LOG` syslog, `I` initiators",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Panel commands. All four listed URLs return 403 Forbidden to the checker's wavefront-attest/1 fetcher on each of three retries (a browser User-Agent is 403 too), and to the web fetch tool they are JavaScript-rendered shells whose only static text is the page title, so no evidence quote can be taken from any of them and the SDSF documentation lives behind the blocked www.ibm.com domain. The z/OS 3.2 SDSF User's Guide (SC27-9028-70, not a listed source, read as the PDF the same domain serves) confirms ST as the Status panel ('The Status panel allows you to display information about jobs, started tasks, and TSO users on the JES queues', accessed 'with the ST command from any SDSF panel'), H as the Held Output panel ('The Held Output panel shows the user information about SYSOUT data sets for jobs, started tasks, and TSO users on any held JES output queue'), DA as the Display Active Users panel showing 'jobs, users, started tasks, and initiators that are active in the sysplex', and LOG as 'The LOG command provides access to both the OPERLOG and the SYSLOG' - but it documents the I command as the Input Queue panel ('The Input Queue panel allows you to display information about jobs that are on the JES input queue, or that are executing') and a separate INIT command for initiators ('The INIT panel allows you to display information about JES-managed and WLM-managed initiators'), so the skill's 'I initiators' is factually wrong."
+    },
+    {
+      "claim": "prefix actions: `S` select, `P` purge, `C` cancel, `?` list datasets",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Prefix action characters. No listed source is readable: the z/OS root 403s the checker's fetcher and is a JavaScript shell to every other fetcher, and the CICS Transaction Server, Db2 for z/OS and RACF roots are topically unrelated products that never document SDSF. The z/OS 3.2 SDSF User's Guide's ST command action characters table (not a listed source) documents '? Display a list of the data sets for a job. (Access the Job Data Set panel.)', 'C Cancel a job. For JES3, also process output data sets.', 'P Cancel a job and purge its output' and 'S Display the data sets associated with the job' (with options to browse, edit or view those data sets, and the tip 'To see all files concatenated together, instead of a ?, enter S in the NP column. The JES2 job log is displayed.'), so P, C and ? match the skill exactly and S is a real action character that the guide words as displaying or browsing the job's output data sets rather than with the word select."
+    },
+    {
+      "claim": "`PREFIX`, `OWNER`, `SET DISPLAY` filter views",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Filter commands. The listed sources are blocked 403 shells with no readable text. The z/OS 3.2 SDSF User's Guide (not a listed source) documents PREFIX as 'Filter data by job name (primarily). You can use wild cards (% and *). PREFIX with no operands is the same as PREFIX *. You set a single value that filters all of the affected panels.' and OWNER as 'Filter data by owning user ID (primarily). You can use wild cards (% and *).' with the same single-value filtering, so those two are filters as the skill says - but SET DISPLAY is documented only as a way 'to see the number of filters as well as the values for other commands that control the information displayed: PREFIX, DEST, OWNER, and SORT', putting those values on the information line above the column headings, so SET DISPLAY displays filter and sort values rather than filtering views, and grouping it with the two filter commands is inaccurate."
+    },
+    {
+      "claim": "Operator commands via `/` prefix (`/D A,L`) if authorised",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Slash command entry. The listed sources are blocked 403 shells with no readable text. The guide's 'Issuing MVS or JES commands' section (not a listed source) states 'You can issue any MVS and JES command from the SDSF command line. Type a slash (/) followed by the command.' and uses the skill's exact example, 'As another example, /D A,L lists all active jobs in the system.', with responses 'displayed on the screen if they arrive within the delay interval' only 'If you have access to the ULOG panel and are authorized to an extended console', which matches the skill's 'if authorised' condition."
+    },
+    {
+      "claim": "a submitted job's JESMSGLG/JESJCL/JESYSMSG show completion codes",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verification behaviour. The listed sources are blocked 403 shells with no readable text. The z/OS 3.2 SDSF User's Guide (not a listed source) shows the Job Data Set panel reached with the ? action character listing a job's three JES2 data sets - JESMSGLG ('The JES2 messages log file'), JESJCL ('The JES2 JCL file') and JESYSMSG ('The JES2 system messages file') - and documents completion codes in the ST panel's RETCODE Max-RC column (values such as 'CC xxxx - Job ended normally') and the Job Step panel's Step-CC column; the job-end messages that carry the completion code are in JESMSGLG and JESYSMSG, while JESJCL is the interpreted JCL listing and does not itself show completion codes, so the claim is accurate for two of the three named data sets and the ST panel shows the code directly."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the five panel commands with their meanings (ST status, H held output, DA active jobs, LOG syslog, I initiators), the four prefix action characters (S select, P purge, C cancel, ? list datasets), the three filter commands (PREFIX, OWNER, SET DISPLAY), the slash-prefixed operator command with its /D A,L example and authorisation condition, and the JESMSGLG/JESJCL/JESYSMSG completion-code verification line - which is every command, flag, behaviour and example in the file, the description 'Working with spool' and the goal line being scope statements with no commands, flags or numbers and the draft disclaimer being a status note; I fetched all four listed sources with the web fetch tool and with the checker's own wavefront-attest/1 fetcher, and all four URLs (the z/OS, CICS Transaction Server and Db2 for z/OS product roots, and the z/OS RACF topic page, which redirects to zos/3.2.0) return 403 Forbidden to the checker's fetcher on each of three retries and also to a browser User-Agent, so none can be listed in sources, where it would fail check --refetch, and the sources array is empty for that reason; to the web fetch tool the same URLs return 200 but are JavaScript-rendered shells whose only extractable text is the page title, and the CICS, Db2 and RACF pages are topically unrelated products that would never document SDSF commands; to state in each note what the vendor documentation actually says I read the z/OS 3.2 SDSF User's Guide (SC27-9028-70, last updated 2026-10-27, served as a PDF from the same blocked domain and fetched with the web fetch tool), whose panel descriptions, action-character tables and command sections cover every one of these claims and show one factual error, that I is the Input Queue panel rather than the initiators panel.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted by a readable source and nothing is machine-confirmable either, because every listed URL 403s the checker's fetcher, so the review fails on gated material, and the vendor guide read separately shows one factual error. Fix the error first: the I command opens the Input Queue panel ('The Input Queue panel allows you to display information about jobs that are on the JES input queue, or that are executing'), and initiators are displayed by the separate INIT panel ('The INIT panel allows you to display information about JES-managed and WLM-managed initiators', parameters JES, WLM or ALL), so change '`I` initiators' to '`INIT` initiators' or add '`I` input queue'. Fix the SET DISPLAY wording: the guide says 'You can use the command SET DISPLAY or SET DISPLAY ON to see the number of filters as well as the values for other commands that control the information displayed: PREFIX, DEST, OWNER, and SORT', so it displays filter values on the information line rather than filtering views - present PREFIX and OWNER as the filters and SET DISPLAY as the command that shows the filter and sort values. Two optional tightenings: the guide words the S action character as 'S Display the data sets associated with the job' (selecting the job's output for browsing), and completion codes appear in JESMSGLG and JESYSMSG (JESJCL is the interpreted JCL listing) as well as directly in the ST panel's Max-RC column, so the verify line holds for two of the three named data sets. Replace the sources: the CICS Transaction Server, Db2 for z/OS and RACF URLs are unrelated product roots and the z/OS root is a JavaScript landing shell, so none of them can ever carry evidence for SDSF claims; cite the actual SDSF topics from the z/OS 3.2 documentation set for human review, e.g. https://www.ibm.com/docs/en/zos/3.2.0?topic=sp-status-panel-st (Status panel, parameters and action characters, verified to exist), the Held Output panel (H), Input Queue panel (I), Initiator panel (INIT), Display Active Users panel (DA) and the 'Issuing MVS or JES commands' topic, or the book PDF at https://www.ibm.com/docs/en/SSLTBW_3.2.0/pdf/isfa600_v3r2.pdf - but note that www.ibm.com returns 403 Forbidden to the checker's wavefront-attest/1 User-Agent on all of these URLs, including the PDF, and serves JavaScript shells to non-browser fetchers, so even correct IBM SDSF URLs will keep evidence quotes out of check --refetch and leave the claims machine-unverifiable; a fetchable secondary source reproducing the command syntax would be needed for machine verification.",
+  "attestation_sha256": "eff39834544163982e1d264ca3fdb06692f479c7491427cdf8228eddeeeef6fb"
+}
