@@ -1,0 +1,107 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.fortinet-fortios.fortigate-dhcp-server-and-reservations",
+    "version": "2",
+    "sha256": "d8dea32c9a4739062f5684e5d4974ad5184afea2a7e3e27643a88705bbf26813"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.0/administration-guide",
+      "fetched_at": "2026-12-01T22:49:02Z",
+      "http_status": 200,
+      "content_sha256": "e8f304f6f18a9dec37d55aff75137f80e0157e83c67c5af2b29883880540ed3d"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "config system dhcp server\n    edit 1\n        set interface \"port2\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'config system dhcp server' appears zero times in the fetched page: the listed source is the administration guide root, which redirects to the getting-started TOC and lists only section titles such as 'dhcp servers and relays' > 'basic configuration', with no CLI syntax."
+    },
+    {
+      "claim": "        set default-gateway 10.1.0.1\n        set netmask 255.255.255.0",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'default-gateway' and 'netmask' appear zero times in the fetched TOC page; DHCP server address settings are not covered by any listed source."
+    },
+    {
+      "claim": "        set dns-service default\n        set lease-time 86400\n        set domain \"example.internal\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'dns-service', 'lease-time', '86400' and 'set domain' appear zero times in the fetched TOC page; the guide's DHCP server settings live on sub-pages not listed in sources."
+    },
+    {
+      "claim": "        config ip-range\n            edit 1\n                set start-ip 10.1.0.100\n                set end-ip 10.1.0.200",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'ip-range', 'start-ip' and 'end-ip' appear zero times in the fetched TOC page; the nearest titles are 'dhcp addressing mode on an interface' and 'ip address assignment with relay agent information option' - names only, no commands."
+    },
+    {
+      "claim": "        config reserved-address\n            edit 1\n                set ip 10.1.0.20\n                set mac 00:00:5e:00:53:01\n                set description \"printer\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'reserved-address' appears zero times in the fetched TOC page ('reserved' occurs only in 'out-of-band management with reserved management interfaces' under HA); no MAC reservation syntax is covered."
+    },
+    {
+      "claim": "DHCP relay instead: `config system interface; edit port2; set dhcp-relay-service enable; set dhcp-relay-ip 192.0.2.30`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'dhcp-relay-service' and 'dhcp-relay-ip' appear zero times; the nearest TOC entries are 'dhcp servers and relays' and 'new dhcp smart relay on interfaces with a secondary ip' - titles only, no commands."
+    },
+    {
+      "claim": "- Two DHCP servers on the same segment cause random failures; stop the old one.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched TOC page says nothing about running two DHCP servers on one segment; its only 'dhcp servers' text is the section title 'dhcp servers and relays'."
+    },
+    {
+      "claim": "- `dns-service default` hands out the FortiGate's configured DNS; use `specify` for your internal resolver.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'dns-service' appears zero times and 'specify' only in the unrelated TOC entry 'specify an sd-wan zone in static routes and sd-wan rules'."
+    },
+    {
+      "claim": "- Reserved IPs may be outside the range, but must be in the subnet.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Nothing about reserved IPs or reservations; the DHCP TOC entries cover options, addressing mode, VCI pattern matching, shared subnet, smart relay and DDNS - not address reservation rules."
+    },
+    {
+      "claim": "- Option 43/66/150 for phones need `config options`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'option 43', 'option 66' and 'option 150' appear zero times; the TOC lists only the section titles 'dhcp options', 'common dhcp options' and 'additional dhcp options'."
+    },
+    {
+      "claim": "execute dhcp lease-list port2\n```\nA test client gets a lease from the range, and the reserved device receives its fixed address.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'execute dhcp' and 'lease-list' appear zero times in the fetched TOC page; no lease-table command or its expected outcome is covered by the listed source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the config system dhcp server block (interface, default-gateway, netmask, dns-service, lease-time 86400, domain), the config ip-range start-ip/end-ip and config reserved-address ip/mac/description sub-blocks, the DHCP relay one-liner, all four gotchas (two DHCP servers, dns-service default vs specify, reserved IPs outside the range, options 43/66/150) and the execute dhcp lease-list verification with its expected outcome - every command, flag, number and behaviour in the file is claimed.",
+  "verdict": "fail",
+  "suggested_edits": "The only listed source is the administration-guide root, which redirects to the getting-started table of contents and carries no DHCP configuration content, so every command, setting and gotcha in the skill is unverifiable. Replace it with the sub-pages the TOC actually links to: https://docs.fortinet.com/document/fortigate/7.4.0/administration-guide/783526/dhcp-servers-and-relays (basic configuration page for the config system dhcp server / ip-range / reserved-address syntax and the relay settings), 45773/dhcp-options, 196404/common-dhcp-options and 921557/additional-dhcp-options for the 43/66/150 gotcha, and 796636/dhcp-addressing-mode-on-an-interface for the interface relay alternative; add a FortiGate CLI reference covering 'execute dhcp lease-list' for the Verify section, then re-review.",
+  "attestation_sha256": "a8d5474ac351f80b4c126f6f30362952577c8c1eb6426a86f68843a6386cf53c"
+}
