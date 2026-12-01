@@ -1,0 +1,182 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.firmware-embedded-development.device-driver-development.unit-testing-drivers-with-register-mocks",
+    "version": "2",
+    "sha256": "8e4379fa337feaef377fa80bfb988a7fd4454016c4799f2f4f415781ea558a53"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://www.throwtheswitch.org/unity",
+      "fetched_at": "2026-12-01T04:18:42Z",
+      "http_status": 200,
+      "content_sha256": "bb5071dfb9106d46d81986a4fcafb23155233c6054de4dc894f0bfda11861801"
+    },
+    {
+      "url": "https://interrupt.memfault.com/blog/unit-testing-basics",
+      "fetched_at": "2026-12-01T04:18:42Z",
+      "http_status": 200,
+      "content_sha256": "0678b8b867e9941f6859dc05b81b15fad658d7c0803ad191b5d229b181f9ce77"
+    },
+    {
+      "url": "https://github.com/meekrosoft/fff",
+      "fetched_at": "2026-12-01T04:18:42Z",
+      "http_status": 200,
+      "content_sha256": "e3e44db1f74b0db94fa6dd935545c97543d6ee3c910a4ee7d339f3c8fef3f4c2"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Unit test register-level drivers on the host by pointing peripheral macros at fake RAM structs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter description. The word register appears on none of the three fetched pages; the Memfault article fakes whole modules at the API level, and neither the Unity page nor the fff README mentions peripheral macros or RAM register structs."
+    },
+    {
+      "claim": "#ifdef UNIT_TEST\n#  include \"fake_regs.h\"          /* extern USART_TypeDef fake_usart2; */\n#  undef  USART2\n#  define USART2 (&fake_usart2)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Macro-redirect block. No listed source describes #undef/#define of a peripheral macro, a fake_regs.h include or a UNIT_TEST build flag; CMSIS and USART2 appear on none of the fetched pages."
+    },
+    {
+      "claim": "make the driver take the register block pointer as a parameter (`uart_init(USART_TypeDef *regs, ...)`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Recommended refactor. No listed source discusses passing a register block pointer into a driver; the Memfault article abstracts hardware behind module APIs (enable_led, kv_store), not register-block pointers."
+    },
+    {
+      "claim": "no macro tricks, multi-instance for free, and tests pass `&fake`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Benefit claim for the parameterised refactor. No listed source mentions macro tricks, multi-instance support or tests passing &fake."
+    },
+    {
+      "claim": "memset(&fake, 0, sizeof fake);\n    uart_init(&fake, 80000000, 115200);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Numbers: 80000000 (80 MHz) core clock and 115200 baud. No listed source mentions USART, clocks, baud rates or either number."
+    },
+    {
+      "claim": "TEST_ASSERT_EQUAL_HEX32(694, fake.BRR);               /* 80 MHz / 115200 rounded */",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "BRR value 694 and the 80 MHz / 115200 rounding arithmetic. No listed source covers STM32 baud-rate register maths, and the Unity page documents no TEST_ASSERT_EQUAL_HEX32 (its only hex example is TEST_ASSERT_EQUAL_HEX8)."
+    },
+    {
+      "claim": "TEST_ASSERT_BITS_HIGH(USART_CR1_UE | USART_CR1_TE | USART_CR1_RE, fake.CR1);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Unity assertion with the USART_CR1_UE|TE|RE bits. The Unity page lists only TEST_ASSERT, TEST_ASSERT_MESSAGE and EQUAL_INT/HEX8/UINT16/FLOAT/STRING variants; TEST_ASSERT_BITS_HIGH appears on none of the three fetched pages."
+    },
+    {
+      "claim": "Status flags that the hardware sets (TXE, RXNE, BSY) won't change by themselves in RAM, so a busy\nwait loops forever.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Behaviour claim. No listed source mentions TXE, RXNE, BSY, status flags or a busy wait hanging; the closest Memfault statement is that host-run unit tests won't have hardware, such as an led."
+    },
+    {
+      "claim": "**Preset flags** before calling: `fake.ISR = USART_ISR_TXE;` for code that waits for TXE.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Preset-flags technique. No listed source mentions an ISR register, USART_ISR_TXE or presetting status flags before a call."
+    },
+    {
+      "claim": "compile register accesses through inline accessors (`reg_read(&r)`,",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Accessor-hook technique. No listed source mentions inline register accessors, reg_read/reg_write or UNIT_TEST builds; the fff README defines fakes with fake_void_func/fake_value_func macros instead."
+    },
+    {
+      "claim": "the callback can emulate\n   behaviour (writing TDR clears TXE, then sets it again) and record a write log.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Callback emulation behaviour. No listed source describes writing TDR clearing then re-setting TXE, or recording a write log."
+    },
+    {
+      "claim": "**Inject interrupts** by calling the ISR function directly after setting flags:\n   `fake.ISR = USART_ISR_RXNE; fake.RDR = 'A'; USART2_IRQHandler();`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Interrupt injection. No listed source mentions calling an ISR directly, USART_ISR_RXNE, fake.RDR or USART2_IRQHandler."
+    },
+    {
+      "claim": "Order matters (disable peripheral, configure, enable).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Sequence-ordering claim. No listed source states a disable/configure/enable ordering for peripherals."
+    },
+    {
+      "claim": "Record writes in a log via accessors and\ncompare with an expected list:",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Write-log comparison. No listed source describes recording register writes in a log; fff's call history records calls to faked functions, not register accesses."
+    },
+    {
+      "claim": "static const reg_op_t expected[] = { {&fake.CR1, 0}, {&fake.BRR, 694}, {&fake.CR1, UE|TE|RE} };\nTEST_ASSERT_EQUAL_MEMORY(expected, log, sizeof expected);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Expected-sequence assertion. TEST_ASSERT_EQUAL_MEMORY, reg_op_t and the 694 value appear on none of the fetched pages; the Unity page documents no memory assertion."
+    },
+    {
+      "claim": "fff or CMock can mock the accessor functions if you prefer framework support.",
+      "verdict": "confirmed",
+      "source_url": "https://interrupt.memfault.com/blog/unit-testing-basics",
+      "evidence_quote": "Common mocking frameworks include: CppUMock CMock Fake Function Framework (fff) - Although the name suggests it generates fakes implementations, they are actually mocks",
+      "note": "The only evidenced claim: the Memfault article names CppUMock, CMock and Fake Function Framework (fff) as common mocking frameworks and says fff's fakes are actually mocks, so fff or CMock mocking the accessor (C) functions is supported."
+    },
+    {
+      "claim": "These tests verify your understanding of the reference manual, not the silicon.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Limits claim. No listed source mentions the reference manual or silicon; nothing discusses what register-mock tests do or do not prove."
+    },
+    {
+      "claim": "Pair them with\non-target tests (HIL) for timing, DMA and real flag behaviour, and with the errata.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "HIL pairing. The Memfault article says integration and on-target tests have their place and validate hardware components, but names none of timing, DMA, flag behaviour or errata, and never uses the term HIL."
+    },
+    {
+      "claim": "Driver builds and tests run on the host with no vendor startup code.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify item. The Memfault article says unit tests will be run on the host machine, but no listed source mentions vendor startup code or drivers building on the host without it."
+    },
+    {
+      "claim": "Tests cover error flags (ORE, NACK) and the recovery path, which are hard to trigger on hardware.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify item. No listed source mentions ORE, NACK, error flags or recovery paths."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the frontmatter description (macro redirect at fake RAM structs, status flags and interrupts, register write sequence); the four-line UNIT_TEST redirect block (fake_regs.h include, #undef USART2, #define USART2 (&fake_usart2)); the register-block-pointer refactor line and its multi-instance benefit; the memset/uart_init lines carrying the 80000000 and 115200 numbers; the 694 BRR assertion with its 80 MHz / 115200 rounded comment; TEST_ASSERT_BITS_HIGH with USART_CR1_UE|TE|RE; the busy-wait status-flag sentence (TXE, RXNE, BSY); the preset-flags line (fake.ISR = USART_ISR_TXE); the inline-accessor hooks line; the callback-emulation line (writing TDR clears TXE); the inject-interrupts item (fake.ISR = USART_ISR_RXNE, fake.RDR, USART2_IRQHandler()); the disable/configure/enable ordering; the write-log/expected-list sentence; the two-line expected[] + TEST_ASSERT_EQUAL_MEMORY assertion including the 694 value; the fff-or-CMock line; the reference-manual-not-silicon and HIL/errata limit sentences; and both Verify checklist items (host build with no vendor startup code; error flags ORE, NACK and the recovery path), so every command, flag, macro, number and behaviour in the file is covered; I fetched all three listed sources with the checker's wavefront-attest/1 UA and searched each normalised page for every one of these terms.",
+  "verdict": "fail",
+  "suggested_edits": "Sources barely cover this skill, so most claims are unverifiable rather than wrong. For the three Unity assertions the skill actually uses, cite the Unity assertions reference (https://raw.githubusercontent.com/ThrowTheSwitch/Unity/master/docs/UnityAssertionsReference.md, fetched 200 with the checker's wavefront-attest/1 UA on 2026-12-01 and documenting TEST_ASSERT_EQUAL_HEX32, TEST_ASSERT_BITS_HIGH and TEST_ASSERT_EQUAL_MEMORY) instead of the throwtheswitch.org/unity landing page, which only exemplifies TEST_ASSERT, TEST_ASSERT_MESSAGE and EQUAL_INT/HEX8/UINT16/FLOAT/STRING. For the register-mocking technique itself (macro redirect, fake register structs, status-flag simulation, direct ISR injection, write-log ordering) no listed source has any coverage - the Memfault article fakes whole modules at the API level and the word register appears nowhere on it - so add a source that documents register-level driver testing, and cite the STM32 USART chapter of the vendor reference manual for the 694 = 80 MHz / 115200 rounding and the CR1/ISR bit names, or narrow those claims. The fff README documents fake_void_func/fake_value_func for faking free C functions and never mentions CMock or accessor functions; only the fff-or-CMock line is currently evidenced, via the Memfault article's list of mocking frameworks.",
+  "attestation_sha256": "4ccc54a219707e5bb45e97f24401d5256c6e67c775c7e3b0a8961fc60494a77d"
+}
