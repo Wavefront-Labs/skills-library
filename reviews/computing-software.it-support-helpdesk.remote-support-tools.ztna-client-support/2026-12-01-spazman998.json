@@ -1,0 +1,196 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.it-support-helpdesk.remote-support-tools.ztna-client-support",
+    "version": "2",
+    "sha256": "4d995a0d1f1df043bd87f379bf52220fa916aa5cd467519c85d6416987b325fd"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/troubleshoot-global-secure-access-client-diagnostics-health-check",
+      "fetched_at": "2026-12-01T03:30:13Z",
+      "http_status": 200,
+      "content_sha256": "88ce59669fb51be45607556d57d3aeb978d1393d49e5c4a866f8def3b1ddc33c"
+    },
+    {
+      "url": "https://help.zscaler.com/zscaler-client-connector/troubleshooting-zscaler-client-connector",
+      "fetched_at": "2026-12-01T03:30:13Z",
+      "http_status": 200,
+      "content_sha256": "1327b87bbbf1068e5fb249d7593853d149759b31b81c8b66382e705d5e1520d2"
+    },
+    {
+      "url": "https://developers.cloudflare.com/cloudflare-one/connections/connect-devices/warp/troubleshooting/",
+      "fetched_at": "2026-12-01T03:30:13Z",
+      "http_status": 200,
+      "content_sha256": "a918bc6f11e98c51fa31120a290bede0c23250cc12e389da618bb90e9495ba10"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Support zero trust network access clients (Zscaler, Entra Global Secure Access, Netskope, WARP): service status, posture failures, app segments, DNS, SSL inspection breaks.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope claim. No listed source mentions Netskope or states this product and issue scope; the Zscaler page is an unreadable JavaScript shell."
+    },
+    {
+      "claim": "ZTNA brokers per-application access instead of putting the device on the network.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source defines ZTNA or states per-application access brokering; the Microsoft Learn page is a client health-check procedure and the Cloudflare page a links-only landing page."
+    },
+    {
+      "claim": "Most\ntickets are \"one app does not work\" rather than \"VPN down\".",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Advisory ticket-pattern heuristic; no listed source covers it."
+    },
+    {
+      "claim": "Zscaler: Internet Security and Private\n   Access",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Zscaler help URL returns HTTP 200 but serves a 1,895-byte JavaScript-only app shell (\"If you're seeing this message, that means JavaScript has been disabled\") to both the checker's wavefront-attest/1 fetcher and the web fetch tool, so the Client Connector service names cannot be evidenced from any fetcher."
+    },
+    {
+      "claim": "Global Secure Access: Microsoft, Internet, Private profiles",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/global-secure-access/troubleshoot-global-secure-access-client-diagnostics-health-check",
+      "evidence_quote": "this test checks each active traffic profile in the forwarding profile ( microsoft 365 , private access , and internet access )",
+      "note": "Quote names the three traffic profiles (Microsoft 365, Private Access, Internet Access) that the skill abbreviates as Microsoft, Internet, Private."
+    },
+    {
+      "claim": "WARP:\n   `warp-cli status` = Connected",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed Cloudflare URL now serves a renamed links-only landing page (\"Explore guides to resolve common connectivity and configuration issues with the cloudflare one client (formerly warp)\") that names no warp-cli command; the status command lives on the unlisted connectivity-status sub-page."
+    },
+    {
+      "claim": "Most ZTNA checks Intune compliance, EDR running, OS\n   version, or a certificate.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Microsoft Learn page documents device-certificate and Entra-join health checks but never Intune compliance, EDR or OS-version posture checks; the Cloudflare page's posture-check text is navigation links only."
+    },
+    {
+      "claim": "A non-compliant device gets blocked per app.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes per-app blocking of non-compliant devices."
+    },
+    {
+      "claim": "Private apps must be published as an application segment/enterprise\n   app with the hostname and port the user uses.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Application segment and enterprise app publishing is described on no listed page."
+    },
+    {
+      "claim": "\"Works by FQDN, fails by IP or short\n   name\" means only the FQDN is defined.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Microsoft Learn page discusses FQDN versus IPv4 acquisition modes but says nothing about short names or FQDN-only app definitions."
+    },
+    {
+      "claim": "ZTNA intercepts DNS for private app domains; a hard-coded DNS server, another VPN, or a\n  hosts-file entry bypasses it.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/global-secure-access/troubleshoot-global-secure-access-client-diagnostics-health-check",
+      "evidence_quote": "the client needs to read the dns requests the device sends to the dns server",
+      "note": "Quote covers the DNS-reading core; the specific bypass list is not on the page, which does require disabling DNS over HTTPS for the same reason."
+    },
+    {
+      "claim": "Legacy VPN and ZTNA together cause route and DNS fights; one should be disabled.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses running a legacy VPN alongside the client."
+    },
+    {
+      "claim": "Internet traffic inspection replaces certificates.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page describes certificate replacement by inspection; the Microsoft Learn certificates are mTLS device certificates, not inspection roots."
+    },
+    {
+      "claim": "Apps that pin certificates (some\ndev tools, Git, Python/Node with their own CA store, banking apps) fail with TLS errors.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers certificate pinning or per-tool CA stores."
+    },
+    {
+      "claim": "Fix with the inspection root CA in the tool's store or a bypass rule; never by turning\noff the client.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers inspection root CAs or bypass rules."
+    },
+    {
+      "claim": "Zscaler Client Connector: Troubleshoot > Export Logs, and Repair App.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Same blocked Zscaler JavaScript shell as the service-name claim; Export Logs and Repair App cannot be verified from any listed source."
+    },
+    {
+      "claim": "Global Secure Access client: Advanced diagnostics > Health check and Traffic tabs show\n  which rule handled a flow.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/global-secure-access/troubleshoot-global-secure-access-client-diagnostics-health-check",
+      "evidence_quote": "in the global secure access client - advanced diagnostics dialog box, select the health check tab. switching tabs runs the health check.",
+      "note": "Quote documents the Advanced diagnostics > Health check path; the Traffic tab and per-flow rule attribution are not on this page, which attributes rules via portal traffic logs."
+    },
+    {
+      "claim": "WARP: `warp-cli debug` bundle / `warp-diag`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither warp-cli debug nor warp-diag appears anywhere on the fetched page; they now live on the unlisted diagnostic-logs sub-page."
+    },
+    {
+      "claim": "Escalate with user, device, time, destination host:port and the export.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Escalation checklist is advice; no listed source covers it."
+    },
+    {
+      "claim": "Captive portals need the client's captive portal detection or a short fail-open window.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Captive portal detection appears on the Cloudflare page only as a navigation-sidebar link title, not page content; no listed source states the fail-open behaviour."
+    },
+    {
+      "claim": "Clock skew and expired device certificates fail posture silently.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Microsoft Learn page's certificate-validity health check surfaces failures rather than failing silently, and no source mentions clock skew."
+    },
+    {
+      "claim": "Health check passes, the private app opens by its published name, and the client log\nshows the flow handled by the expected rule.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/global-secure-access/troubleshoot-global-secure-access-client-diagnostics-health-check",
+      "evidence_quote": "the advanced diagnostics health check runs tests to verify that the global secure access client works correctly and that its components are running.",
+      "note": "Quote supports the health-check criterion; the app-by-published-name and client-log-rule criteria appear on no listed source."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the frontmatter description (product and issue scope), both intro sentences, all three client-status product checks (Zscaler service names, Global Secure Access profiles, warp-cli status), the posture enumeration with its per-app blocking, the application segment/enterprise app publishing rule, the FQDN-versus-IP heuristic, both DNS and routing bullets, all three SSL inspection sentences, all four log bullets including the warp-cli debug and warp-diag commands and the escalation list, both gotchas and the whole Verify line, so every command, product name and behaviour in the file is covered; I fetched all three listed sources with the checker's own wavefront-attest/1 fetcher and read them with the web fetch tool - the Microsoft Learn health check page returns 200 with full text and confirms the Global Secure Access claims, the Zscaler URL returns 200 as a 1,895-byte JavaScript-only app shell unreadable to both fetchers (gating the Zscaler claims), and the Cloudflare URL now serves a renamed links-only landing page for the Cloudflare One client whose warp-cli and warp-diag details live on unlisted sub-pages, so every WARP command and the posture, app-segment, FQDN, SSL-inspection, captive-portal and clock-skew claims are unevidenced.",
+  "verdict": "fail",
+  "suggested_edits": "Replace the Cloudflare root troubleshooting URL (now a links-only landing page) with the sub-pages that actually hold the commands: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/troubleshooting/connectivity-status/ for warp-cli status and .../diagnostic-logs/ for warp-cli debug and warp-diag (both fetched 200 with warp-cli/warp-diag present); add a machine-readable Zscaler source or accept that those steps stay gated, since help.zscaler.com serves a JavaScript app shell no automated fetcher can read; add the Global Secure Access traffic-tab diagnostics page for the Traffic tab claim; add a Netskope source or drop Netskope from the description and tags, since no listed source mentions it; and add sources covering the posture enumeration, app-segment publishing, FQDN heuristic, SSL inspection mechanics, captive portals and clock skew, none of which the listed Microsoft Learn health check page covers.",
+  "attestation_sha256": "434eb1c549fc1aeb88f14b913b22f1547c011aa4aa199976f66584862ba5e8b7"
+}
