@@ -1,0 +1,140 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.it-support-helpdesk.device-provisioning.movers-role-change-access-review",
+    "version": "2",
+    "sha256": "abb845f5067d3fba7a8e7b841378ef47b6d13f1e86047fbc3b83c8f3cfe33148"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "fdbabaa27510093ca063b73016f23f3b97487cf265dd9964fd017ef90134220c"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "b09acf0d6691877c5c5569a4aaf94ff3b3f417a8f68c6265960863bc73ac7d7b"
+    },
+    {
+      "url": "https://csrc.nist.gov/projects/role-based-access-control",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "de48e26d1e500363b90cebf45c9e00a65b3821702a24f17c7c25854aa6d5998b"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Movers keep old access and gain new",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview",
+      "evidence_quote": "as people move teams or leave the company, how do you make sure that their old access is removed",
+      "note": "The page asks this for movers and adds 'excessive access rights can lead to compromises'; the illustrative payments/HR-data consequence sentence is on no listed page."
+    },
+    {
+      "claim": "Auditors look for exactly this",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview",
+      "evidence_quote": "excessive access rights can also lead to audit findings as they indicate a lack of control over access",
+      "note": ""
+    },
+    {
+      "claim": "from HR (department/title/manager change) or an approved request",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview",
+      "evidence_quote": "employee access might be automated with other identity and access management features such lifecycle workflows based on data from an hr source",
+      "note": "Confirms HR-source-driven automation of employee access; the lifecycle workflows page adds automatic workflows 'schedules a trigger based on user attributes' with department as a scoping attribute example, but no listed page names department/title/manager changes as the mover trigger."
+    },
+    {
+      "claim": "group memberships, app roles, shared mailboxes,\n   SharePoint/Teams owners, privileged roles, distribution lists, file shares, licences.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Only the first categories echo the access reviews page's 'manage group memberships, access to enterprise applications, and role assignments'; 'mailbox', 'sharepoint' and 'distribution list' have 0 hits on all three fetched pages."
+    },
+    {
+      "claim": "`Get-MgUserMemberOf -UserId <upn> -All` gives the Entra side.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'get-mg' has 0 hits on all three fetched pages; the cmdlet and its -UserId/-All parameters are documented in the Microsoft Graph PowerShell reference, which is not a listed source."
+    },
+    {
+      "claim": "the target role's standard set (role-based groups)",
+      "verdict": "confirmed",
+      "source_url": "https://csrc.nist.gov/projects/role-based-access-control",
+      "evidence_quote": "each user is assigned one or more roles, and each role is assigned one or more privileges that are permitted to users in that role",
+      "note": "The page also states administration 'consists of determining the operations that must be executed by persons in particular jobs, and assigning employees to the proper roles'; 'role-based groups' as an Entra group type is named on no listed source."
+    },
+    {
+      "claim": "handover (e.g. 30 days) and schedule the removal with an end date.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'overlap' and '30 day' have 0 hits on all three fetched pages; the overlap length and end-date scheduling are the skill's own process recommendation."
+    },
+    {
+      "claim": "new manager confirms the final access list",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The access reviews page lists 'managers' as reviewers only for the 'access rights from custom data resources (preview)' row; no listed source describes a manager attesting a mover's final access list."
+    },
+    {
+      "claim": "Dynamic groups on department/job title move people automatically when HR updates\n  attributes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both Learn pages mention dynamic membership groups only in passing ('you can create rules for dynamic membership groups'; lifecycle workflows 'manage static groups, where you don't need a dynamic group rule'); the automatic department/job-title behavior is on no listed page."
+    },
+    {
+      "claim": "Entra ID Governance Lifecycle Workflows have a \"mover\" template to run tasks on\n  attribute change.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page defines mover as one of the three lifecycle phases and states 'an automatic workflow schedules a trigger based on user attributes', but never says movers have a 'template'; prebuilt mover templates live on the lifecycle-workflow-templates page, not in the listed sources."
+    },
+    {
+      "claim": "Periodic access reviews (quarterly for privileged/sensitive groups) catch what slipped.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview",
+      "evidence_quote": "you can set up recurring access reviews of users at set frequencies such as weekly, monthly, quarterly or annually",
+      "note": "The page's 'too many users in privileged roles' section recommends checking users with administrative access and recertifying role assignments, and its why-section ties reviews to removing old access after moves."
+    },
+    {
+      "claim": "Mailbox delegations and calendar permissions are granted per-user and missed by group\n  reviews.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'mailbox', 'calendar' and 'delegation' have 0 hits on all three fetched pages; Exchange mailbox and calendar permissions are covered by no listed source."
+    },
+    {
+      "claim": "Local admin and app-internal roles (finance system, CRM) need the app owner's action.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'local admin' and 'crm' have 0 hits on all three fetched pages; this gotcha is covered by no listed source."
+    },
+    {
+      "claim": "Privileged role eligibility in PIM persists until removed.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "PIM appears on the access reviews page only as a place to recertify role assignments ('in the microsoft entra privileged identity management (pim) experience'); no listed page states that PIM role eligibility persists until removed."
+    }
+  ],
+  "coverage": "I took every command, flag, number, limit and behaviour in the skill body - the Get-MgUserMemberOf command with its -UserId and -All flags, the 30-day overlap example, the quarterly access-review cadence, the HR-trigger and manager-attestation process steps, role-based standard-set provisioning, the dynamic-group and Lifecycle Workflows mover automation bullets, the mover-risk and auditor statements, and all three Gotchas (per-user mailbox delegations missed by group reviews, app-owner-only local admin and app-internal roles, PIM eligibility persistence) - and checked each against all three listed sources fetched today, all returning 200; the frontmatter description, the rhetorical payments/HR-data example and the Verify line's restated outcomes were not treated as separate claims.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but nine claims lack support in the listed sources, so a fix PR should bump version and add or swap sources: cite learn.microsoft.com/en-us/powershell/module/microsoft.graph.users/get-mgusermemberof for Get-MgUserMemberOf -UserId/-All, learn.microsoft.com/en-us/entra/id-governance/lifecycle-workflow-templates for the 'mover' template (it documents the joiner-mover-leaver templates, including the employee job profile change template that runs on a job title change), learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership for dynamic groups on department/job title, a privileged-identity-management page for PIM eligibility persistence, and learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/manage-permissions-for-recipients for mailbox and calendar permissions; the inventory checklist, 30-day overlap, manager attestation and local-admin/CRM gotcha can otherwise be trimmed to unsourced process advice, since the three listed pages only evidence the mover risk, HR-source-driven automation, the RBAC role model and recurring quarterly access reviews.",
+  "attestation_sha256": "781ddb76ac9d0d2bfa21d360eba466279319ae972cde7ccc3a7aae8e19e50421"
+}
