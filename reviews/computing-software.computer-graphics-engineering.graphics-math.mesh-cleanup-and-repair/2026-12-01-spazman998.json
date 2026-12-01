@@ -1,0 +1,210 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.computer-graphics-engineering.graphics-math.mesh-cleanup-and-repair",
+    "version": "2",
+    "sha256": "7a7a6e88969fabcc6512920d9a46dbf7ae5cb95c42d0eafe3985917322a03a0d"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://pymeshlab.readthedocs.io/en/latest/",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "c6222917ea46f5b401f69f90254435a9982479f3b446f6d55aca93e81dba7bcb"
+    },
+    {
+      "url": "https://trimesh.org/",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "8cb0173fb428d68cad3bd5f05c5f14f9e0dd082f4bdeef7fec2fd6824d9b91a5"
+    },
+    {
+      "url": "https://www.open3d.org/docs/release/tutorial/geometry/mesh.html",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "ce8aa101385c1dae393d0cd3d7ca5a5bb632fdf5abb0b2cc5ad180041bcd1b53"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Duplicate vertices (split along UV/normal seams on export), zero-area/degenerate triangles,",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions UV or normal seams or degenerate/zero-area triangles; trimesh.org only says its default processing merges vertices that share position."
+    },
+    {
+      "claim": "non-manifold edges (shared by more than 2 faces)",
+      "verdict": "confirmed",
+      "source_url": "https://www.open3d.org/docs/release/tutorial/geometry/mesh.html",
+      "evidence_quote": "a triangle mesh is edge manifold, if each edge is bounding either one or two triangles.",
+      "note": "Open3D defines an edge-manifold mesh as one where each edge bounds one or two triangles, so an edge shared by more than 2 faces is non-manifold."
+    },
+    {
+      "claim": "and vertices, inconsistent winding, holes,\nself-intersections, tiny disconnected components.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Open3D's page defines vertex-manifold and is_self_intersecting, and trimesh.org mentions repairing 'triangle winding, normals, and quad/triangle holes' and splitting by connected components, but no single listed source states this defect list."
+    },
+    {
+      "claim": "m = trimesh.load(\"in.obj\", force=\"mesh\", process=True)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "trimesh.org's quick start shows trimesh.load_mesh()/trimesh.load_scene() and a process=False kwarg on the Trimesh constructor, but 'force' appears nowhere on the page and trimesh.load is never called."
+    },
+    {
+      "claim": "# process merges duplicate verts",
+      "verdict": "confirmed",
+      "source_url": "https://trimesh.org/",
+      "evidence_quote": "by default, trimesh will do a light processing, which will # remove any nan values and merge vertices that share position",
+      "note": "trimesh.org says the default light processing merges vertices that share position and that passing process=False skips it on load, so process=True (the default) merging duplicate vertices is documented."
+    },
+    {
+      "claim": "m.update_faces(m.nondegenerate_faces()); m.update_faces(m.unique_faces())",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither update_faces, nondegenerate_faces nor unique_faces appears on any of the three pages; trimesh.org documents its API only through the quick-start example."
+    },
+    {
+      "claim": "m.remove_unreferenced_vertices()",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "remove_unreferenced_vertices appears nowhere on any listed page."
+    },
+    {
+      "claim": "trimesh.repair.fix_winding(m); trimesh.repair.fix_inversion(m); trimesh.repair.fix_normals(m)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "trimesh.org lists a trimesh.repair module in its module index and says the library repairs 'simple problems with triangle winding, normals, and quad/triangle holes', but fix_winding, fix_inversion and fix_normals are never shown."
+    },
+    {
+      "claim": "trimesh.repair.fill_holes(m)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "trimesh.org says the library repairs 'quad/triangle holes' but the fill_holes function name appears nowhere on it."
+    },
+    {
+      "claim": "print(m.is_watertight, m.is_winding_consistent, m.euler_number)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "trimesh.org's quick start documents mesh.is_watertight and mesh.euler_number, but is_winding_consistent appears on none of the three pages, so the command as written is unconfirmed."
+    },
+    {
+      "claim": "ms = ml.MeshSet(); ms.load_new_mesh(\"in.ply\")",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The pymeshlab readthedocs root is a landing page (about, floating point precision, filter renaming, citation); MeshSet and load_new_mesh appear nowhere on it or the other sources."
+    },
+    {
+      "claim": "ms.meshing_remove_duplicate_vertices(); ms.meshing_remove_duplicate_faces()",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page contains these filter names; the pymeshlab root only links to a separate filter-list page and notes filter names were renamed in 2022.2."
+    },
+    {
+      "claim": "ms.meshing_remove_null_faces(); ms.meshing_repair_non_manifold_edges(method=0)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page documents meshing_remove_null_faces, meshing_repair_non_manifold_edges or the method=0 value."
+    },
+    {
+      "claim": "ms.meshing_repair_non_manifold_vertices()",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "meshing_repair_non_manifold_vertices appears on no listed page."
+    },
+    {
+      "claim": "ms.meshing_remove_connected_component_by_diameter(mincomponentdiag=ml.PercentageValue(2))",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "meshing_remove_connected_component_by_diameter, mincomponentdiag and PercentageValue appear on no listed page."
+    },
+    {
+      "claim": "ms.meshing_close_holes(maxholesize=100)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "meshing_close_holes and the maxholesize=100 value appear on no listed page."
+    },
+    {
+      "claim": "ms.save_current_mesh(\"out.ply\")",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "save_current_mesh appears on no listed page."
+    },
+    {
+      "claim": "When topology is hopeless (scans, game meshes with intersecting parts): voxel remesh / flood fill",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses voxel remesh or flood fill; trimesh.org only says it can 'voxelize watertight meshes' (the reverse direction) and Open3D mentions voxel block grids in navigation only."
+    },
+    {
+      "claim": "(Blender Remesh modifier, ManifoldPlus, `manifold3d`, or TSDF fusion of rendered depth) or Poisson\nreconstruction from points+normals.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ManifoldPlus and the Blender Remesh modifier appear nowhere; trimesh.org mentions manifold3d and Blender only for boolean operations; Open3D documents poisson disk sampling, not Poisson reconstruction; TSDF appears only in navigation."
+    },
+    {
+      "claim": "Loses sharp features unless resolution is high.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses feature loss or resolution trade-offs of remeshing or reconstruction."
+    },
+    {
+      "claim": "Merge by position with a tolerance relative to the bounding box (e.g. 1e-6 x diagonal); welding",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source gives a weld tolerance or the 1e-6 value; trimesh.org's processing merges vertices that share position with no tolerance parameter shown."
+    },
+    {
+      "claim": "welding\nacross UV seams destroys UVs, so weld for geometry processing on a copy and keep the original for\nrendering.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions UV seams or preserving UVs; Open3D's page lists a 'UV maps' section in navigation only."
+    },
+    {
+      "claim": "Check: watertight, single component (or expected count), consistent winding, positive volume,",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "trimesh.org documents mesh.is_watertight, volume and splitting by connected components, but neither it nor any listed source describes a winding-consistency or positive-volume check."
+    },
+    {
+      "claim": "Euler characteristic matching expected genus (V - E + F = 2 - 2g for closed surfaces).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "trimesh.org mentions mesh.euler_number but no listed page states the V - E + F = 2 - 2g genus formula."
+    }
+  ],
+  "coverage": "I extracted every concrete claim in the skill: all sixteen command lines of the two code blocks with their flags, parameter names and values (force=\"mesh\", process=True, method=0, mincomponentdiag=ml.PercentageValue(2), maxholesize=100), treating only the two bare import statements as boilerplate, plus the whole typical-defects list, the voxel-remesh/Poisson prescription, both welding statements with the 1e-6 tolerance, and the entire Verify checklist including the V - E + F = 2 - 2g formula; I fetched all three listed sources with the checker's own user agent (all HTTP 200) and matched every claim against each page's normalized text - only the non-manifold-edge definition and the process-merges-duplicate-verts behaviour are documented (Open3D, trimesh.org), while all eight PyMeshLab calls, most trimesh API calls (trimesh.load with force/process, nondegenerate_faces, unique_faces, remove_unreferenced_vertices, every trimesh.repair function, is_winding_consistent), the remesh/ManifoldPlus/TSDF/Poisson route, the weld tolerance and the Euler-genus formula appear in none of the three pages.",
+  "verdict": "fail",
+  "suggested_edits": "The three listed sources are landing/tutorial pages that document almost none of the skill's API surface, so most commands cannot be verified against them. Fix by adding the pages that actually document the calls: https://pymeshlab.readthedocs.io/en/latest/filter_list.html (all meshing_* filter names and parameters such as maxholesize, mincomponentdiag with PercentageValue, and the method values) and https://pymeshlab.readthedocs.io/en/latest/intro.html (MeshSet, load_new_mesh, save_current_mesh usage) for the PyMeshLab block; https://trimesh.org/trimesh.repair.html (fix_winding, fix_inversion, fix_normals, fill_holes) and https://trimesh.org/trimesh.base.html (nondegenerate_faces, unique_faces, update_faces, remove_unreferenced_vertices, is_watertight, is_winding_consistent, euler_number, and trimesh.load's process/force kwargs) for the trimesh block - I fetched all four and they return 200 and contain those names. The Open3D mesh tutorial is the right source for the defect definitions (edge/vertex manifold, self-intersection, watertight) and already backs two claims, so keep it. The voxel-remesh/Blender Remesh/ManifoldPlus/TSDF/Poisson route, the 1e-6 weld tolerance and the V - E + F = 2 - 2g formula are stated by no listed source; either cite pages that say so or mark them as practitioner guidance.",
+  "attestation_sha256": "c14b8b187373ee6d37f99cd2fa6591bcc7d7e8df8088b0b26069ba97097dfa90"
+}
