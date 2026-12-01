@@ -1,0 +1,203 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-forensics-incident-response.autopsy-sleuthkit.recovering-deleted-sqlite-records",
+    "version": "2",
+    "sha256": "21d7b1cea6e91e2c84a85ddc4ca4b5fffa0a81d049471bd1569a02ceb8beee3b"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://www.sqlite.org/fileformat2.html",
+      "fetched_at": "2026-12-01T23:04:00Z",
+      "http_status": 200,
+      "content_sha256": "905067afacc30583c9ee86778b532094cc1830c7ec7b5f019bcfd2eb9ded97a2"
+    },
+    {
+      "url": "https://www.sqlite.org/wal.html",
+      "fetched_at": "2026-12-01T23:04:00Z",
+      "http_status": 200,
+      "content_sha256": "f3467b530b883d4a00574fe1a898b3d121ed72764ae28cf66941080ac0badb9e"
+    },
+    {
+      "url": "https://github.com/mdegrazia/SQLite-Deleted-Records-Parser",
+      "fetched_at": "2026-12-01T23:04:00Z",
+      "http_status": 200,
+      "content_sha256": "3f11a1a51d4defac79224edca25d4514e7c05c60a1e0d58c55314ccf9d2065b2"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Deleted rows often persist\ninside the database file or its journals until overwritten or vacuumed.",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "Unused pages can come about, for example, when information is deleted from the database. Unused pages are stored on the freelist and are reused when additional pages are required.",
+      "note": "'Or its journals' is covered by the same page's rollback-journal and WAL sections; 'vacuumed' reclamation itself is not described by any listed source."
+    },
+    {
+      "claim": "**Freeblocks** inside b-tree pages | Deleted cell content minus the first 4 bytes (overwritten by freeblock header)",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "The third and fourth bytes of each freeblock form a big-endian integer which is the size of the freeblock in bytes, including the 4-byte header.",
+      "note": "The page defines a freeblock as unallocated space within a b-tree page with a 4-byte header (2-byte next-freeblock offset, 2-byte size); that the remaining deleted-cell bytes survive is implied by this structure, not spelled out."
+    },
+    {
+      "claim": "**Unallocated space** within pages (between cell pointer array and cell content)",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "The area in between the last cell pointer array entry and the beginning of the first cell is the unallocated region.",
+      "note": "The row's right-hand cell 'Older cell remnants' is forensic interpretation; the page documents only the unallocated region's location."
+    },
+    {
+      "claim": "**Freelist pages** (whole pages freed)",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "A database file might contain one or more pages that are not in active use. Unused pages can come about, for example, when information is deleted from the database.",
+      "note": "The same page adds: 'Unused pages are stored on the freelist and are reused when additional pages are required.'"
+    },
+    {
+      "claim": "Entire old pages, intact until reused",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "SQLite avoids reading or writing freelist leaf pages in order to reduce disk I/O.",
+      "note": "'Freelist leaf pages contain no information' on the same page means SQLite writes nothing there; because SQLite avoids writing them, their old bytes persist until the page is reused."
+    },
+    {
+      "claim": "**WAL file** (`-wal`) | Page versions after the last checkpoint",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "A WAL file consists of a header followed by zero or more \"frames\". Each frame records the revised content of a single page from the database file.",
+      "note": "wal.html: a checkpoint 'takes content from the WAL file and transfers it back to the original database file' and the WAL is then overwritten from the beginning; the -wal suffix is documented as the database name 'with the string \"-wal\" appended'."
+    },
+    {
+      "claim": "after the last checkpoint, including pre-delete copies",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states that pre-delete page images are retained in WAL frames; wal.html says the original content is preserved in the database file while changes are appended to the WAL (multiple transactions can be appended, and in older SQLite the same page multiple times)."
+    },
+    {
+      "claim": "**Rollback journal** (`-journal`) | Original page images for an in-progress transaction",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "Before any information-bearing page of the database is modified, the original unmodified content of that page is written into the rollback journal.",
+      "note": "The same page documents the suffix: the journal 'has the same name as the database file but with the string \"-journal\" appended'."
+    },
+    {
+      "claim": "`PRAGMA secure_delete=ON` (used by some apps) zeroes deleted content",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "secure_delete is not mentioned by any listed source; it is documented on sqlite.org/pragma.html, which is not in sources."
+    },
+    {
+      "claim": "deleted content; `auto_vacuum` reclaims pages",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "fileformat2.html mentions auto_vacuum only as a mode managed by the header integers at offsets 52/64 and via ptrmap pages; no listed source states that it reclaims pages."
+    },
+    {
+      "claim": "Always copy the DB **with** its `-wal` and `-shm`",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/wal.html",
+      "evidence_quote": "The WAL file is part of the persistent state of the database and should be kept with the database if the database is copied or moved.",
+      "note": "wal.html also names 'an additional quasi-persistent \"-wal\" file and \"-shm\" shared memory file associated with each database'."
+    },
+    {
+      "claim": "open copies only (opening triggers checkpoints)",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/wal.html",
+      "evidence_quote": "By default, SQLite will automatically checkpoint whenever a COMMIT occurs that causes the WAL file to be 1000 pages or more in size",
+      "note": "The page ties automatic checkpoints to COMMITs (1000+ WAL pages) and to the last connection closing, not to the open operation itself; the open-copies-only rule follows from checkpoints running automatically during live use."
+    },
+    {
+      "claim": "Parse WAL frames separately before any checkpoint",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/wal.html",
+      "evidence_quote": "The checkpoint does not normally truncate the WAL file (unless the journal_size_limit pragma is set). Instead, it merely causes SQLite to start overwriting the WAL file from the beginning.",
+      "note": "WAL frames are defined in fileformat2.html ('A WAL file consists of a header followed by zero or more \"frames\"'); wal.html shows a checkpoint overwrites the WAL from the beginning, so earlier frames must be parsed first."
+    },
+    {
+      "claim": "Walitean, `sqlite_wal` parsers, commercial tools (show each frame's page version)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions Walitean, sqlite_wal parsers or commercial WAL-frame tools; per-frame page images are documented in fileformat2.html, the tools are not."
+    },
+    {
+      "claim": "Belkasoft/AXIOM/Oxygen SQLite recovery, `undark`, `bring2lite`, FQLite.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of these tools appear in any listed source."
+    },
+    {
+      "claim": "Freelist/freeblock carving: `sqlparse.py` (Mari DeGrazia)",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/mdegrazia/SQLite-Deleted-Records-Parser",
+      "evidence_quote": "Script to recover deleted entries in an SQLite database and places the output into either a TSV file or text file (-r)",
+      "note": "The README's 'Usage for sqlparse.py' shows 'sqlparse.py -f <db> -o report.tsv'; the repo owner is mdegrazia and the README says 'Email Mari, arizona4n6 at gmail dot com'. The words 'freeblock' and 'freelist' do not appear on the page."
+    },
+    {
+      "claim": "python sqlparse_CLI.py -f History -o history_deleted.tsv",
+      "verdict": "contradicted",
+      "source_url": "https://github.com/mdegrazia/SQLite-Deleted-Records-Parser",
+      "evidence_quote": "Usage for sqlparse.py sqlparse.py -f /home/sanforensics/smsmms.db -o report.tsv",
+      "note": "The repo's Python usage is 'sqlparse.py -f <database> -o <output>' (repo file sqlparse_v1.3.py) and sqlparse_CLI exists only as a Windows executable (sqlparse_CLI_v1.3.exe); no file named sqlparse_CLI.py exists, so the command cannot be run as written. The -f and -o flags themselves match the README."
+    },
+    {
+      "claim": "Reconstruct rows using the table schema (column count and serial types); varint record headers allow type inference.",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "Following the size varint are one or more additional varints, one per column. These additional varints are called \"serial type\" numbers and determine the datatype of each column",
+      "note": "The same page: 'The record format specifies the number of columns, the datatype of each column, and the content of each column.'"
+    },
+    {
+      "claim": "Carved records lack integrity guarantees: confirm plausibility (timestamps in range, foreign keys pointing to known rows)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Validation methodology; not covered by any listed source."
+    },
+    {
+      "claim": "Compare with WAL frame versions to date the deletion (record present in an older frame, absent in a newer one).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "wal.html documents that a reader pulls in 'the last copy of the page that occurs in the WAL prior to the reader's end mark' and that multiple transactions can be appended to one WAL, but no listed source describes dating a deletion by comparing frame versions."
+    },
+    {
+      "claim": "Opening the live DB in a browser tool commits the WAL into the main file and destroys frame history.",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/wal.html",
+      "evidence_quote": "When the last connection to a database closes, that connection does one last checkpoint and then deletes the WAL and its associated shared-memory file, to clean up the disk.",
+      "note": "The mechanism is the checkpoint: 'A checkpoint operation takes content from the WAL file and transfers it back to the original database file', run automatically on COMMIT or when the last connection closes; the WAL is then deleted or overwritten from the beginning."
+    },
+    {
+      "claim": "Truncated first column bytes in freeblocks distort the first field; note it.",
+      "verdict": "confirmed",
+      "source_url": "https://www.sqlite.org/fileformat2.html",
+      "evidence_quote": "The third and fourth bytes of each freeblock form a big-endian integer which is the size of the freeblock in bytes, including the 4-byte header.",
+      "note": "The freeblock's 4-byte header sits where the deleted cell began, so the old cell's first bytes are destroyed; the effect on the first recovered field is forensic interpretation."
+    },
+    {
+      "claim": "Each recovered record is reported with its location type (WAL frame N, freelist page P) and validation reasoning.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own reporting convention; no listed source describes it (WAL frames and freelist pages themselves are documented)."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the persistence premise, all five deleted-data locations (freeblock first-4-bytes, unallocated space, freelist pages, WAL page versions, rollback journal images), the secure_delete=ON and auto_vacuum settings, the copy-with-wal/-shm and open-copies-only rules, the WAL-frame parsing advice and its tool list, the sqlparse.py attribution with the python sqlparse_CLI.py -f/-o command, the serial-type/varint record reconstruction, the validation methods, both gotchas and the Verify reporting line - every command, flag, number, setting and behaviour in the file is claimed.",
+  "verdict": "fail",
+  "suggested_edits": "Fix the command to match the repo: the README's Python usage is 'sqlparse.py -f <database> -o <output>' (repo file sqlparse_v1.3.py) and the CLI is a Windows executable (sqlparse_CLI.exe), so replace 'python sqlparse_CLI.py -f History -o history_deleted.tsv' with 'python sqlparse.py -f History -o history_deleted.tsv'. Add https://www.sqlite.org/pragma.html to sources to cover 'PRAGMA secure_delete=ON zeroes deleted content' and 'auto_vacuum reclaims pages', which no current source covers, and add sources for (or drop) Walitean, sqlite_wal, undark, bring2lite, FQLite and the Belkasoft/AXIOM/Oxygen suites, none of which appear in a listed source. 'Pre-delete copies' in WAL frames and the survival of deleted-cell bytes in freeblocks are inferences from fileformat2.html rather than statements on it; consider citing forensic literature for those.",
+  "attestation_sha256": "bebe517d10539029e3f47451e7ba4bdf1c0f9b1ff0df28a32c17af45bd976af6"
+}
