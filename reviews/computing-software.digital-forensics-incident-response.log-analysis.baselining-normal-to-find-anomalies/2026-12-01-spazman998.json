@@ -1,0 +1,183 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-forensics-incident-response.log-analysis.baselining-normal-to-find-anomalies",
+    "version": "2",
+    "sha256": "d916bf49f210a94f9be3f2985178a2e4197d2fea3763fd3bd1000eefa7ecbd09"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://www.sans.org/white-papers/",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "cbb560a9bcb36358a23b4a3de760e434988ce16e29b4c9ccdc5198f711e16852"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/kusto/query/series-decompose-anomalies-function",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "9ef305a9c327d918608df5e310f410de99993686605abc272cfaa888a6523c53"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Build behavioural baselines of logons, processes, network and admin activity, then hunt deviations: time windows, peer groups, thresholds and false-positive control.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope. No listed source covers it: the SANS page is a search catalog of white-paper titles and descriptions with no baselining, anomaly or log-analysis content, the MS Learn page documents only the series_decompose_anomalies() function, and the blocked Splunk page documents the anomalydetection command, which the skill never uses."
+    },
+    {
+      "claim": "logon hours, source hosts/IPs/countries, logon types, MFA methods, apps used",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "User-account baseline features. Stated by no listed source: the SANS catalog never mentions logon hours, logon types, MFA methods or any baselining feature, and the MS Learn page is a single function reference."
+    },
+    {
+      "claim": "service accounts should be extremely regular",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Behaviour claim about service-account regularity. Stated by no listed source; the SANS catalog has no service-account content and the MS Learn page says nothing about accounts."
+    },
+    {
+      "claim": "parent-child process pairs, listening ports, outbound destinations, data volumes",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Host baseline features. Stated by no listed source; parent-child process pairs, listening ports, outbound destinations and data volumes appear in none of the listed pages."
+    },
+    {
+      "claim": "bytes per host per hour, protocols per segment, DNS query volume, new domains per day",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Network baseline features. Stated by no listed source; bytes per host per hour, DNS query volume and new domains per day appear in none of the listed pages."
+    },
+    {
+      "claim": "API calls per principal, regions used, resource creation rate",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cloud baseline features. Stated by no listed source; API calls per principal, regions and resource creation rate appear in none of the listed pages."
+    },
+    {
+      "claim": "Choose a lookback (typically 14-30 days) free of known incidents",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 14-30 day lookback number. Stated by no listed source: the SANS catalog carries no lookback guidance and the MS Learn page documents only the function's parameters, whose examples build series of 24*7*5 hourly points."
+    },
+    {
+      "claim": "hour of week captures weekday/weekend patterns",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Time-bucketing behaviour. The MS Learn page's seasonality parameter (autodetect; a weekly period is 168 one-hour bins) concerns series decomposition, not hour-of-week aggregation for baselines, and no other source mentions it."
+    },
+    {
+      "claim": "Store as a lookup/watchlist (Splunk lookup, Sentinel watchlist, Elastic transform)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Storage mechanisms. Splunk lookup, Sentinel watchlist and Elastic transform are documented by no listed source: the MS Learn page is one KQL function reference, and the blocked Splunk page documents the anomalydetection search command, not lookups."
+    },
+    {
+      "claim": "First time a user logs on to a given host in 30 days",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Query comment. The 30-day first-logon window and the first-seen pattern behind it are stated by no listed source."
+    },
+    {
+      "claim": "let baseline = SecurityEvent\n| where TimeGenerated between (ago(31d) .. ago(1d)) and EventID == 4624\n| distinct Account, Computer;",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Baseline half of the first query. The SecurityEvent table, TimeGenerated, ago() and EventID 4624 are documented by no listed source; the MS Learn page covers only series_decompose_anomalies() and the SANS page is a catalog."
+    },
+    {
+      "claim": "SecurityEvent\n| where TimeGenerated > ago(1d) and EventID == 4624 and LogonType in (3, 10)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Detection half of the first query. EventID 4624 and LogonType values 3 (network) and 10 (remote interactive) are stated by no listed source; no Windows logon-event reference is among the sources."
+    },
+    {
+      "claim": "| join kind=leftanti baseline on Account, Computer",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "leftanti join semantics (left-input rows with no match in the baseline, i.e. first-seen) are documented by no listed source; the MS Learn page never mentions join."
+    },
+    {
+      "claim": "Time-series anomalies in outbound bytes per device",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Query comment. No listed source ties series_decompose_anomalies to outbound bytes per device or documents DeviceNetworkEvents; the MS Learn examples run the function on synthetic make_list series."
+    },
+    {
+      "claim": "DeviceNetworkEvents | make-series Bytes = count() default=0 on Timestamp from ago(14d) to now() step 1h by DeviceName",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "DeviceNetworkEvents and the make-series syntax (default=0, step 1h, ago(14d), by DeviceName) are documented by no listed source; the MS Learn page mentions make-series only as the typical producer of the input series, without its syntax. Also count() counts events per bucket, not bytes."
+    },
+    {
+      "claim": "| extend (anomalies, score, baseline) = series_decompose_anomalies(Bytes, 3)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/kusto/query/series-decompose-anomalies-function",
+      "evidence_quote": "The anomaly threshold. The default is 1.5, k value, for detecting mild or stronger anomalies.",
+      "note": "Matches the documented syntax series_decompose_anomalies(series, [threshold, seasonality, trend, test_points, ad_method, seasonality_threshold]): Bytes is the input series and 3 the anomaly threshold, a valid non-default choice (default 1.5; the page's example raises the threshold to catch only stronger anomalies). The function returns three series - ad_flag, ad_score, baseline - matching the three destructured variables."
+    },
+    {
+      "claim": "First-seen logic (new process/hash/destination for this host or peer group) is simple and\n  effective.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Effectiveness claim for first-seen logic. Stated by no listed source; the SANS catalog has no first-seen content and the MS Learn page is not about first-seen detection."
+    },
+    {
+      "claim": "Statistical thresholds (mean + 3 sigma, percentiles) for volumes; peer-group comparison (user\n  vs others in the same department/role).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Statistical thresholds. No listed source states a mean + 3 sigma rule: the MS Learn page's default anomaly detection is a Tukey fence test on the residual series (ctukey, custom 10th-90th percentile range), and the blocked Splunk page documents a zscore method with a pthresh probability, not mean + 3 sigma. Peer-group comparison is likewise unstated."
+    },
+    {
+      "claim": "Seasonality: month-end processing, patch Tuesdays, backup windows.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Seasonality noise sources. Month-end processing, patch Tuesdays and backup windows are stated by no listed source; the MS Learn page's 'seasonality' is a series-decomposition parameter."
+    },
+    {
+      "claim": "Organisational change: new projects, migrations, travel",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Organisational-change noise sources. New projects, migrations and travel as causes of baseline deviations are stated by no listed source."
+    },
+    {
+      "claim": "whether a service account's\ninteractive logon or an admin's 03:00 RDP session is unprecedented",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Incident-response example. The 03:00 RDP session and the service-account interactive logon as unprecedented-deviation examples are stated by no listed source."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the frontmatter description; all five What-to-baseline feature rows; every number (the 14-30 day lookback, the 30-day first-logon window behind the ago(31d)/ago(1d) bounds, EventID 4624, LogonType values 3 and 10, ago(14d), step 1h, threshold 3, mean + 3 sigma, the 03:00 session); every command line of both KQL blocks (the SecurityEvent baseline with TimeGenerated, ago and EventID 4624, distinct Account, Computer, the LogonType filter, join kind=leftanti, the DeviceNetworkEvents make-series with default=0, step 1h and by DeviceName, and series_decompose_anomalies(Bytes, 3)); and every behaviour statement (lookup/watchlist storage, hour-of-week bucketing, service-account regularity, first-seen logic, statistical thresholds with peer-group comparison, the seasonality and organisational-change noise sources, and the incident-response examples). I fetched all three listed sources with the checker's own wavefront-attest/1 fetcher: the SANS white-papers page and the MS Learn series-decompose-anomalies page return 200, while docs.splunk.com returns 403 Forbidden to the checker's fetcher and to the web fetch tool on both the docs.splunk.com and help.splunk.com hosts, so it cannot be kept in sources, where it would fail check --refetch; a Wayback snapshot (2024-10-07) of that page shows it documents the anomalydetection search command, which the skill never uses, so no claim is gated on it. The SANS page is only a search catalog of white-paper titles and descriptions with no baselining, anomaly, sigma or log-analysis text, so the series_decompose_anomalies call is the only claim a readable listed source confirms and everything else - the whole first query, the make-series/DeviceNetworkEvents line, the lookback numbers and the statistical thresholds - is unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but only the series_decompose_anomalies call is confirmed by a readable listed source, so the review fails on unverifiable material. Fix the sources: for the first query cite the Windows auditing page for Event ID 4624 and its logon types 3 (Network) and 10 (RemoteInteractive), https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624 (this resolves with 200 to a previous-versions page), and the Kusto join operator page for kind=leftanti, https://learn.microsoft.com/en-us/kusto/query/join-operator; for the second query cite the make-series operator page, https://learn.microsoft.com/en-us/kusto/query/make-series-operator, and the DeviceNetworkEvents schema page, https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table. Replace the SANS white-papers URL, which is only a catalog of white-paper titles with no baselining content, with the specific SANS paper intended as evidence, if any. Drop or replace the Splunk anomalydetection URL: the skill never uses that command, docs.splunk.com 403s every fetcher (checker, web fetch tool, browser UA), and the only Splunk reference in the skill is 'Splunk lookup', which that page does not document anyway. While editing: make-series Bytes = count() counts network events per bucket and merely names the series 'Bytes' - the DeviceNetworkEvents schema has no byte column to sum, so rename the series or count events honestly; and present mean + 3 sigma as a generic statistical option or cite a source that states it, since the KQL page's default detection is a Tukey-fence ctukey test on residuals. The threshold 3 passed to series_decompose_anomalies is a valid stricter-than-default choice (default 1.5) and needs no change.",
+  "attestation_sha256": "a6c6cdf7e62729afc7fb0f48e4e46b0f853e8fa33a5e9316cb66c1ec996bf1a0"
+}
