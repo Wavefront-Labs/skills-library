@@ -1,0 +1,135 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.network-design.network-capacity-planning",
+    "version": "3",
+    "sha256": "435fecc66b3aada1b246ffeab3b82af51c3c75f6bb6eb15f31ba2b67fb0700f9"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-11-30",
+  "sources": [
+    {
+      "url": "https://grafana.com/docs/grafana/latest/panels-visualizations/query-transform-data/transform-data/",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "86e2c3215849062619ce93cbd76c4d82aa442936e595e1b73f6cedd5d9604f36"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Plan network capacity from data: collect 95th percentile utilisation, forecast growth by trend and business events, set upgrade thresholds and lead times.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter description scope; the readable Grafana transform page covers none of it, and the blocked Cisco SNMP page (read via an alternate fetcher) contains no percentile, threshold or lead-time content."
+    },
+    {
+      "claim": "Interface utilisation (bps in/out) at 1-5 minute resolution, kept for 13+ months: WAN, internet,\n  uplinks, inter-DC, firewall throughput.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Interface in/out utilisation from SNMP octet counters is the subject of the Cisco page, which 403s the checker's fetcher and browser User-Agents (200 to a curl UA); read via an alternate fetcher it documents separate in/out utilisation formulas but no 1-5 minute resolution, 13-month retention or link scope."
+    },
+    {
+      "claim": "Drops/discards and queue drops per class.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Data-collection guidance; the Grafana transform page never mentions drops, discards or queues, and the Cisco page (read via an alternate fetcher) is about octet counters only."
+    },
+    {
+      "claim": "Device resources: CPU, memory, TCAM, MAC/ARP/route table sizes, firewall sessions/connections per\n  second, VPN tunnel counts, DHCP scope usage, wireless clients per AP, PoE budget.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Device-resource checklist; no listed source mentions CPU, TCAM, MAC/ARP/route tables, firewall sessions, VPN tunnels, DHCP scopes, wireless clients or PoE budget."
+    },
+    {
+      "claim": "Reduce to **monthly 95th percentile** per link and direction (removes rare spikes, keeps sustained\n   peaks).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No 95th-percentile calculation exists in either source: the Grafana page's 'as percentile' switch is a row-index percentage in its add-field-from-calculation transform and its reduce transform condenses to single values, while the Cisco page has no percentile content."
+    },
+    {
+      "claim": "Fit a trend (linear or compound monthly growth) over 6-12 months.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Closest coverage is Grafana's trendline transform, which fits a mathematical function to the data using linear or polynomial regression, but no source states the 6-12 month window or compound monthly growth."
+    },
+    {
+      "claim": "Overlay known business events: office moves, new apps, M&A, seasonal peaks.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Methodology step; no listed source mentions business events, office moves, M&A or seasonal peaks in capacity forecasting."
+    },
+    {
+      "claim": "Compute time-to-threshold: months until 95th percentile reaches the upgrade threshold.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Methodology step; no listed source describes computing months-to-threshold from a 95th percentile forecast."
+    },
+    {
+      "claim": "WAN/internet | 95th percentile > 70 % (sooner if real-time traffic queues)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Threshold table row; no listed source gives a 70 % 95th-percentile upgrade trigger for WAN or internet links."
+    },
+    {
+      "claim": "Campus uplinks | > 50-60 % or any sustained discards",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Threshold table row; no listed source gives 50-60 % campus-uplink triggers or a sustained-discard condition."
+    },
+    {
+      "claim": "Tables/sessions/TCAM | > 70-80 % of platform limit",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Threshold table row; no listed source gives 70-80 % limits for tables, sessions or TCAM."
+    },
+    {
+      "claim": "Scope/pool use | > 80 %",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Threshold table row; no listed source gives an 80 % DHCP scope or address-pool trigger."
+    },
+    {
+      "claim": "Trigger the upgrade **lead time + safety margin** before the forecast crosses: circuits often take\n60-90 days, hardware refresh longer.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Lead-time guidance; no listed source states 60-90 day circuit delivery lead times or hardware-refresh durations."
+    },
+    {
+      "claim": "Quarterly capacity report: top N constrained resources, forecast date, proposed action, cost, owner.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Output section; no listed source prescribes a quarterly capacity report or its contents."
+    },
+    {
+      "claim": "Report covers all WAN/internet links and key device tables; no link hit its threshold without a planned upgrade already in flight.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify-section criterion; no listed source covers threshold-breach reporting against planned upgrades."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the frontmatter description, all three Data-to-collect bullets (interface utilisation resolution and retention, drops and discards, the full device-resource list), all four Analysis steps (monthly 95th percentile per link and direction, the 6-12 month trend fit, business-event overlay, time-to-threshold), all four threshold-table rows with their percentages, the 60-90 day lead-time sentence, the quarterly-report output line and the Verify checklist - covering every number, setting and behaviour the skill states; I then fetched both listed sources, reading the Grafana transform-data page directly (200 to the checker's fetcher) and the Cisco SNMP page via an alternate fetcher because it returns 403 Forbidden to the checker's wavefront-attest/1 User-Agent and to browser User-Agents (so it cannot be listed in sources, where it would fail check --refetch), and neither page states any of the skill's percentile, threshold, retention or lead-time figures: the Grafana page documents panel data transformations (its trendline transform fits linear or polynomial regression, and it has no percentile calculation), and the Cisco page documents ifInOctets/ifOutOctets utilisation formulas with no percentile, threshold, polling-interval or lead-time content, so the interface-utilisation bullet whose subject the blocked Cisco page covers is gated and the other fourteen claims are covered by no readable listed source.",
+  "verdict": "fail",
+  "attestation_sha256": "54f02b35852dd2cb347fbb32d06509c2459e376f09e14a4219ed3b454cfc7438",
+  "suggested_edits": "Both listed sources are wrong for this skill's content and one is unreachable by the checker: the Grafana transform-data page documents panel data transformations - its only related capability is a trendline transform fitting linear or polynomial regression - and never mentions 95th percentile, utilisation thresholds, lead times or capacity planning, while the Cisco 8141 SNMP page returns 403 Forbidden to the checker's fetcher (though 200 to a curl User-Agent and to this agent's web fetch tool) and covers ifInOctets/ifOutOctets utilisation formulas only, with no percentile, threshold, resolution, retention or lead-time figures. A fix PR should bump version and replace the sources with fetchable pages that actually state the claims: a monitoring or percentile-billing methodology reference for monthly 95th-percentile utilisation per link and direction, the 1-5 minute resolution and 13-month retention, vendor design guides for the 70 % WAN/internet, 50-60 % campus-uplink, 70-80 % table and 80 % scope triggers, and a carrier or procurement reference for the 60-90 day circuit lead time. Separately, the protocol cannot represent the blocked Cisco source: listing it makes check --refetch fail on the 403, so its claim is recorded as gated with an empty quote and the sources array lists only the URL the checker's own fetcher can re-fetch."
+}

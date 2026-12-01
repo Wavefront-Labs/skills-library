@@ -1,0 +1,107 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.scala.sc-scalajs-native",
+    "version": "2",
+    "sha256": "58005894b80b912b7f884eb623eac22a687ac291b7731b8a4d81b697b36c9355"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://docs.scala-lang.org/",
+      "fetched_at": "2026-12-01T05:59:57Z",
+      "http_status": 200,
+      "content_sha256": "5abbfd93fab2f609a775688467efd0d90e3970fe6b87cf8d1c5c85b8aef80dbc"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Compile Scala to JavaScript or native binaries and manage cross-platform projects.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope. The only fetchable listed source is the docs.scala-lang.org landing page (200, 31 KB, fully readable to the wavefront-attest/1 fetcher): its entire text is site navigation and course/book descriptions (Install Scala, Tour of Scala, Scala 3 Book, API, FAQ, style guide), with zero occurrences of scala.js, scala native, javascript or native binaries in the page text, so even the skill's top-level scope has no coverage."
+    },
+    {
+      "claim": "sbt-crossproject (`crossProject(JVMPlatform, JSPlatform, NativePlatform)`) shares sources in `shared/`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers this API: the fetched page text contains zero occurrences of sbt-crossproject, crossProject, JVMPlatform, JSPlatform, NativePlatform or shared. The crossProject DSL is documented by the portable-scala sbt-crossproject project, which is not a listed source."
+    },
+    {
+      "claim": "`shared/`; use `%%%` for dependencies",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The %%% cross-platform dependency operator appears nowhere in the fetched page text; it is Scala.js/sbt-crossproject tooling documented on scala-js.org, which is not a listed source."
+    },
+    {
+      "claim": "facade types via `@js.native` and `js.Dynamic`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither @js.native nor js.Dynamic nor the word facade appears anywhere in the fetched page text; Scala.js facade types are documented in the Scala.js documentation, which is not a listed source."
+    },
+    {
+      "claim": "`fastLinkJS` for dev, `fullLinkJS` for production size",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "fastLinkJS and fullLinkJS appear nowhere in the fetched page text; these sbt linking tasks are documented in the Scala.js documentation, which is not a listed source."
+    },
+    {
+      "claim": "run tests on Node or a headless browser",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page text never mentions node, browsers or testing Scala.js output; no listed source covers where Scala.js tests run."
+    },
+    {
+      "claim": "Scala Native: C interop with `@extern`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page text contains zero occurrences of scala native, @extern or interop; Scala Native's C interop is documented at scala-native.org, which is not a listed source."
+    },
+    {
+      "claim": "limited Java standard library coverage",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page says nothing about Scala Native or its Java standard library coverage: the phrase standard library never appears and scala native has zero occurrences in the page text."
+    },
+    {
+      "claim": "check each dependency publishes a native artifact",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses Scala Native artifacts or dependency publishing: the fetched page text contains zero occurrences of artifact, dependency or scala native."
+    },
+    {
+      "claim": "Threads, reflection and some `java.*` APIs are unavailable or different",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page text contains zero occurrences of threads, reflection, java.* or unavailable; nothing in the listed sources addresses platform limitations of Scala.js or Scala Native."
+    },
+    {
+      "claim": "run the shared test suite on each platform in CI",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Directive advice to the reader; no listed source discusses cross-platform test suites or CI setup for Scala.js/Scala Native."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the frontmatter description, every fact in the four body bullets (the crossProject(JVMPlatform, JSPlatform, NativePlatform) API with shared/ sources, the %%% dependency operator, @js.native and js.Dynamic facades, the fastLinkJS/fullLinkJS dev/production split, Node and headless-browser testing, @extern C interop, Java standard library coverage, native artifacts per dependency, and the threads/reflection/java.* limitations) plus the Verify line - covering every command, flag, setting and behaviour; the H1 heading is framing whose substance is carried by these claims. The skill lists exactly one fetchable source, https://docs.scala-lang.org/, which I fetched with the checker's wavefront-attest/1 fetcher (200, 31 KB) and read in full: it is the general Scala documentation landing page whose entire text is navigation and course/book descriptions, so it covers none of the skill's technical claims.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but every technical claim in the skill is unverifiable against its only source: docs.scala-lang.org/ is the general Scala docs landing page (navigation and course/book descriptions only; its text never mentions Scala.js, Scala Native, JavaScript output or native binaries), so the review fails. Replace the source list with the products' own documentation and check each page fetches cleanly to the attest fetcher: the Scala.js docs at scala-js.org (its sbt/cross-project page for crossProject, shared/, %%% and fastLinkJS/fullLinkJS, and its interop/facades pages for @js.native and js.Dynamic), the Scala Native docs at scala-native.org (for @extern C interop and Java standard library coverage), and the portable-scala sbt-crossproject docs for the crossProject API itself. Also fix the sources frontmatter: it currently lists a second, empty entry (sources: [\"https://docs.scala-lang.org/\", \"\"]) that is not a URL; drop it or replace it with a real documentation page. Keep docs.scala-lang.org/ only for claims the general docs actually state, citing a specific guide page rather than the site root.",
+  "attestation_sha256": "23c8179fc0448d96e9dcac0bdc6cbeb32fdb98c5d27b00ef3a7c45362723bb89"
+}

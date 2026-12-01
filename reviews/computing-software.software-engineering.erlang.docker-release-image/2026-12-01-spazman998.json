@@ -1,0 +1,142 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.erlang.docker-release-image",
+    "version": "2",
+    "sha256": "30d3da83abfb50da159d3072aebb328c4311cfdbaadfc539af7d38fa0ab19cd1"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://github.com/erlef/setup-beam",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "e514cee1a50ac24aa243b855ce3b9ef209d27413feb3b00053f6e2088d1a8973"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "ship a small image containing only the release.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The only listed source is the erlef/setup-beam README, which documents installing Erlang/OTP, Elixir, Gleam and rebar3 on GitHub Actions runners; it never mentions Docker, containers or images."
+    },
+    {
+      "claim": "FROM erlang:27-alpine AS build\nWORKDIR /src\nCOPY rebar.config rebar.lock ./",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No Docker content of any kind: 'docker', 'dockerfile' and 'alpine' appear nowhere on the page; its examples are GitHub Actions YAML running mix deps.get / mix test / rebar3 ct."
+    },
+    {
+      "claim": "RUN rebar3 get-deps\nCOPY . .\nRUN rebar3 as prod release",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README's only rebar3 invocations are 'rebar3 ct' and 'rebar3 eunit' CI steps plus a rebar3-version input; 'get-deps' and 'as prod release' appear nowhere."
+    },
+    {
+      "claim": "FROM alpine:3.20\nRUN apk add --no-cache openssl ncurses-libs libstdc++",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The source covers Ubuntu, Windows and macOS runners only (its compatibility table lists ubuntu-22.04/24.04/26.04, windows-2022/2025, macos-14/15/26); 'alpine', 'apk' and these package names appear nowhere."
+    },
+    {
+      "claim": "WORKDIR /app\nCOPY --from=build /src/_build/prod/rel/myapp ./",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'_build', 'rel' and release output paths are never mentioned; the README documents rebar3 only as an installed tool with a version output."
+    },
+    {
+      "claim": "USER nobody\nENTRYPOINT [\"/app/bin/myapp\"]\nCMD [\"foreground\"]",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'USER', 'ENTRYPOINT', 'CMD' and 'foreground' appear nowhere in the source."
+    },
+    {
+      "claim": "Build and runtime base images must share the libc (musl vs glibc);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither 'musl', 'glibc' nor 'libc' appears anywhere on the page; the README's compatibility matrix is about OS/OTP version combos on GitHub-hosted runners."
+    },
+    {
+      "claim": "with `include_erts` the runtime needs only the native libraries.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'include_erts' and ERTS bundling in releases appear nowhere; the closest content is the INSTALL_DIR_FOR_OTP environment variable for fetching NIF headers."
+    },
+    {
+      "claim": "SIGTERM triggers a graceful `init:stop/0` in the VM",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'SIGTERM', 'init:stop' and signal handling appear nowhere in the source."
+    },
+    {
+      "claim": "containers stop cleanly if the entrypoint is the release script run in the foreground (or `exec` it).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Nothing about entrypoints, foreground mode, exec or container stopping appears in the source."
+    },
+    {
+      "claim": "Copy `rebar.config`/`rebar.lock` first so dependency layers cache.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Docker layer caching is not discussed; the page has no Docker content at all."
+    },
+    {
+      "claim": "Set `RELEASE_COOKIE` and node name via environment; expose only needed ports.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'RELEASE_COOKIE' and node naming appear nowhere; the README's documented environment variables are only INSTALL_DIR_FOR_OTP/ELIXIR/GLEAM/REBAR3."
+    },
+    {
+      "claim": "Alpine images have a different DNS and libc behaviour",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Alpine is never mentioned; the source's OS coverage is Ubuntu, Windows and macOS GitHub runners."
+    },
+    {
+      "claim": "`public_key:cacerts_get/0` needs OS certificates present: install `ca-certificates`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'public_key:cacerts_get/0' and 'ca-certificates' appear nowhere on the page."
+    },
+    {
+      "claim": "Tag versions pinned (OTP image tag) for reproducibility.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README's pinning advice concerns the action's own version ('you should specify an exact version with @vx.y.z'), not OTP Docker image tags."
+    },
+    {
+      "claim": "Build the image, run it, `docker stop` it, and confirm a clean exit within seconds.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The source contains no Docker content, so docker stop behaviour and clean exits are uncovered."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: all 13 Dockerfile lines (the erlang:27-alpine and alpine:3.20 base images, the rebar3 get-deps and 'rebar3 as prod release' commands, the apk add package list, the _build/prod/rel copy, USER, ENTRYPOINT and CMD foreground) and every prose behaviour claim (musl/glibc libc sharing, include_erts native libraries, SIGTERM init:stop graceful shutdown, foreground entrypoint stopping, rebar.config/rebar.lock layer caching, RELEASE_COOKIE and node name, Alpine DNS/libc and ca-certificates, OTP image tag pinning, and the docker-stop self-check); the skill's only listed source, the erlef/setup-beam GitHub Action README, fetched fresh with the checker's own fetcher (HTTP 200), documents CI toolchain installation only and covers none of them.",
+  "verdict": "fail",
+  "suggested_edits": "The source list does not fit this skill at all: erlef/setup-beam is a GitHub Action for installing Erlang/OTP, Elixir, Gleam and rebar3 on CI runners, and its README contains no Docker, release or packaging content, so every claim in the skill is unsourced. A fix PR should replace or supplement the sources with pages that actually document these claims - the rebar3 release documentation (profiles, 'rebar3 release', include_erts), Erlang/OTP docs for init:stop/0 and RELEASE_COOKIE, the Docker Hub erlang/alpine image pages for the image tags and required native libraries, and rebar3's deploy/release docs for SIGTERM/foreground behaviour - and re-verify the rebar3 commands ('rebar3 get-deps', 'rebar3 as prod release') against those docs; setup-beam could only be kept as a source if a CI-workflow section using it were added to the skill.",
+  "attestation_sha256": "4667992b11ab69f66955a9ec6368f15ba6207e278316362ad9309e7b55c72ee0"
+}

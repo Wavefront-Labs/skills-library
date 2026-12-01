@@ -1,0 +1,86 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.ada.ravenscar-profile",
+    "version": "2",
+    "sha256": "32a264ae5775b67876a0017b22a4fad1101ae27f0dcde51d9788f6693ad9a31c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://learn.adacore.com/courses/Ada_For_The_Embedded_C_Developer/",
+      "fetched_at": "2026-12-01T04:42:00Z",
+      "http_status": 200,
+      "content_sha256": "7dbb6ce915932bcafa438b0cd97ee2e1d5f6e56b24981bfef25c2b2b6cf1f803"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Enable pragma Profile (Ravenscar): static tasks, protected objects, no rendezvous, deterministic scheduling for analysable systems.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter summary of the profile's effects. The only reachable listed source is the course's table of contents, which states no effect of the profile; the standard that defines it, hosted on ada-auth.org, timed out on every fetch attempt, so the claim is gated rather than checkable."
+    },
+    {
+      "claim": "pragma Profile (Ravenscar);\npragma Task_Dispatching_Policy (FIFO_Within_Priorities);   -- implied",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The pragma and its implied dispatching policy are Ada-standard material hosted on ada-auth.org, which the checker's fetcher cannot reach (connect timeout). The fetched course index mentions Ravenscar only as a chapter title and contains neither Task_Dispatching_Policy nor FIFO_Within_Priorities."
+    },
+    {
+      "claim": "pragma Locking_Policy (Ceiling_Locking);                   -- implied",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Ceiling_Locking as the implied locking policy comes from the same unreachable standard on ada-auth.org; the fetched course index page has no locking-policy text of any kind."
+    },
+    {
+      "claim": "Allowed: library-level tasks and protected objects, `delay until`, protected entries with one barrier.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The allowed-constructs list is profile definition on the blocked ada-auth.org. The fetched course index covers none of it; the words delay until, barrier and library level do not appear on that page at all."
+    },
+    {
+      "claim": "Forbidden: task entries, select, abort, dynamic priorities, task hierarchies, relative delay.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The forbidden-constructs list is the core of the profile definition on the blocked ada-auth.org. The fetched course index carries only chapter titles; no restriction identifier or forbidden construct appears on it."
+    },
+    {
+      "claim": "Run on a runtime that supports it (e.g. embedded-runtimes `light-tasking`/`embedded`; names per target, unconfirmed).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Covered by no listed source: the fetched course index never mentions embedded-runtimes, light-tasking or embedded runtimes, and target runtime names are not standard material, so the blocked standards page would not cover them either. The skill itself flags the names as unconfirmed."
+    },
+    {
+      "claim": "Tasks must be declared at library level and have `Priority`.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Library-level and Priority requirements are profile rules on the unreachable ada-auth.org. Note for the maintainer: the reachable Adacore course chapter states the library-level rule, but neither it, the CON01 guideline nor GNAT's Pragma Profile reference says tasks must have a Priority."
+    },
+    {
+      "claim": "Add a `select` statement and read the restriction violation.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Whether a select statement trips a Ravenscar restriction is profile definition on the blocked ada-auth.org; the fetched course index contains no such statement."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the frontmatter description (pragma Profile (Ravenscar), static tasks, protected objects, no rendezvous, deterministic scheduling for analysable systems), all three pragma lines including the two implied policies (FIFO_Within_Priorities, Ceiling_Locking), the allowed-constructs list (library-level tasks and protected objects, delay until, protected entries with one barrier), the forbidden-constructs list (task entries, select, abort, dynamic priorities, task hierarchies, relative delay), the embedded-runtimes light-tasking/embedded runtime sentence, the library-level-and-Priority gotcha, and the select-statement self-check, so every pragma, construct, setting and behaviour in the file is covered; I attempted both listed sources with the checker's own wavefront-attest/1 fetcher, and www.ada-auth.org/standards timed out (connect timeout, and it is equally unreachable to the web fetch tool), so it is omitted from sources and every claim it would cover is gated, while learn.adacore.com/courses/Ada_For_The_Embedded_C_Developer/ fetched 200 and is the course's table of contents only: Ravenscar, Tasks, Rendezvous, Selective Rendezvous and Protected Objects appear as chapter titles, but the page contains no pragma, restriction, dispatching or locking policy, priority or runtime text, so nothing is confirmable from it.",
+  "verdict": "fail",
+  "suggested_edits": "Both sources need replacing before this skill can pass a docs-check: www.ada-auth.org times out for every fetcher tried (the checker's wavefront-attest/1 UA and the web fetch tool), and the Adacore course root URL is a table-of-contents landing page with no Ravenscar body text. Verifiable replacements, all fetching 200 with the checker's wavefront-attest/1 UA: (1) https://gcc.gnu.org/onlinedocs/gnat_rm/Pragma-Profile.html lists Profile (Ravenscar)'s equivalent pragmas, confirming the implied Task_Dispatching_Policy (FIFO_Within_Priorities) and Locking_Policy (Ceiling_Locking) plus No_Abort_Statements, No_Dynamic_Priorities, No_Select_Statements, No_Task_Hierarchy, No_Relative_Delay, Max_Task_Entries => 0, Max_Protected_Entries => 1 and Simple_Barriers, which map onto the skill's allowed and forbidden lists; (2) https://learn.adacore.com/courses/Ada_For_The_Embedded_C_Developer/chapters/03_Concurrency.html, the actual Ravenscar chapter, documents the library-level task-declaration requirement and the one-entry-per-protected-object rule; (3) https://learn.adacore.com/courses/Guidelines_for_Safe_and_Secure_Ada_SPARK/chapters/guidelines/concurrency/con01_use_the_ravenscar_profile.html gives the full equivalent pragma set with a compliant delay-until example. Two claims also need content work: I found no reachable page requiring Ravenscar tasks to have a Priority (the library-level rule is documented, the Priority requirement is not — re-check against the standard or drop it), and the embedded-runtimes light-tasking/embedded names are evidenced nowhere (the AdaCore/embedded-runtimes repo is deprecated in favour of AdaCore/bb-runtimes and neither README names light-tasking), so cite https://github.com/AdaCore/bb-runtimes or drop the unconfirmed names.",
+  "attestation_sha256": "31ce83955f3b598a594ff413b2bfcde749b7f59eef2f01923c161ca43b3644ef"
+}

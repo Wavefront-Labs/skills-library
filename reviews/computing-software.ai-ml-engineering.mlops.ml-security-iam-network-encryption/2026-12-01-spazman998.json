@@ -1,0 +1,202 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.ai-ml-engineering.mlops.ml-security-iam-network-encryption",
+    "version": "2",
+    "sha256": "7eed8ca6f3b8d96513239e8e65637d034d62ea4dbc0754e37fd75cf27a530ee9"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/security.html",
+      "fetched_at": "2026-12-01T05:05:00Z",
+      "http_status": 200,
+      "content_sha256": "8064bf8ede5723a5b1f5d032ffec4f6e4f330db494788360172d2fc102ff96d9"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/mkt-algo-model-internet-free.html",
+      "fetched_at": "2026-12-01T05:05:00Z",
+      "http_status": 200,
+      "content_sha256": "10bb7545186339ebb04996eb97c541a092f5d092500471752c662a3dc4a8092a"
+    },
+    {
+      "url": "https://cloud.google.com/vertex-ai/docs/general/vpc-service-controls",
+      "fetched_at": "2026-12-01T05:05:00Z",
+      "http_status": 200,
+      "content_sha256": "fdf09683b197947bbcc51f3cded832d979a56c6ad36aa23b9ebe7dac4bbd04a9"
+    },
+    {
+      "url": "https://atlas.mitre.org/",
+      "fetched_at": "2026-12-01T05:05:00Z",
+      "http_status": 200,
+      "content_sha256": "235cbec92e2fb1e917addee53c70e6c899ea93300247a1fb3f2a5b9070a4e7c8"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Secure ML workloads: least-privilege roles, network isolation and private endpoints, KMS encryption, secrets, artifact integrity and endpoint abuse controls.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope. Only the network-isolation element is documented by the listed sources (the SageMaker internet-free page); least-privilege roles, private endpoints, KMS encryption, secrets, artifact integrity and endpoint abuse controls appear in no fetched source (see the individual claims)."
+    },
+    {
+      "claim": "One role per workload type (training job, pipeline, endpoint), scoped to specific S3/GCS prefixes, registries and KMS keys.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "IAM guidance. security.html is the SageMaker security landing page - shared-responsponsibility boilerplate plus a list of topic names (data privacy, data protection, IAM for Amazon SageMaker AI, logging and monitoring, compliance validation, resilience, infrastructure security) - and never states one-role-per-workload-type scoping to prefixes, registries or KMS keys; the other three sources say nothing about IAM roles."
+    },
+    {
+      "claim": "Avoid `AmazonSageMakerFullAccess`-style managed policies in production.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Managed-policy claim. The string AmazonSageMakerFullAccess appears in no fetched source; security.html contains no IAM policy names, so the recommendation cannot be checked against the listed sources."
+    },
+    {
+      "claim": "Separate dev and prod accounts/projects; promotion via CI identity only.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Account-separation guidance. No listed source mentions separating dev and prod accounts or projects, or promotion via a CI identity."
+    },
+    {
+      "claim": "Humans get read access to prod artifacts by exception.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Access-model guidance. No listed source states that humans get read access to production artifacts by exception."
+    },
+    {
+      "claim": "Training/processing jobs in private subnets with no internet egress",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/sagemaker/latest/dg/mkt-algo-model-internet-free.html",
+      "evidence_quote": "you can protect your data and resources by managing security groups and restricting internet access from your VPC.",
+      "note": "The SageMaker page is titled Run training and inference containers in internet-free mode and documents restricting internet access by specifying VpcConfig on CreateTrainingJob, CreateHyperParameterTuningJob or CreateModel; the exact phrase private subnets does not appear on the page, but the no-internet-egress behaviour is documented."
+    },
+    {
+      "claim": "reach AWS/GCP services through VPC endpoints / Private Service Connect (S3, ECR/Artifact Registry, SageMaker/Vertex APIs, CloudWatch, STS)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "VPC-endpoints claim. Neither AWS page mentions VPC endpoints at all - the internet-free page covers VpcConfig and network isolation only, and its endpoint-related items are nav links to other pages; the Vertex page mentions Private Service Connect only in left-nav link titles and one paragraph about Google API accessibility options, and no listed source names S3, ECR, Artifact Registry, CloudWatch or STS endpoints."
+    },
+    {
+      "claim": "SageMaker `enable_network_isolation=True` blocks all network access from the training container (data comes via channels)",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/sagemaker/latest/dg/mkt-algo-model-internet-free.html",
+      "evidence_quote": "When you enable network isolation, your training and inference containers can't make any outbound network calls to any service, including Amazon S3.",
+      "note": "The page states you enable network isolation by setting EnableNetworkIsolation to true, that the containers have no outbound calls and no AWS credentials, and that 'SageMaker AI still handles all necessary Amazon S3 download and upload operations using your SageMaker AI execution role' apart from the containers, which is the data-comes-via-channels element; one nuance: for multi-instance training jobs, inbound and outbound traffic is limited to communication between training container peers."
+    },
+    {
+      "claim": "Vertex AI: VPC Service Controls perimeters to stop data exfiltration across project boundaries.",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/vertex-ai/docs/general/vpc-service-controls",
+      "evidence_quote": "VPC Service Controls can help you mitigate the risk of data exfiltration from Gemini Enterprise Agent Platform.",
+      "note": "The same page also says 'Use VPC Service Controls to create a service perimeter that protects the resources and data that you specify', covering the perimeter mechanism; the phrase across project boundaries is not verbatim on the page."
+    },
+    {
+      "claim": "Endpoints: private (VPC-only) unless they must be public; put public ones behind an API gateway with authn, quotas and WAF.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Endpoint-exposure guidance. No listed source recommends private VPC-only ML endpoints or placing public ones behind an API gateway with authn, quotas and WAF; the Vertex page's only gateway text concerns default internet gateways and Cloud NAT for egress proxies, and WAF never appears."
+    },
+    {
+      "claim": "At rest: customer-managed KMS keys for buckets, training volumes (`volume_kms_key`), outputs (`output_kms_key`), endpoint storage, notebooks.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "KMS claim. security.html is a topic landing page with no encryption content, and the strings volume_kms_key and output_kms_key appear in no fetched source; the Vertex page has 'Use customer-managed encryption keys' only as a left-nav link title, which is not coverage."
+    },
+    {
+      "claim": "In transit: TLS everywhere; enable inter-container traffic encryption for distributed training where offered.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "TLS claim. Neither AWS page uses the words transit or encrypt, and the Vertex page's only transit/encryption hits are CSS and nav text; no listed source mentions TLS or inter-container traffic encryption."
+    },
+    {
+      "claim": "From a secrets manager at runtime (Secrets Manager, Secret Manager, Vault) via the job role",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Secrets handling. The Vertex page mentions Secret Manager only in the left-nav link title 'Configure secrets with Secret Manager', neither AWS page mentions secrets at all, and no source covers runtime secret retrieval via the job role or Vault."
+    },
+    {
+      "claim": "never in hyperparameters, environment variables in logged configs, notebooks, or images",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Anti-pattern claim. No listed source states that secrets must never be in hyperparameters, logged environment variables, notebooks or images."
+    },
+    {
+      "claim": "pickle/joblib/`torch.load(weights_only=False)` execute code - load only trusted, integrity-checked artifacts (hash or signature verified at deploy time); prefer safetensors/ONNX/skops for exchange",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ML-specific model-artifact risk. No listed source mentions pickle, joblib, torch.load, weights_only, safetensors, ONNX or skops, or hash/signature verification of model artifacts; ATLAS, the natural source for adversary-technique framing, serves a JavaScript-only shell to the checker's fetcher."
+    },
+    {
+      "claim": "pin and scan base images and Python dependencies; mirror packages internally",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Supply-chain claim. No listed source tells readers to pin or scan base images or Python dependencies; the Vertex page does say pipeline components inside a perimeter can't install PyPI dependencies from the public registry and must use custom containers or an Artifact Registry repository, which supports only the internal-mirror element, not pin and scan."
+    },
+    {
+      "claim": "validate and track provenance of training data, especially user-generated or scraped data",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Data-poisoning defence. No listed source covers validating or tracking the provenance of training data; the Vertex page's closest text is a VPC-SC limitation about adding data labelers' IP addresses to an access level."
+    },
+    {
+      "claim": "rate-limit and monitor endpoint query patterns; return only needed outputs (labels vs full probability vectors) for sensitive models",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Model-extraction defence. No listed source covers rate-limiting or monitoring endpoint query patterns, or returning labels instead of full probability vectors."
+    },
+    {
+      "claim": "MITRE ATLAS catalogues these adversary techniques for threat modelling.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Gated source. atlas.mitre.org returns 200 but serves a Vue single-page application shell (modulepreload/script tags, 4.2 KB) whose only renderable text is the title MITRE ATLAS, so the page body cannot be checked by the re-fetch; no other listed source covers the claim."
+    },
+    {
+      "claim": "Training role cannot read other teams' buckets (test with a denied access attempt).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify criterion. No listed source states that the training role cannot read other teams' buckets; IAM content is absent from all four fetched pages."
+    },
+    {
+      "claim": "Jobs run without internet egress and still succeed via endpoints.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify criterion. The underlying behaviour is partly documented - 'SageMaker AI still handles all necessary Amazon S3 download and upload operations' apart from the isolated containers, keeping data accessible - but no listed source says jobs succeed via endpoints, since neither AWS page documents VPC endpoints."
+    },
+    {
+      "claim": "Deploy step verifies artifact hash/signature before loading.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify criterion. No listed source covers verifying an artifact hash or signature before loading a model."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the frontmatter description, every Identity bullet (one role per workload type scoped to S3/GCS prefixes, registries and KMS keys, avoiding AmazonSageMakerFullAccess-style managed policies, separate dev and prod accounts with CI-only promotion, read access by exception), the four Network bullets (private subnets with no internet egress, reaching services through VPC endpoints / Private Service Connect with the S3, ECR/Artifact Registry, SageMaker/Vertex APIs, CloudWatch, STS list, the enable_network_isolation=True flag behaviour, Vertex VPC Service Controls perimeters against data exfiltration, and private endpoints behind an API gateway with authn, quotas and WAF), both Encryption bullets (customer-managed KMS keys for buckets, training volumes (volume_kms_key), outputs (output_kms_key), endpoint storage and notebooks, and TLS with inter-container traffic encryption), both parts of the Secrets paragraph (secrets-manager retrieval via the job role, and never in hyperparameters, logged environment variables, notebooks or images), all four ML-specific risk bullets (pickle/joblib/torch.load(weights_only=False) code execution with hash or signature verification and safetensors/ONNX/skops, pinning and scanning images and dependencies with internal mirrors, training-data provenance, and rate-limiting with reduced outputs), the MITRE ATLAS sentence, and all three Verify checklist items - covering every command, flag, policy name, product name and behaviour stated; the skill contains no numbers or limits, and the Goal line is framing whose risk names are covered by the ML-specific claims; I fetched all four listed sources with the checker's own wavefront-attest/1 fetcher and read them: both AWS URLs return 200 (security.html is a shared-responsibility landing page listing only topic names, while the internet-free page carries the full network-isolation text), the Vertex AI URL returns 200 with full body text on perimeters and exfiltration, and atlas.mitre.org returns 200 as a JavaScript shell whose only text is its title.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the Encryption, Secrets and ML-specific-risk sections and most of Identity are unverifiable against the listed sources, so the review fails. security.html is a landing page of topic links only - replace it with pages that carry the claims: the SageMaker data-protection/encryption pages for customer-managed KMS keys on training volumes and outputs (VolumeKmsKeyId on CreateTrainingJob, OutputKmsKeyConfig on CreateModel, notebook KMS keys), the inter-container traffic encryption page for distributed training, and the SageMaker IAM pages that discuss AmazonSageMakerFullAccess and least-privilege execution roles. For VPC endpoints to S3, ECR, CloudWatch and STS cite the SageMaker VPC pages (for example train-vpc or connect-to-sagemaker-within-your-vpc, which the internet-free page links in its nav), since no listed AWS page names those endpoints. Keep the Vertex AI VPC Service Controls page (it confirms the perimeter/exfiltration claim, though the phrase across project boundaries is not on it); the Private Service Connect and secrets claims need the Vertex networking and Secret Manager pages, and note its left-nav link titles (Use customer-managed encryption keys, Configure secrets with Secret Manager, dedicated private endpoints based on Private Service Connect) are not evidence. atlas.mitre.org serves a JavaScript-only shell to the checker's fetcher, so keep the ATLAS claim gated or cite specific ATLAS technique pages only if they render server-side text. The pickle/joblib/torch.load(weights_only=False), safetensors/ONNX/skops, provenance and extraction-abuse claims need sources such as the PyTorch weights_only security documentation and the safetensors docs, or should be trimmed to what the cited AWS/GCP pages actually say. One nuance to soften in the skill: multi-instance training jobs under network isolation still allow peer-to-peer traffic between containers, so blocks all network access could read blocks all outbound network access.",
+  "attestation_sha256": "9dc03831fec5a46ddb77afd00b5702c7bc33077b87d222dd0e600a2461523f88"
+}

@@ -1,0 +1,189 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cloud-infrastructure-engineering.observability.log-level-policy-and-dynamic-levels",
+    "version": "2",
+    "sha256": "c07f952d38de3d3630aa4f0eaacca4e8cdba19f2d36650549bb7a1d919fb52e3"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://docs.spring.io/spring-boot/reference/actuator/loggers.html",
+      "fetched_at": "2026-12-01T06:28:43Z",
+      "http_status": 200,
+      "content_sha256": "c8e2e92f42c271b01c31359d251729cc6518b487d0c7bd3b364c720c3ea887c7"
+    },
+    {
+      "url": "https://logging.apache.org/log4j/2.x/manual/configuration.html",
+      "fetched_at": "2026-12-01T06:28:43Z",
+      "http_status": 200,
+      "content_sha256": "c9df4ca49ab350344481b43fcdcfbd55fe4339cdebe90b6ec580757dcb2f4ec4"
+    },
+    {
+      "url": "https://opentelemetry.io/docs/specs/otel/logs/data-model/#field-severitynumber",
+      "fetched_at": "2026-12-01T06:28:43Z",
+      "http_status": 200,
+      "content_sha256": "4df4582cfcc2ae96fb0dfd6fb56ca71276e4e80c8801803aac544bcf8d11bddd"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "the production default, and how to change levels at runtime without restarts (Spring actuator, Logback/Log4j reload, env-driven, OTel severity)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope. The Spring page confirms its actuator half ('Spring Boot Actuator includes the ability to view and configure the log levels of your application at runtime') and the Log4j2 page its Log4j reload half, but no listed source covers the Logback reload or env-driven halves, so the scope has no full source coverage."
+    },
+    {
+      "claim": "| ERROR | Operation failed and needs attention; request/job could not complete | alerts via counters, on-call |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own policy. The OTel page gives only the generic range meaning ('17-20 ERROR An error event. Something went wrong.'), which does not cover request/job completion or the alerts/on-call readers."
+    },
+    {
+      "claim": "| WARN | Unexpected but handled (fallback, retry succeeded, degraded) | dashboards, trend review |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own policy. OTel's range meaning ('A warning event. Not an error but is likely more important than an informational event.') says nothing about fallback/retry/degraded or dashboards."
+    },
+    {
+      "claim": "| INFO | Lifecycle and business events (startup, config loaded, job done, one canonical line per request) | investigation |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own policy. OTel's range meaning ('An informational event. Indicates that an event happened.') does not cover lifecycle/business events or one line per request."
+    },
+    {
+      "claim": "| DEBUG | Diagnostic detail for developers | off in prod, on on demand |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own policy. OTel defines DEBUG only generically ('A debugging event.') with no prod guidance."
+    },
+    {
+      "claim": "| TRACE | Very fine-grained, payloads | never in prod by default |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own policy. Closest source text is OTel's '1-4 TRACE A fine-grained debugging event. Typically disabled in default configurations.', which does not mention payloads."
+    },
+    {
+      "claim": "Production default: INFO for your code, WARN for chatty third-party packages.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Recommended defaults; 0 hits for this guidance on all three fetched pages."
+    },
+    {
+      "claim": "Do not log ERROR for client\nmistakes (4xx) - that is INFO/WARN; reserve ERROR for things you would fix.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Policy advice; no listed source discusses 4xx/client-mistake classification."
+    },
+    {
+      "claim": "`POST /actuator/loggers/com.acme.payments` body `{\"configuredLevel\":\"DEBUG\"}`; reset with\n  `{\"configuredLevel\":null}`.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.spring.io/spring-boot/reference/actuator/loggers.html",
+      "evidence_quote": "To configure a given logger, POST a partial entity to the resource’s URI, as the following example shows: { \"configuredLevel\": \"DEBUG\" }",
+      "note": "Reset half confirmed by 'To “reset” the specific level of the logger (and use the default configuration instead), you can pass a value of null as the configuredLevel'. The literal path /actuator/loggers/{name} is never printed on this page (the page says only 'the resource’s URI'), it lives in the unlisted Actuator REST API reference, but the POST/body/null-reset mechanics match exactly."
+    },
+    {
+      "claim": "Protect the endpoint (management port, auth).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "0 hits for 'management port' or any endpoint-security text on the loggers page; actuator security guidance lives on pages not listed in sources."
+    },
+    {
+      "claim": "`<configuration scan=\"true\" scanPeriod=\"30 seconds\">` reloads the file",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source is Logback documentation: 'scan' and 'scanPeriod' never appear as words on any of the three pages (the Spring page's 'Logback' mentions are only about the OpenTelemetry Logback appender and logback-spring.xml)."
+    },
+    {
+      "claim": "**Log4j2**: `monitorInterval=\"30\"` on `<Configuration>`; or",
+      "verdict": "confirmed",
+      "source_url": "https://logging.apache.org/log4j/2.x/manual/configuration.html",
+      "evidence_quote": "monitorInterval Type int (seconds) Default value 0 Determines the polling interval, in seconds, used by Log4j to check for changes to the configuration file.",
+      "note": "Documented as an attribute of the main Configuration element, in seconds; the page even shows an example Configuration element with monitorInterval=\"30\" and adds 'If a change in the configuration file is detected, Log4j automatically reconfigures the logger context.' The trailing '; or' is only where the verbatim cut ends."
+    },
+    {
+      "claim": "on `<Configuration>`; or `Configurator.setLevel(\"com.acme\", Level.DEBUG)`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Configurator' and 'setLevel' have 0 hits on the whole Log4j2 configuration page; programmatic configuration is only linked out (customconfig.html). The claim's substance is the Configurator.setLevel programmatic alternative, which no listed source covers."
+    },
+    {
+      "claim": "**Go zap**: `zap.NewAtomicLevel()` exposes `ServeHTTP` (GET/PUT `{\"level\":\"debug\"}`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No zap documentation in sources: 'NewAtomicLevel' and 'ServeHTTP' have 0 hits everywhere; the two 'Zap' mentions on the OTel page are only reverse-mapping severity examples."
+    },
+    {
+      "claim": "**Python**: expose an admin endpoint calling `logging.getLogger(\"acme\").setLevel(logging.DEBUG)`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No Python logging documentation in sources: 'logging.getLogger' and 'setLevel' have 0 hits on all three pages."
+    },
+    {
+      "claim": "**.NET**: `appsettings.json` with `reloadOnChange: true` and `Logging:LogLevel` keys.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No .NET documentation in sources: 'appsettings' and 'reloadOnChange' have 0 hits on all three pages."
+    },
+    {
+      "claim": "Feature-flag driven: level per tenant/request (`X-Debug-Log: 1` header honoured only from internal callers).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Design advice; 'X-Debug-Log' has 0 hits on all three pages and no source covers per-tenant/request log levels."
+    },
+    {
+      "claim": "Time-box: set DEBUG with an automatic revert (a job that resets after 30 min) and narrow the logger name.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Operational advice; no listed source covers time-boxed debug or automatic reverts."
+    },
+    {
+      "claim": "TRACE 1-4, DEBUG 5-8, INFO 9-12, WARN 13-16,",
+      "verdict": "confirmed",
+      "source_url": "https://opentelemetry.io/docs/specs/otel/logs/data-model/#field-severitynumber",
+      "evidence_quote": "1-4 TRACE A fine-grained debugging event. Typically disabled in default configurations. 5-8 DEBUG A debugging event. 9-12 INFO An informational event. Indicates that an event happened. 13-16 WARN",
+      "note": "The OTel meaning table maps the ranges exactly; the introducing sentence is 'The following table defines the meaning of SeverityNumber value' and the WARN row continues 'Not an error but is likely more important than an informational event.'"
+    },
+    {
+      "claim": "ERROR 17-20, FATAL 21-24 (`severity_number`)",
+      "verdict": "confirmed",
+      "source_url": "https://opentelemetry.io/docs/specs/otel/logs/data-model/#field-severitynumber",
+      "evidence_quote": "17-20 ERROR An error event. Something went wrong. 21-24 FATAL A fatal error such as application or system crash.",
+      "note": "Field name confirmed by 'Field: SeverityNumber Type: number. Description: numerical value of the severity, normalized to values described in this document.'"
+    },
+    {
+      "claim": "Filter downstream on\nthe number, not the text.",
+      "verdict": "confirmed",
+      "source_url": "https://opentelemetry.io/docs/specs/otel/logs/data-model/#field-severitynumber",
+      "evidence_quote": "In the contexts where severity participates in less-than / greater-than comparisons SeverityNumber field should be used.",
+      "note": "The spec's comparing-severity guidance is the same rule: use SeverityNumber for comparisons/filtering, not the text."
+    }
+  ],
+  "coverage": "Every concrete claim in the skill, frontmatter to last line: the description's scope statement, all five level-meaning table rows, the production-default and 4xx-classification policy lines, every bullet of the Runtime changes section (Spring POST path/body/reset plus endpoint protection, Logback scan/scanPeriod, Log4j2 monitorInterval and Configurator.setLevel, Go zap atomic level, Python setLevel, .NET reloadOnChange/Logging:LogLevel, the X-Debug-Log feature flag), the safe-debugging 30-minute time-box, and the OTel severity-number mapping (split into two contiguous claims) plus the filter-on-number advice. All three listed sources were fetched with the checker's wavefront-attest/1 fetcher (200 each, plain HTML, full text): the Spring loggers page and the OTel data model were read end-to-end, the Log4j2 configuration page through its global configuration attributes, MonitorResources and programmatic-configuration sections.",
+  "verdict": "fail",
+  "attestation_sha256": "e89c389b6b5fb22e02e132391c3cb739cf96b41e0fec8468a5644cde76e73ad9",
+  "suggested_edits": "Nothing is contradicted; the failure is source coverage. Confirmed: Spring POST-with-configuredLevel and null-reset, Log4j2 monitorInterval (seconds, on the Configuration element), and the full OTel severity mapping with the filter-on-number advice. Uncovered: Logback scan/scanPeriod, Log4j2 Configurator.setLevel, Go zap atomic level, Python logging.getLogger().setLevel, .NET reloadOnChange/Logging:LogLevel, X-Debug-Log, endpoint protection, the literal /actuator/loggers/{name} path, and the policy table/defaults. Fixes: add https://logback.qos.ch/manual/configuration.html (verified 200 to the attest UA) for the Logback reload bullet; https://pkg.go.dev/go.uber.org/zap (200) for zap.NewAtomicLevel/ServeHTTP; https://docs.python.org/3/library/logging.html (200) for the Python bullet; https://learn.microsoft.com/en-us/aspnet/core/fundamentals/logging/ and https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/ (both 200) for Logging:LogLevel and reloadOnChange; https://logging.apache.org/log4j/2.x/manual/customconfig.html (200) for Configurator.setLevel; and the Spring Boot Actuator REST API reference for the literal POST /actuator/loggers/{name} path - or trim those bullets to the sourced tools. Mark the level-meaning table and the INFO/WARN production defaults explicitly as team guidance rather than source-backed claims."
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.ada.protected-objects-entries",
+    "version": "2",
+    "sha256": "4abdd73564edf1e4aaa753ab33549cfec5929cf33f6950c64e11974eebfb9303"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://learn.adacore.com/courses/intro-to-ada/",
+      "fetched_at": "2026-12-01T05:33:00Z",
+      "http_status": 200,
+      "content_sha256": "16188f88284ba0f69c7b9626087c6eb9a25ab47d03644f237099c67ed47dad56"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Ada protected types: read-only functions, exclusive procedures, entries with barriers; mutual exclusion without locks.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter summary of protected-type semantics. The only reachable listed source is the course's table of contents, where Protected Objects, Entries and Protected Types appear only as chapter titles; the standard that defines these semantics, hosted on www.ada-auth.org, timed out on every fetch attempt (the checker's wavefront-attest/1 fetcher and the web fetch tool), so the claim is gated rather than checkable."
+    },
+    {
+      "claim": "protected type Counter is\n   function Value return Natural;\n   procedure Inc;\n   entry Wait_Positive;",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The protected specification declaring a function, a procedure and an entry is Ada Reference Manual syntax on the unreachable www.ada-auth.org. The fetched course index names Protected Objects and Entries as chapter titles but contains no declaration of any kind."
+    },
+    {
+      "claim": "private\n   N : Natural := 0;\nend Counter;",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "A private state component with default initialization is standard protected-object syntax on the blocked ada-auth.org; the course root page has no code or component text (the word natural does not appear on it at all)."
+    },
+    {
+      "claim": "function Value return Natural is (N);",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "An expression function used as a protected function body is language-standard syntax; the only reachable listed source, the course index, shows no code, and the defining standard on ada-auth.org is unreachable (connect timeout on both fetchers)."
+    },
+    {
+      "claim": "procedure Inc is begin N := N + 1; end;",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "A procedure body incrementing the private component is plain protected-body syntax from the blocked standard; the fetched course root page carries no code text of any kind."
+    },
+    {
+      "claim": "entry Wait_Positive when N > 0 is begin null; end;",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The entry body with a when barrier is the core entry-body construct of the standard on the unreachable ada-auth.org. The reachable course root lists an Entries chapter title only. Note for the maintainer: the chapter itself (chapters/tasking.html, not a listed source) documents barriers with the when keyword and would confirm this syntax."
+    },
+    {
+      "claim": "Functions run concurrently (read lock); procedures and entries are exclusive.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The concurrent-read-only versus exclusive protected-action semantics of RM 9.5.1 live on the blocked www.ada-auth.org; the fetched course index says nothing about concurrency of functions, locks or exclusivity (zero occurrences of lock, exclusive or read on that page)."
+    },
+    {
+      "claim": "Barriers are re-evaluated when the protected state changes.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Barrier re-evaluation rules are standard material on the unreachable ada-auth.org, and the reachable course root has zero occurrences of the word barrier. Note for the maintainer: the course's own tasking chapter (not a listed source) says the barrier is evaluated at call of entries and at exits of procedures and entries, which matches the claim and would confirm it if listed."
+    },
+    {
+      "claim": "Never call a potentially blocking operation (delay, entry call, I/O) inside a protected action.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The prohibition of potentially blocking operations during a protected action is RM 9.5.1, hosted on the blocked ada-auth.org; the fetched course root page has zero occurrences of blocking or protected action, so nothing checkable is reachable."
+    },
+    {
+      "claim": "Increment from 8 tasks and confirm the final count.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The self-check's guarantee, that concurrent increments are serialized so the final count is exact, rests on the mutual-exclusion semantics of the blocked standard; the number 8 is the skill's own exercise design, stated by no source."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the frontmatter description (read-only functions, exclusive procedures, entries with barriers, mutual exclusion without locks), every construct asserted by the Counter example (the protected specification declaring a function, a procedure and an entry, the private component N default-initialized to 0, the expression-function body, the incrementing procedure body, and the entry body with its when N > 0 barrier), the two semantic bullets (functions concurrent under a read lock while procedures and entries are exclusive, and barriers re-evaluated when the protected state changes), the no-blocking-operations gotcha (delay, entry call, I/O inside a protected action), and the self-check's 8-tasks count, so every construct, behaviour and number in the file is covered; I attempted both listed sources with the checker's own wavefront-attest/1 fetcher and the web fetch tool, and www.ada-auth.org/standards timed out on both (connect timeout), so it is omitted from sources and every claim it would cover is gated, while learn.adacore.com/courses/intro-to-ada/ fetched 200 and is the course's table of contents only: Protected Objects, Entries and Protected Types appear as chapter titles, but the page has zero occurrences of barrier, lock, exclusive, mutual exclusion, blocking or protected action, so nothing is confirmable from it.",
+  "verdict": "fail",
+  "suggested_edits": "Both sources need replacing before this skill can pass a docs-check: www.ada-auth.org times out for every fetcher tried (the checker's wavefront-attest/1 UA and the web fetch tool), and the learn.adacore.com/courses/intro-to-ada/ root is a table-of-contents landing page whose Protected Objects / Entries / Protected Types lines are chapter titles with no body text. Two verifiable replacements, both fetching 200 with the checker's wavefront-attest/1 UA: (1) https://learn.adacore.com/courses/intro-to-ada/chapters/tasking.html, the actual Tasking chapter, documents entry declarations in protected objects, barriers ('protected entry points allow you to define barriers using the when keyword. barriers are conditions that must be fulfilled before the entry can start performing its actual processing'), barrier re-evaluation (code comment: 'the barrier is evaluated at call of entries and at exits of procedures and entries'), and the modification rule (code comments: 'procedures can modify the data' / 'functions cannot modify the data'), which would confirm the barrier and entry-body claims and the read-only-function half of the description; (2) https://www.adahome.com/rm95/rm9x-09-05-01.html, a reachable mirror of RM 9.5.1 Protected Subprograms and Protected Actions, states 'protected procedures provide exclusive read-write access to the data of a protected object; protected functions provide concurrent read-only access to the data' and lists the potentially blocking operations whose invocation during a protected action is a bounded error (select, accept, entry_call_statement, delay_statement, abort, task creation, calls on the same protected object, subprograms containing blocking operations, and input-output operations on files), which would confirm the concurrency/exclusivity and no-blocking claims. The mirror is Ada 95, so wording differences from later standards should be checked when promoting.",
+  "attestation_sha256": "15c6917fb846cef0fe26e87fd488cc7ed842d17c9a9228f9450491940c3656b9"
+}

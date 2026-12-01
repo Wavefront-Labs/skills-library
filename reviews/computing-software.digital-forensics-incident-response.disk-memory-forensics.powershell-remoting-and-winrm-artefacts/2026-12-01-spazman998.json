@@ -1,0 +1,140 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-forensics-incident-response.disk-memory-forensics.powershell-remoting-and-winrm-artefacts",
+    "version": "2",
+    "sha256": "93cbac1017eb384411be2452f2fb9de41def07dd18d525fc6941bc10a51b5d64"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://jpcertcc.github.io/ToolAnalysisResultSheet/",
+      "fetched_at": "2026-12-01T04:58:00Z",
+      "http_status": 200,
+      "content_sha256": "8683db33dad71bf1520ad9b249fbbd78843b6a2540fdea0668c3b0c297283a77"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1021/006/",
+      "fetched_at": "2026-12-01T04:58:00Z",
+      "http_status": 200,
+      "content_sha256": "711b4770af945f3135ec65532849da3a75727a7cfa09bd208b48647b84078868"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/scripting/learn/remoting/running-remote-commands",
+      "fetched_at": "2026-12-01T04:58:00Z",
+      "http_status": 200,
+      "content_sha256": "4e53d40e70b023e7d4e661b558647aaa6b1196e33d2dc2acafc3f4b525358c94"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Detect PowerShell Remoting and WinRM lateral movement (Enter-PSSession, Invoke-Command, evil-winrm): wsmprovhost, WinRM logs, 4624 type 3 and script block logs.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter summary. MITRE T1021/006 documents WinRM lateral movement and names evil-winrm, and MS Learn documents the Enter-PSSession and Invoke-Command cmdlets, but no listed source mentions wsmprovhost, 4624 type 3 or script block logging."
+    },
+    {
+      "claim": "prove remote execution over WinRM (TCP 5985/5986) and recover the commands run",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both MITRE T1021/006 and the MS Learn page describe WinRM/PowerShell remoting for running commands on remote systems, but neither states the TCP port numbers 5985/5986 anywhere on the fetched pages."
+    },
+    {
+      "claim": "Process: `wsmprovhost.exe` (parent `svchost.exe -k DcomLaunch`) hosting the remote\n  session; children are the commands' processes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "wsmprovhost.exe appears on none of the three fetched pages, and no listed source names its parent process or child processes."
+    },
+    {
+      "claim": "Security 4624 type 3 with the account, from source IP; 4672 for admins.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three fetched pages mentions Security events 4624, 4672, logon type 3 or a source IP address."
+    },
+    {
+      "claim": "`Microsoft-Windows-WinRM/Operational`: 91 (session created, user), 168 (auth),\n  142/169.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three fetched pages mentions WinRM/Operational events 91, 168, 142 or 169; the fetched JPCERT root page is a tool catalogue with no per-event detail."
+    },
+    {
+      "claim": "`Microsoft-Windows-PowerShell/Operational`: **4104 script block** with the actual code\n  executed remotely (if logging enabled), 4103 module logging; 40961/40962 (PowerShell",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three fetched pages mentions events 4104, 4103, 40961 or 40962; the MS Learn page covers how to run remote commands, not event logging."
+    },
+    {
+      "claim": "console starting) in `Windows PowerShell` log 400/403 with `HostName=ServerRemoteHost`.\n- Prefetch `WSMPROVHOST.EXE`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three fetched pages mentions Windows PowerShell log events 400/403, the HostName=ServerRemoteHost field, or a WSMPROVHOST.EXE prefetch file."
+    },
+    {
+      "claim": "`Microsoft-Windows-WinRM/Operational` 6 (creating WSMan session, **destination name**),\n  8, 15, 16, 33.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three fetched pages documents WinRM/Operational events 6, 8, 15, 16 or 33 for the source host; the JPCERT root lists tool names only."
+    },
+    {
+      "claim": "PowerShell 4104 containing `Enter-PSSession`/`Invoke-Command -ComputerName`/`New-PSSession`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MS Learn confirms Enter-PSSession, Invoke-Command -ComputerName and New-PSSession as the remoting cmdlets, but no listed source ties them to 4104 script block logs, which is the substance of this claim."
+    },
+    {
+      "claim": "`ConsoleHost_history.txt` in `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\`.\n- 4648 explicit credential use naming the target.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ConsoleHost_history.txt, the PSReadLine AppData path and Security event 4648 appear on none of the three fetched pages."
+    },
+    {
+      "claim": "evil-winrm runs from Linux/Ruby: only destination artefacts remain; its use shows\n  `wsmprovhost.exe` children and uploads via base64 chunks in 4104.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MITRE T1021/006 names evil-winrm only as a Storm-0501 post-exploitation tool that uses PowerShell over WinRM for remote code execution; it says nothing about Linux/Ruby, wsmprovhost.exe children or base64 uploads in 4104."
+    },
+    {
+      "claim": "DeviceProcessEvents | where InitiatingProcessFileName =~ \"wsmprovhost.exe\"\n| summarize count() by DeviceName, AccountName, FileName",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Defender Advanced Hunting KQL query is covered by none of the three fetched sources."
+    },
+    {
+      "claim": "Baseline admin use (configuration management tools such as Ansible Windows modules use WinRM).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Ansible appears on none of the three fetched pages, and no listed source states which configuration management tools use WinRM."
+    },
+    {
+      "claim": "Destination WinRM 91 and wsmprovhost process start align with source WinRM 6 to the same\nhost name and the 4624 type 3 logon.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify-chain guidance restating events 91, 6 and 4624 type 3, none of which is covered by a listed source."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the frontmatter description, the goal's WinRM TCP 5985/5986 ports, the wsmprovhost.exe process with its svchost.exe -k DcomLaunch parent and command children, Security 4624 type 3, 4672 and 4648, WinRM/Operational events 91, 168, 142/169 on the destination and 6, 8, 15, 16, 33 on the source, PowerShell events 4104, 4103, 40961/40962, 400/403 and HostName=ServerRemoteHost, the WSMPROVHOST.EXE prefetch entry, the Enter-PSSession, Invoke-Command -ComputerName and New-PSSession cmdlets, the ConsoleHost_history.txt PSReadLine path, the evil-winrm Linux/Ruby and base64-upload behaviour, the DeviceProcessEvents KQL hunt, the Ansible WinRM baseline note and the verify chain - then fetched all three listed sources with the checker's own wavefront-attest/1 user agent and searched every page for each event ID, process name, file path, port number and command; the JPCERT root turned out to be a tool catalogue with links only, MITRE T1021/006 carries no Windows event or artefact detail, and the MS Learn page documents the remoting cmdlets but no logging, so nothing in the skill is confirmable from the listed sources.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the three listed sources cover almost none of the skill: the JPCERT URL is the Tool Analysis Result Sheet index (a tool catalogue that links to per-tool detail pages but contains no artefact detail itself), MITRE T1021/006 is the technique page (no Windows event IDs, ports, process names or artefact tables), and the MS Learn running-remote-commands page is a usage how-to that documents the Enter-PSSession, Invoke-Command and New-PSSession cmdlets but no logging events. A fix PR should bump version and cite sources that state the artefacts: (1) https://jpcertcc.github.io/ToolAnalysisResultSheet/details/WinRM.htm and https://jpcertcc.github.io/ToolAnalysisResultSheet/details/WinRS.htm (both fetched 200 with the checker's UA today; they document the 5985/tcp (http) or 5986/tcp (https) protocol, Security 4624 and 4672, svchost.exe -k DcomLaunch as the parent process, prefetch files and WinRM/Operational events 6, 15 and 169) - but note they analyse the winrm.vbs and winrs.exe tools, whose host processes are wmiprvse.exe and winrshost.exe rather than wsmprovhost.exe, and they do not list events 91, 168, 142, 8, 16 or 33, so those event IDs need a PowerShell-remoting-specific source or correction; (2) https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows (fetched 200 today; documents script block logging event ID 4104) for the 4104/4103 logging claims; (3) MS Learn security-auditing pages for 4624 with its logon-type table (https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624, fetched 200), event-4672 and event-4648 (both fetched 200); (4) https://github.com/Hackplayers/evil-winrm (fetched 200 today; the README documents the Ruby-based WinRM shell and port 5985) for the Linux/Ruby claim; (5) https://docs.ansible.com/ansible/latest/os_guide/windows_winrm.html (fetched 200 today; documents Ansible managing Windows hosts over WinRM on ports 5985/5986) for the Ansible baseline note. The KQL hunt and the 40961/40962, Windows PowerShell 400/403 with HostName=ServerRemoteHost and ConsoleHost_history.txt claims still need a Defender Advanced Hunting or PowerShell logging reference added before this skill can pass a docs-check.",
+  "attestation_sha256": "000790c1c86d7d3a6bf4bdf844dfbef23e717491765890ac55e8fecb9f12c87e"
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.game-programming.unity.unity-test-mocking-with-nsubstitute",
+    "version": "2",
+    "sha256": "1cf4ab51fa52b2775dd3d5ba5f391e08409aff3a22cd530249e124edf1c01c57"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://nsubstitute.github.io/help/getting-started/",
+      "fetched_at": "2026-12-01T05:48:00Z",
+      "http_status": 200,
+      "content_sha256": "0411c4687a9140517bd06197a3f1c03869e0185770167e8c59e9c5a1145e9298"
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/index.html",
+      "fetched_at": "2026-12-01T05:48:00Z",
+      "http_status": 200,
+      "content_sha256": "7c5b80611569642740af014ef72a04528e6710786c0861300d941c3a00387f26"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "unit-test gameplay logic in isolation from input, time, saves, network and other systems.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Goal sentence. The Unity source only says UTF enables testing code in Edit Mode and Play Mode; neither source mentions gameplay logic or isolating it from input, time, saves or network."
+    },
+    {
+      "claim": "NSubstitute is not a Unity package",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source states this: NSubstitute's page says to add the NSubstitute NuGet package to your test project and never mentions Unity (0 hits for 'unity' in its raw HTML); the Unity page never mentions NSubstitute (0 hits)."
+    },
+    {
+      "claim": "add `NSubstitute.dll` and its dependency\n`Castle.Core.dll` (plus `System.Threading.Tasks.Extensions` / `System.Runtime.CompilerServices.Unsafe`\ndepending on version) to a `Plugins/Testing` folder",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Getting-started installs via NuGet (Install-Package NSubstitute); Castle, Castle.Core.dll, System.Threading.Tasks.Extensions, System.Runtime.CompilerServices.Unsafe and a Plugins folder appear nowhere on either page (raw HTML: 0 hits for 'astle' and 'lugin')."
+    },
+    {
+      "claim": "set the plugin import to **Editor only** (or\ninclude only in the test asmdef via \"Override References\" + \"Assembly References\")",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source covers Unity plugin import settings, an Editor-only platform import, or asmdef \"Override References\"/\"Assembly References\"; the Unity URL is the package's About landing page with none of this."
+    },
+    {
+      "claim": "Some teams use a\nNuGet-for-Unity package instead.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "NuGet-for-Unity appears in no listed source; NSubstitute's page covers plain NuGet (command line executable or IDE package manager), not a Unity-integrated NuGet package."
+    },
+    {
+      "claim": "Mocks need interfaces or virtual members.",
+      "verdict": "confirmed",
+      "source_url": "https://nsubstitute.github.io/help/getting-started/",
+      "evidence_quote": "NSubstitute will only work properly with interfaces, or with class members that are overridable from the test assembly",
+      "note": "The page's Note box adds: \"Be very careful substituting for classes with non-virtual or internal virtual members, as real code could be inadvertently executed in your test.\""
+    },
+    {
+      "claim": "var clock = Substitute.For<IClock>();\n    clock.Now.Returns(0f);",
+      "verdict": "confirmed",
+      "source_url": "https://nsubstitute.github.io/help/getting-started/",
+      "evidence_quote": "We can ask NSubstitute to create a substitute instance for this type",
+      "note": "The page creates a substitute for an interface (calculator = Substitute.For<ICalculator>();) and sets property returns (calculator.Mode.Returns(\"DEC\");), covering Substitute.For<IClock>() and property Returns. The [Test] attribute on the preceding line is NUnit, named by both sources as the test framework but shown on neither page."
+    },
+    {
+      "claim": "var cd = new Cooldown(clock, duration: 2f); cd.Trigger();\n    clock.Now.Returns(2.01f);\n    Assert.IsTrue(cd.Ready);",
+      "verdict": "confirmed",
+      "source_url": "https://nsubstitute.github.io/help/getting-started/",
+      "evidence_quote": "We can also work with properties using the Returns syntax we use for methods, or just stick with plain old property setters",
+      "note": "Property Returns covers clock.Now.Returns(2.01f); re-setting a value mid-test matches the page's \"Returns() can also be called with multiple arguments to set up a sequence of return values\". Assert.IsTrue is NUnit (page asserts use Assert.That); Cooldown and duration: 2f are the skill's own code."
+    },
+    {
+      "claim": "var store = Substitute.For<ISaveStore>();\n    new CheckpointService(store).Reach(\"cp1\");\n    store.Received(1).Write(\"checkpoint\", Arg.Is<string>(s => s.Contains(\"cp1\")));",
+      "verdict": "confirmed",
+      "source_url": "https://nsubstitute.github.io/help/getting-started/",
+      "evidence_quote": "NSubstitute supports argument matching for setting return values and asserting a call was received",
+      "note": "The page shows calculator.Received().Add(1, 2) and calculator.Received().Add(10, Arg.Is<int>(x => x < 0));. The exact-count form Received(1) is not shown (page has only Received()/DidNotReceive()) - NSubstitute's separate received-calls page documents passing an integer to Received(), but it is not a listed source."
+    },
+    {
+      "claim": "`MonoBehaviour`, `Transform`, `Time`, `Physics`, `Input` statics and sealed engine types",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source names these Unity types (raw HTML: 0 hits each). The general principle (interfaces or overridable members only; real code runs for non-virtual members) is confirmed by the NSubstitute page, but statics, sealed engine types and the type list have no source."
+    },
+    {
+      "claim": "Wrap them\nbehind interfaces (thin adapter MonoBehaviour) or use Play Mode tests with real objects.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Unity page confirms Edit Mode and Play Mode testing exist (\"test their code in both edit mode and play mode\") but says nothing about adapters for unmockable engine types; the adapter advice is the skill's own."
+    },
+    {
+      "claim": "IL2CPP/AOT: Castle DynamicProxy needs runtime codegen — run mocks in Edit Mode tests or Mono\n  backend only; do not ship NSubstitute in player builds.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither page mentions IL2CPP, AOT, Castle, DynamicProxy, codegen, a Mono backend or player builds (raw HTML: 0 hits). The Unity page confirms Edit Mode testing exists, but nothing about mock libraries under IL2CPP/AOT."
+    },
+    {
+      "claim": "Hand-written fakes are often simpler and faster than mocks for data-like dependencies.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Advice with no source coverage; NSubstitute's page mentions \"stub, mock, fake, spy, test double\" only as terminology and never compares fakes with mocks."
+    },
+    {
+      "claim": "Over-mocking couples tests to implementation; assert outcomes, use `Received` only for true side\n  effects (saves, network sends).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Advice; Received is a real NSubstitute API confirmed by the page, but the coupling guidance and side-effects restriction appear in no listed source."
+    },
+    {
+      "claim": "Test asmdef references NSubstitute; runtime asmdefs do not.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Assembly-definition setup for referencing external DLLs is on neither page; the Unity manual has a \"How to create a new test assembly\" chapter, but that page is not a listed source."
+    },
+    {
+      "claim": "Tests run headless in CI in Edit Mode.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Unity page has no CI or command-line content (raw HTML: 0 hits for 'command line'); the manual's \"Running tests from the command-line\" chapter is a separate page not listed in sources."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the goal sentence, every element of the Install paragraph (NSubstitute not being a Unity package; the NSubstitute.dll/Castle.Core.dll plus System.Threading.Tasks.Extensions/System.Runtime.CompilerServices.Unsafe DLLs into a Plugins/Testing folder; the Editor-only plugin import and the asmdef \"Override References\"+\"Assembly References\" alternative; the NuGet-for-Unity option), the interfaces-or-virtual-members seam rule, the NSubstitute API surface of both test bodies (Substitute.For, property Returns with the 0f/2f/2.01f numbers, Received(1) with Arg.Is matching), the cannot-mock list of MonoBehaviour/Transform/Time/Physics/Input statics and sealed engine types plus the adapter/Play Mode advice, every Gotchas bullet (IL2CPP/AOT Castle DynamicProxy codegen with the Edit Mode/Mono-only restriction and the no-player-builds warning; hand-written fakes; over-mocking/Received guidance), and both Verify checklist items (test-asmdef reference, headless CI Edit Mode). The Seams code block is the skill's own interface example whose factual content is the seam-rule claim, and the [Test] attribute lines are carried with the first test claim. Both listed sources were fetched with the checker's wavefront-attest/1 fetcher and returned 200 with full readable text; the Unity URL is the package's About landing page, not the detailed manual.",
+  "verdict": "fail",
+  "attestation_sha256": "5a0e391345f75b0c3663c8fcc04ad90bf2182ff699a442bba8bbe6af4952facb",
+  "suggested_edits": "Nothing is contradicted, but the Unity half of the skill - the DLL/Plugins/Testing install, the Editor-only plugin import, asmdef \"Override References\"/\"Assembly References\", NuGet-for-Unity, the cannot-mock list (MonoBehaviour/Transform/Time/Physics/Input statics, sealed engine types), the IL2CPP/AOT Castle DynamicProxy codegen restriction with its Edit-Mode/Mono-only and no-player-builds caveats, and both Verify items - is unverifiable against the two listed sources, so the review fails. The listed Unity URL is only the package's About page (UTF overview, NUnit 3.5, install via the Package Manager); the Unity claims live on the manual pages listed at https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/manual.html - \"Edit Mode vs. Play Mode tests\", \"How to create a new test assembly\" (test asmdef setup), and \"Running tests from the command-line\" (headless CI) - plus Unity Manual pages for plugin import settings (Editor-only platform) and assembly definitions (\"Override References\"/\"Assembly References\"); add these as sources or trim the claims to what the About page supports. On the NSubstitute side, add https://nsubstitute.github.io/help/received-calls/ as a source: it documents the exact-count form the skill uses (\"NSubstitute also gives you the option of asserting a specific number of calls were received by passing an integer to Received()\"), which the getting-started page does not show; and the getting-started page never mentions Castle.Core or its dependency DLLs, so those install details, \"NSubstitute is not a Unity package\" and NuGet-for-Unity need their own sources or should be cut. The NSubstitute API usage itself (Substitute.For on interfaces, property Returns, Received with Arg.Is matching, the interfaces-or-virtual-members seam rule) checks out cleanly against the getting-started page."
+}
