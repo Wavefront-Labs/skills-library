@@ -1,0 +1,196 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cryptography-implementation.applied-cryptography.testing-large-clienthello-middlebox-breakage",
+    "version": "2",
+    "sha256": "b8a0cc8d5b8921bea430cd57dbf928d6ee8f25f40ce56015ac40e6784ff594de"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://tldr.fail/",
+      "fetched_at": "2026-12-01T23:56:16Z",
+      "http_status": 200,
+      "content_sha256": "538e467b27f0d494183b1c3a2d485b5cf9cd7220b98d4328d8a23db8bc0ec49e"
+    },
+    {
+      "url": "https://blog.chromium.org/2024/05/advancing-our-amazing-bet-on-asymmetric.html",
+      "fetched_at": "2026-12-01T23:56:16Z",
+      "http_status": 200,
+      "content_sha256": "4bb74443eecebfe779d19d4e69d42da8956a88ac52a55e23afd1d2d3c620c7cf"
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/",
+      "fetched_at": "2026-12-01T23:56:16Z",
+      "http_status": 200,
+      "content_sha256": "7fb9e60fa0e01a26bd6533a9a6271847ea236f3a2c52632ccd5d1d59932d7fde"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Test for middleboxes and servers that break on PQ-sized TLS ClientHellos split across packets: reproduction, packet captures, vendor fixes and fallbacks.",
+      "verdict": "confirmed",
+      "source_url": "https://blog.chromium.org/2024/05/advancing-our-amazing-bet-on-asymmetric.html",
+      "evidence_quote": "this rollout revealed a number of previously-existing bugs in several tls middlebox products. to assist with the deployment of fixes, chrome is offering a temporary enterprise policy to opt-out",
+      "note": "The blog confirms middlebox breakage after the Kyber rollout; tldr.fail likewise documents failing servers ('unfortunately, these buggy servers fail on connections that offer postquantum cryptography') and the two-packet ClientHello split; 'reproduction, packet captures, vendor fixes and fallbacks' describes the skill's own sections, not source-checkable facts."
+    },
+    {
+      "claim": "An X25519MLKEM768 key share adds about 1.2 KB",
+      "verdict": "confirmed",
+      "source_url": "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/",
+      "evidence_quote": "the size of the client share is 1216 bytes (1184 bytes for the ml-kem part and 32 bytes for x25519).",
+      "note": "RFC 10024 gives the X25519MLKEM768 client share as 1216 bytes (1184 ML-KEM + 32 X25519) against a 32-byte pure-X25519 share, i.e. about 1.2 KB added; the blog rounds the Kyber addition to '~1KB transmitted per peer'."
+    },
+    {
+      "claim": "pushing the ClientHello above about 1,500 bytes",
+      "verdict": "confirmed",
+      "source_url": "https://tldr.fail/",
+      "evidence_quote": "tls clienthello messages that offer post-quantum cryptography are larger than classical clienthello messages, and exceed the threshold for transmission in a single packet.",
+      "note": "No source states a byte figure; tldr.fail says PQ ClientHellos 'exceed the threshold for transmission in a single packet' - the standard ~1,500-byte MTU threshold that the claim's 'about 1,500 bytes' renders - and the blog says the ClientHello is 'split into two packets'."
+    },
+    {
+      "claim": "so it spans two TCP\nsegments",
+      "verdict": "confirmed",
+      "source_url": "https://blog.chromium.org/2024/05/advancing-our-amazing-bet-on-asymmetric.html",
+      "evidence_quote": "the extra size from kyber causes the tls clienthello to be split into two packets, resulting in a 4% median latency increase to all tls handshakes in chrome on desktop.",
+      "note": ""
+    },
+    {
+      "claim": "(or multiple QUIC Initial packets)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "tldr.fail says only 'The QUIC protocol explicitly does not assume a single-packet ClientHello' and the blog that Kyber was enabled 'for TLS 1.3 and QUIC'; no listed source states that the PQ ClientHello spans multiple QUIC Initial packets."
+    },
+    {
+      "claim": "Some firewalls, load balancers and servers assumed one packet and drop\nor reset the connection",
+      "verdict": "confirmed",
+      "source_url": "https://tldr.fail/",
+      "evidence_quote": "servers that are not prepared for a clienthello may incorrectly reject any connection, especially if it split over two packets.",
+      "note": "tldr.fail attributes the bug to 'buggy servers or a buggy middlebox' and its Known Incompatibilities table lists the firewall/proxy products (ZScaler, Cisco, Envoy, ingress-nginx, Lightspeed Rocket, Palo Alto, Broadcom ProxySG, Apache TrafficServer) the skill calls firewalls and load balancers; the blog: bugs 'in several TLS middlebox products'."
+    },
+    {
+      "claim": "openssl s_client -connect host:443 -groups X25519",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'openssl' and 's_client' appear nowhere in the three fetched pages; tldr.fail's own test guidance is its Python script or the chrome://flags/#enable-tls13-kyber flag, not an openssl command."
+    },
+    {
+      "claim": "# PQ hybrid, large ClientHello (OpenSSL 3.5+)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions OpenSSL or a version requirement; the datatracker page names no implementations, and tldr.fail and the Chromium post never mention OpenSSL."
+    },
+    {
+      "claim": "openssl s_client -connect host:443 -groups X25519MLKEM768",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The openssl invocation is in no listed source; only the group name is defined (RFC 10024: 'three hybrid key agreement mechanisms for TLS 1.3 -- X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024'). tldr.fail's testing guidance is its Python script or the chrome flag."
+    },
+    {
+      "claim": "curl -v --curves X25519MLKEM768 https://host/",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'curl' appears in none of the three fetched sources; no source documents the --curves flag or this invocation."
+    },
+    {
+      "claim": "# curl built against OpenSSL 3.5 / BoringSSL",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither curl's crypto backends nor an OpenSSL 3.5 / BoringSSL build requirement is covered by any listed source."
+    },
+    {
+      "claim": "A timeout, reset or \"unexpected eof\" only with the hybrid group indicates the bug.",
+      "verdict": "confirmed",
+      "source_url": "https://tldr.fail/",
+      "evidence_quote": "if the connection fails with err_connection_reset or similar, the server is buggy.",
+      "note": "tldr.fail states the reset symptom on a post-quantum connection ('ERR_CONNECTION_RESET or similar' marks a buggy server); the 'timeout' and 'unexpected eof' phrasings and the classical-vs-hybrid differential are the skill's procedure and appear in no source - tldr.fail notes the bug 'is not specific to post-quantum cryptography, but is exacerbated by it'."
+    },
+    {
+      "claim": "tcpdump -i any -w ch.pcap host <ip> and port 443",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'tcpdump' appears in no listed source; tldr.fail's diagnosis guidance is its half-ClientHello test, and no source describes capturing traffic."
+    },
+    {
+      "claim": "In Wireshark, filter `tls.handshake.type == 1`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'wireshark' and 'tls.handshake.type' appear in none of the three fetched pages."
+    },
+    {
+      "claim": "check whether the ClientHello is reassembled from two segments",
+      "verdict": "confirmed",
+      "source_url": "https://blog.chromium.org/2024/05/advancing-our-amazing-bet-on-asymmetric.html",
+      "evidence_quote": "the extra size from kyber causes the tls clienthello to be split into two packets, resulting in a 4% median latency increase to all tls handshakes in chrome on desktop.",
+      "note": "The blog confirms the two-packet split that Wireshark reassembles; the Wireshark reassembly display itself is skill procedure, not source-documented."
+    },
+    {
+      "claim": "what the peer sends next (RST, nothing, or a ServerHello).",
+      "verdict": "confirmed",
+      "source_url": "https://tldr.fail/",
+      "evidence_quote": "and seeing if the server correctly handles the connection, or if it resets the connection.",
+      "note": "tldr.fail documents the two source-backed outcomes - the server 'correctly handles the connection, or ... resets the connection' (ServerHello vs RST); the silent drop ('nothing') is not stated in any listed source."
+    },
+    {
+      "claim": "most major vendors shipped fixes after 2024",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "tldr.fail's Known Incompatibilities table (last updated 2025-04-04) shows Vercel and ZScaler patched 2023-08-23 / 2023-09-28, Broadcom late 2024 (7.3.22.1), Palo Alto 2025-03-27, Apache TrafficServer 2025-06-25, Cisco and Lightspeed Rocket 'Unknown', ingress-nginx unpatched (TLS passthrough only) - no source states that most major vendors shipped fixes after 2024."
+    },
+    {
+      "claim": "As a temporary workaround, servers can be configured to prefer classical groups for affected paths",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses configuring servers to prefer classical groups; tldr.fail's fixes are correct multi-read parsing and vendor patches, and the blog's workaround is Chrome's enterprise-policy opt-out. tldr.fail does note that correct servers 'should silently ignore the post-quantum option, and select a different classical algorithm' - negotiation behaviour, not a configuration workaround."
+    },
+    {
+      "claim": "rely on HelloRetryRequest by sending only X25519 initially and listing the hybrid in supported_groups (costs a\n  round trip",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'HelloRetryRequest' and 'supported_groups' appear nowhere in the three fetched pages; the datatracker page covers the group definitions and share sizes only, and neither tldr.fail nor the Chromium post mentions an HRR-based client workaround."
+    },
+    {
+      "claim": "Chrome's enterprise policy `PostQuantumKeyAgreementEnabled` can disable hybrid KEX for managed fleets while\n  vendors fix devices; set a removal date.",
+      "verdict": "confirmed",
+      "source_url": "https://blog.chromium.org/2024/05/advancing-our-amazing-bet-on-asymmetric.html",
+      "evidence_quote": "this rollout revealed a number of previously-existing bugs in several tls middlebox products. to assist with the deployment of fixes, chrome is offering a temporary enterprise policy to opt-out",
+      "note": "The blog says Chrome is offering a temporary enterprise policy to opt out while middlebox fixes deploy, confirming the policy's existence, purpose and temporary ('set a removal date') nature; the exact name 'PostQuantumKeyAgreementEnabled' appears only in the post's link URL (chromeenterprise.google/policies/#PostQuantumKeyAgreementEnabled), not in any page text."
+    },
+    {
+      "claim": "Hybrid handshake succeeds through every network path (office, VPN, partner links).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill-internal self-check; office/VPN/partner-path testing is described by no listed source."
+    },
+    {
+      "claim": "Monitoring compares handshake failure rates for hybrid vs classical clients.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill-internal self-check; neither source documents monitoring hybrid vs classical handshake failure rates."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the frontmatter description, the intro's size/actor/behaviour claims (1.2 KB share, about 1,500 bytes, two TCP segments, QUIC Initial packets, firewalls/load balancers/servers dropping or resetting), every command and flag in Reproduce and Capture (both openssl s_client -groups lines, curl --curves, the OpenSSL 3.5+/BoringSSL notes, tcpdump -i any -w, the Wireshark tls.handshake.type filter), all three Fixes bullets (vendor patches after 2024, preferring classical groups, HelloRetryRequest with supported_groups, PostQuantumKeyAgreementEnabled) and both Verify self-checks - every command, flag and number in the file.",
+  "verdict": "fail",
+  "suggested_edits": "The symptom and size claims are well sourced, but the operational core is not: none of the three listed sources mentions openssl, curl, tcpdump or Wireshark, so the Reproduce/Capture commands, the OpenSSL 3.5+/BoringSSL requirement and the tls.handshake.type filter cannot be checked against them. Add the OpenSSL 3.5 release notes or s_client man page (-groups X25519MLKEM768), curl's --curves documentation, Wireshark's TLS display-filter reference and the Chrome enterprise policy page (chromeenterprise.google/policies/#PostQuantumKeyAgreementEnabled) so the policy name is verifiable - it currently appears only in a link URL in the blog post - plus a source for the HelloRetryRequest/supported_groups client workaround, which no listed source mentions. Align 'most major vendors shipped fixes after 2024' with tldr.fail's table (Vercel and ZScaler patched 2023, Cisco and Lightspeed unknown, ingress-nginx TLS-passthrough unpatched as of the 2025-04-04 update), and prefer the sourced phrasing ('exceed the threshold for transmission in a single packet', 'split into two packets') over the unstated 1,500-byte figure.",
+  "attestation_sha256": "7656045f8b930ef4eba88d077a4ff41348e028dee075164a0eee239f9e50b2f1"
+}

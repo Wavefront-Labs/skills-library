@@ -1,0 +1,128 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.palo-alto-pan-os.pan-os-ssl-inbound-inspection",
+    "version": "2",
+    "sha256": "05eb1fe272223748094eb4fbb79a21fa8117caf510caa23a2bfd6e86fd799757"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/decryption/configure-ssl-inbound-inspection",
+      "fetched_at": "2026-12-01T22:39:25Z",
+      "http_status": 200,
+      "content_sha256": "c0bc71b2dd2476eefcab8e65d892ebfad0a56c8d6bd18ed56d87036f98a00b1b"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "configure\nset rulebase decryption rules inbound-web from untrust to dmz source any destination web-public service any action decrypt type ssl-inbound-inspection web-server-cert profile DP-STD\ncommit",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page documents the rule only as GUI steps ('for action , select decrypt . for type , select ssl inbound inspection . add up to 12 certificates') plus 'commit your changes'; no 'set rulebase decryption' CLI syntax, 'web-server-cert' or rule 'profile' keyword appears - the only CLI on the page is 'set ssl inbound-inspection tls1.3-with-hsm enable yes'."
+    },
+    {
+      "claim": "import the server certificate and private key onto the firewall (Device > Certificate Management)",
+      "verdict": "confirmed",
+      "source_url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/decryption/configure-ssl-inbound-inspection",
+      "evidence_quote": "to import the targeted server certificate onto the ngfw : select device certificate management device certificates , and then import a certificate.",
+      "note": "The overview also states 'inbound inspection requires the certificate and private key of each server you want to protect' and 'install the certificates and private keys on the next-generation firewall ( ngfw )'; the quote gives the Device > Certificate Management import path."
+    },
+    {
+      "claim": "as an ordinary certificate with its private key, referenced by name as above",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'ordinary' appears zero times in the fetched page (no certificate-type wording); the rule does reference certificates by name ('enter a descriptive certificate name', 'add up to 12 certificates'), so only the 'ordinary certificate' detail is uncovered."
+    },
+    {
+      "claim": "The firewall passively decrypts using the key, so it does not terminate the session",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'terminate' appears zero times and 'passive' only inside the 'active-passive' HA feature tag; the page calls the traffic 'proxied' ('the proxied traffic does not support dscp code points or qos') and describes the NGFW verifying the certificate in the Server Hello, but never states the decryption mechanism."
+    },
+    {
+      "claim": "this works only when key exchange allows it",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page states no key-exchange limitation: it documents servers using 'tlsv1.2 and either rsa or pfs key exchange algorithms' and TLS 1.3 support, so this conditional is not covered by the source."
+    },
+    {
+      "claim": "Perfect forward secrecy ciphers (ECDHE, DHE) and TLS 1.3 cannot be decrypted by key-only inspection",
+      "verdict": "contradicted",
+      "source_url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/decryption/configure-ssl-inbound-inspection",
+      "evidence_quote": "likewise, for servers that support only pfs, set the ssl protocol settings to only support pfs.",
+      "note": "The page configures PFS key exchange for inbound inspection and also supports TLS 1.3 - 'you can upload the server certificate and private key alone ... if your web server supports tlsv1.3 connections and the certificate chain has been installed on the server' - and never lists ECDHE, DHE or TLS 1.3 as undecryptable."
+    },
+    {
+      "claim": "terminate TLS on the firewall with forward proxy style, or put a reverse proxy / load balancer in front",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'reverse proxy', 'load balancer' and 'waf' appear zero times; 'ssl forward proxy' is mentioned only for Authentication Portal redirect ('ssl inbound inspection does not support authentication portal redirect'), not as a remedy for PFS or TLS 1.3."
+    },
+    {
+      "claim": "Confirm cipher support for your release",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Advice statement; the page's only release-dependent item is '( pan-os 11.2 & later, hsm deployments only ) activate tlsv1.3 support for ssl inbound inspection with an hsm', which is not an instruction to confirm cipher support per release."
+    },
+    {
+      "claim": "Where a WAF or load balancer already terminates TLS, inspect plain HTTP behind it instead",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'waf', 'reverse proxy' and 'load balancer' appear zero times in the fetched page, and nothing about inspecting plain HTTP behind a TLS-terminating device."
+    },
+    {
+      "claim": "A key rotation on the server needs the same rotation on the firewall",
+      "verdict": "confirmed",
+      "source_url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/decryption/configure-ssl-inbound-inspection",
+      "evidence_quote": "import the new certificate and private key onto your ngfw .",
+      "note": "The page's update procedure rotates both sides: 'renew or obtain a new server certificate before the current one expires', import the new certificate and private key onto the NGFW, add it to the rule while a different certificate is active, then 'install the new certificate on your web server'."
+    },
+    {
+      "claim": "or the decryption silently stops",
+      "verdict": "contradicted",
+      "source_url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/decryption/configure-ssl-inbound-inspection",
+      "evidence_quote": "if there isn't a match, the session ends, and the corresponding decryption log entry reports the session-end reason as a certificate mismatch between the firewall and server.",
+      "note": "On a certificate mismatch the page says the session ends AND the reason is logged ('the corresponding decryption log entry reports the session-end reason as a certificate mismatch between the firewall and server'), so the failure is reported, not silent."
+    },
+    {
+      "claim": "Exporting a private key to the firewall widens your key custody risk; use a dedicated key if possible",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Key custody risk and a dedicated key appear nowhere; the nearest page statement is the HSM alternative: 'if you store the certificates and private keys on a hardware security module (hsm) , you don't need to install them on the ngfw'."
+    },
+    {
+      "claim": "show session all filter destination 203.0.113.10",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'show session' appears zero times in the fetched page; its verification guidance is to view installed certificates and enable handshake logging ('select log successful ssl handshake under log settings ( policies decryption options )'), not a session-table CLI filter."
+    },
+    {
+      "claim": "Traffic log Decrypted = yes, and the application should be identified beyond ssl; if it remains ssl, decryption did not apply",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'decrypted =' appears zero times and the only 'traffic log' string is a navigation tag; the page verifies inbound inspection by enabling 'log successful ssl handshake under log settings ( policies decryption options )' instead."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the full decryption-rule CLI block (including the web-server-cert and profile DP-STD keywords), the show session filter with the 203.0.113.10 address, the certificate import and Device > Certificate Management path, the ordinary-certificate and name-reference detail, the passive-decryption and key-exchange mechanics, every Limits statement (PFS/ECDHE/DHE and TLS 1.3, the forward-proxy/reverse-proxy remedy, the cipher-support advice, the WAF/load-balancer case), both gotchas (key rotation, private-key custody), and the Traffic log Decrypted/application verify outcome - every command, flag, number and behaviour in the file is claimed.",
+  "verdict": "fail",
+  "suggested_edits": "The Limits section is wrong for PAN-OS SSL Inbound Inspection: the cited page configures PFS key exchange ('set the ssl protocol settings to only support pfs') and supports TLS 1.3, so 'cannot be decrypted by key-only inspection' should be removed or rewritten around what the page actually excludes (tap mode interfaces, Authentication Portal redirect, DSCP/QoS, and TLS 1.3 with an HSM only on PAN-OS 11.2+). The 'silently stops' gotcha should say the certificate-mismatch session end is logged. Replace the set rulebase CLI (documented on this page as GUI steps only) with the GUI path or add a PAN-OS CLI reference as a source, and add sources covering the show session verification and the traffic-log Decrypted column / App-ID behaviour.",
+  "attestation_sha256": "d120679a6d5b9192f7d2e774a6870dd8ea2c4ca09a689122d3fe3cee37ef3769"
+}

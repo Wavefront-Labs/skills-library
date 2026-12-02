@@ -1,0 +1,191 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.cisco-networking.snmp-hardening",
+    "version": "2",
+    "sha256": "c209b419a33de4c9b79ba79f37b3e7b0e7cc2a9d5b428dac0bc8bfd09316e12d"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [],
+  "claims": [
+    {
+      "claim": "SNMP with a guessable community and RW access lets anyone reachable download or rewrite the\nconfiguration.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) says unauthorized SNMP access can 'expose device information, allow configuration changes when read-write access is enabled' and a read-write community lets an unauthorized user 'modify the device settings'; CISA says read/write permission 'should be strictly controlled'."
+    },
+    {
+      "claim": "no snmp-server community public\nno snmp-server community private",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) says 'Do not use well-known community strings such as public or private', 'remove unused community strings' and shows `no snmp-server community <COMMUNITY_STRING>`; the CISA alert's current text never names default strings."
+    },
+    {
+      "claim": "any remaining RW communities: remove unless a tool truly needs write access",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) says 'Avoid configuring read-write communities unless there is a specific operational requirement' and 'For most monitoring use cases, read-only access is usually sufficient'; the CISA alert says write permission should be strictly controlled."
+    },
+    {
+      "claim": "ip access-list standard SNMP-MGRS\n permit 10.0.0.60\n permit 10.0.0.61\n deny any log",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) restricts SNMP with an ACL permitting only the NMS IP and a 'deny any log' entry that 'helps identify unauthorized SNMP access attempts in syslog', though its examples use numbered access-list 10 rather than a named list; the CISA alert recommends ACLs to block unauthorized computers."
+    },
+    {
+      "claim": "snmp-server view LIMITED iso included\nsnmp-server view LIMITED 1.3.6.1.6.3.15 excluded",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) documents `snmp-server view <myview-name> <oid-tree> {included | excluded}` with include/exclude examples and says to configure the view before the group; the CISA alert recommends SNMP views for MIB whitelisting. Neither names the iso subtree or OID 1.3.6.1.6.3.15."
+    },
+    {
+      "claim": "snmp-server view LIMITED 1.3.6.1.6.3.15 excluded      ! hide USM user table",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source's readable text names OID 1.3.6.1.6.3.15 or the USM user table: Cisco 20370 documents the view command's included/excluded syntax but its examples exclude other OIDs, and the CISA alert only recommends vendor guidance for SNMP views."
+    },
+    {
+      "claim": "snmp-server group MON v3 priv read LIMITED access SNMP-MGRS",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) shows `snmp-server group <GROUP_NAME> v3 priv read <VIEW_NAME> access 10`, where v3 specifies SNMPv3, priv requires authentication and encryption, the view limits readable MIB objects and the ACL restricts access; its example uses numbered ACL 10."
+    },
+    {
+      "claim": "snmp-server user monitor MON v3 auth sha <authpass> priv aes 128 <privpass>",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) shows `snmp-server user <USERNAME> <GROUP_NAME> v3 auth sha <AUTH_PASSWORD> priv aes 256 <PRIV_PASSWORD>` and says not to reuse the same password for both values; the CISA alert also requires different auth and priv passwords. The doc's examples all use priv aes 256, never aes 128."
+    },
+    {
+      "claim": "snmp-server location DC1-RowB-R12\nsnmp-server contact noc@example.net",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) shows `snmp-server contact ciscouser@cisco.com` in its example config but never mentions `snmp-server location` (only the sysLocation MIB object appears); the CISA alert covers neither command."
+    },
+    {
+      "claim": "Prefer `auth sha-2 256`/`aes 256` where the release and the NMS support them.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) says 'If newer platforms support stronger options, such as SHA-2 or stronger AES variants, use the strongest option supported by the device and NMS.'"
+    },
+    {
+      "claim": "snmp-server community L0ng-R4nd0m-String RO SNMP-MGRS",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) says 'If SNMPv1 or SNMPv2c is required for compatibility, use unique, non-obvious community strings, restrict them with ACLs' and shows `snmp-server community C1sc03xample view myview RO 11`; the CISA alert says SNMPv3 should be the only version employed."
+    },
+    {
+      "claim": "RO only, long random string, ACL, and plan the v3 migration.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) says read-only access is usually sufficient for monitoring and unique community strings should be restricted with ACLs, preferring SNMPv3; it never states a v3 migration plan. The CISA alert likewise says SNMPv3 should be the only version employed."
+    },
+    {
+      "claim": "CoPP class limiting SNMP to the manager addresses.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source's readable text describes a CoPP class for SNMP: Cisco 20370 only names Control Plane Policing (CoPP) among the features its interface ACLs substitute for, with no SNMP CoPP configuration; the CISA alert never mentions CoPP."
+    },
+    {
+      "claim": "Management VRF so SNMP is not reachable from user subnets at all.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "CISA alert TA17-156A (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) recommends to 'Segregate SNMP traffic onto a separate management network' kept out-of-band, which the Management VRF implements; a VRF specifically is not named, and Cisco 20370 does not mention VRFs."
+    },
+    {
+      "claim": "`no snmp-server system-shutdown` and avoid `snmp-server enable traps` with community strings\n  sent to unknown hosts.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The current Cisco 20370 revision (read via web_fetch; 403 to attest fetcher) contains no snmp-server system-shutdown or snmp-server enable traps content, only ACL restriction of trap communities via snmp-server host; the CISA alert mentions neither command."
+    },
+    {
+      "claim": "`no snmp-server` removes all SNMP configuration (check what else depends on it first).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The current Cisco 20370 revision (read via web_fetch; 403 to attest fetcher) shows only `no snmp-server view <myview-name>` and `no snmp-server community <COMMUNITY_STRING>`; a bare `no snmp-server` removing all SNMP configuration appears in neither it nor the CISA alert's current text."
+    },
+    {
+      "claim": "show running-config | include snmp-server community|snmp-server user|snmp-server host\nshow snmp community\nshow snmp group\nshow snmp user",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) verifies with 'show snmp user show snmp group show snmp view show snmp show ip access-lists show running-config | section snmp', so show snmp user and show snmp group are documented; show snmp community is not, and the doc uses the section form rather than the skill's include filter."
+    },
+    {
+      "claim": "Estate-wide: run a config grep in your backup system (Oxidized/RANCID) for `community public`,\n`RW`, and communities without an ACL.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source's readable text mentions Oxidized, RANCID or grepping backed-up configurations for community strings; the CISA alert covers configuration practices only, not estate auditing."
+    },
+    {
+      "claim": "From a scanner host, `onesixtyone -c dict.txt -i hosts.txt`\nfinds devices answering common strings (with authorisation).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source's readable text mentions onesixtyone or any SNMP community-string scanning tool; Cisco 20370 covers configuration and verification commands only, and the CISA alert names no tools."
+    },
+    {
+      "claim": "Community strings are cleartext on the wire in v1/v2c; v3 authPriv encrypts.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) says v1/v2c community strings 'are sent in clear text and do not provide strong authentication or encryption' and authPriv 'encrypts the SNMP payload'; the CISA alert says an adversary could 'sniff network traffic to determine the community string'."
+    },
+    {
+      "claim": "Deleting the community the NMS uses breaks monitoring; add v3 first, switch the NMS, then remove.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers migration ordering: neither the Cisco 20370 text read via web_fetch nor the CISA alert says that deleting the community the NMS uses breaks monitoring, or to add v3 and switch the NMS first."
+    },
+    {
+      "claim": "`snmp-server user` passwords are not shown in running-config; keep them in your secrets vault.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) states 'SNMPv3 user information does not appear fully in show running-config for security reasons. Use show snmp user for verification.' The secrets-vault advice is not covered."
+    },
+    {
+      "claim": "`snmpwalk -v2c -c public <device>` times out from any host.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source states that a v2c walk with community public times out: the CISA alert never mentions snmpwalk, and Cisco 20370 shows only an snmpwalk -v3 -l authPriv verification, with ACL guidance that logs denied public-community attempts in syslog instead."
+    },
+    {
+      "claim": "`snmpwalk -v3 -l authPriv ...` from the NMS works; from another host it is refused.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 20370 (403 to attest.py's urllib fetcher (3/3 attempts, browser UA too), readable only via web_fetch) verifies with `snmpwalk -v3 -l authPriv -u ciscouser -a SHA -A '...' -x AES -X '...' <device> system` and an ACL permitting only the NMS with 'deny any log', so other hosts are denied; the CISA alert never mentions snmpwalk."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the intro behaviour, every Baseline command (default community removal, the named ACL with two permitted manager IPs and deny any log, both view lines including the USM-table exclusion comment, the v3 priv group, the v3 user with auth sha and priv aes 128, location and contact), the sha-2/aes 256 preference, the v2c community command and its constraints, the CoPP and management-VRF bullets, the system-shutdown/enable-traps bullet, the no snmp-server removal claim, all four audit commands, the Oxidized/RANCID estate grep, the onesixtyone scan, all three gotchas and both snmpwalk verify lines. Both listed URLs were fetched and read with web_fetch (HTTP 200 each), but both return HTTP 403 to attest.py's urllib fetcher (3/3 attempts, and to a browser UA), so neither can remain in sources[] because check --refetch fails on any URL whose fetch raises; every claim is therefore gated (a blocked source covers it, with what web_fetch read in the note) or unverifiable (no listed source covers it).",
+  "verdict": "fail",
+  "suggested_edits": "Both listed sources return HTTP 403 to attest.py's fetcher, so no claim could be cited or confirmed and the attestation cannot pass refetch; before promotion replace them with pages the attest fetcher can read (or accept a human spot-check). Content-wise, per web_fetch of the current pages, the Cisco doc (20370, Rev 4.0) confirms the hardening core - avoid public/private, remove unused communities, read-write only with specific need, ACL-restricted access with deny any log, snmp-server view included/excluded, snmp-server group v3 priv read <view> access <acl>, clear-text v1/v2c strings, show snmp user because user info is hidden from running-config, and an snmpwalk -v3 -l authPriv verification - but its user examples use priv aes 256 (aes 128 is never stated), it shows snmp-server contact but never snmp-server location, show snmp community or the include filter (its list is show snmp user/group/view, show ip access-lists, show running-config | section snmp), and the current revision no longer contains snmp-server system-shutdown or a bare no snmp-server removing all SNMP configuration, so re-source or drop those two. CoPP class, Management VRF, Oxidized/RANCID greps, onesixtyone, the v3-migration ordering and the v2c-public timeout check appear in neither listed page and need sources; the CISA alert covers only separate-management-network segregation, views, ACLs, authPriv and different auth/priv passwords.",
+  "attestation_sha256": "31a9ce254792ff578a383608a48bec70407d27f7490b920301da16a38992846b"
+}
