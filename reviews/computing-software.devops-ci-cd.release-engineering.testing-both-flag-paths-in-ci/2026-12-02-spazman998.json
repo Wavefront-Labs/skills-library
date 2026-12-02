@@ -1,0 +1,153 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.devops-ci-cd.release-engineering.testing-both-flag-paths-in-ci",
+    "version": "2",
+    "sha256": "e6a335e4d5849bda66bfdd861484c212c97b15ec2ec9cd699342aa508881e505"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://openfeature.dev/docs/reference/concepts/provider",
+      "fetched_at": "2026-12-02T06:15:03Z",
+      "http_status": 200,
+      "content_sha256": "9452b606dc375bd6a5494284e058faa503b0f94b9c3232fbff1eb47f1e8c5c5c"
+    },
+    {
+      "url": "https://martinfowler.com/articles/feature-toggles.html#TestingFeatureToggledSoftware",
+      "fetched_at": "2026-12-02T06:15:03Z",
+      "http_status": 200,
+      "content_sha256": "d4e1a56d2d8c96cdcb278ec7fa16caf9805397e6a91fb862bf8642292a270e8d"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Unit tests set flags explicitly through an in-memory/test provider",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'inmemoryprovider' appears zero times in the fetched OpenFeature provider page, and the Fowler article's two 'in-memory' hits are a toggle-router implementation option and dynamic re-configuration of a running service, so no listed source covers unit tests setting flags through an in-memory/test provider."
+    },
+    {
+      "claim": "never call the live flag\n  service from CI (flaky, and someone toggling prod changes test results).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'network' and 'flaky' appear zero times in both fetched pages; neither discusses CI calling (or not calling) a live flag service, so this isolation principle is covered by no listed source."
+    },
+    {
+      "claim": "Test both branches of each **active** flag where logic differs.",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/feature-toggles.html#TestingFeatureToggledSoftware",
+      "evidence_quote": "we must perform test our artifact in both states: with the toggle flipped On and flipped Off",
+      "note": "The article requires testing a moving artifact in both toggle states, On and Off, to validate all codepaths that may end up live."
+    },
+    {
+      "claim": "Do not test all combinations of N flags",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/feature-toggles.html#TestingFeatureToggledSoftware",
+      "evidence_quote": "it is not necessary to test *every* possible combination",
+      "note": "The asterisks around 'every' are literal characters in the fetched article text."
+    },
+    {
+      "claim": "test the configurations you will actually ship",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/feature-toggles.html#TestingFeatureToggledSoftware",
+      "evidence_quote": "It's most important to test the toggle configuration which you expect to become live in production"
+    },
+    {
+      "claim": "import { InMemoryProvider, OpenFeature } from '@openfeature/server-sdk';",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'inmemoryprovider' appears zero times in the fetched provider page; its single '@openfeature/server-sdk' import example imports Provider, ResolutionDetails, EvaluationContext, JsonValue and OpenFeatureEventEmitter instead, so this import line is covered by no listed source."
+    },
+    {
+      "claim": "await OpenFeature.setProviderAndWait(new InMemoryProvider({\n    'new-checkout': { variants: { on: true, off: false }, defaultVariant: 'off', disabled: false },\n  }));",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The provider page does show 'await OpenFeature.setProviderAndWait(multiProvider);' in its Multi-provider example, confirming the method name, but 'inmemoryprovider', 'variants' and 'defaultvariant' appear zero times on that page, so the InMemoryProvider instantiation and its flag-configuration shape are covered by no listed source."
+    },
+    {
+      "claim": "test.each([['on', 72], ['off', 80]])('price with new-checkout %s', async (variant, expected) => {",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'test.each', '72' and '80' appear zero times in both fetched pages; the expected prices are illustrative values with no listed source."
+    },
+    {
+      "claim": "Without OpenFeature, wrap your flag client behind an interface and inject a fake.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched page advises wrapping a flag client behind an interface and injecting a fake when not using OpenFeature ('fake' appears zero times in both), so this fallback advice is covered by no listed source."
+    },
+    {
+      "claim": "Run the acceptance suite with **current production flag values**",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/feature-toggles.html#TestingFeatureToggledSoftware",
+      "evidence_quote": "which means the current production toggle configuration plus any toggles which you intend to release flipped On"
+    },
+    {
+      "claim": "export from the flag service\n  as a JSON snapshot at pipeline start",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'snapshot' appears zero times in both fetched pages and neither describes exporting flag values from a flag service as JSON at pipeline start, so this mechanism is covered by no listed source."
+    },
+    {
+      "claim": "and again with **all release-candidate flags on** (the next state)",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/feature-toggles.html#TestingFeatureToggledSoftware",
+      "evidence_quote": "To avoid any surprise regressions in a future release many teams also perform some tests with all toggles flipped On",
+      "note": "The article recommends testing with all toggles flipped On to catch surprise regressions in a future release, matching the next-state run."
+    },
+    {
+      "claim": "Fail if a flag referenced in code does not exist in the flag service (typo, deleted flag).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'typo' appears zero times in both fetched pages and neither mentions detecting a flag referenced in code that no longer exists in the flag service, so this failure mode is covered by no listed source."
+    },
+    {
+      "claim": "When a flag is removed, delete the off-path tests in the same PR",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Fowler article's carrying-cost section advises limiting toggle counts and removing existing flags, but 'delete' and 'dead code' appear zero times in the fetched text and it never says to remove the off-path tests together with the flag, so this cleanup rule is covered by no listed source."
+    },
+    {
+      "claim": "dead branches keep tests alive and\nhide coverage drops.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'coverage' appears zero times in both fetched pages, so this rationale is covered by no listed source."
+    },
+    {
+      "claim": "CI runs with no network access to the flag service",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'network' appears zero times in both fetched pages; the Fowler article instead suggests exposing a dynamic re-configuration endpoint for automated tests, so the no-network rule is covered by no listed source."
+    },
+    {
+      "claim": "both variants of active flags are exercised",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/feature-toggles.html#TestingFeatureToggledSoftware",
+      "evidence_quote": "they have been modifying their higher-level automated tests so that they exercise the system both with the feature off and with it on",
+      "note": "The article's team modified their higher-level automated tests to exercise the system both with the feature off and on."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every command, flag, setting, number and behaviour: the three principles; the complete OpenFeature code example (the InMemoryProvider import, the setProviderAndWait call with its variants/defaultVariant/disabled flag configuration, and the test.each line with its 72 and 80 expectations); the interface-and-fake fallback; both pipeline configurations including the JSON-snapshot export and the missing-flag failure; the cleanup rule and rationale; and both halves of the verify checklist - both listed URLs were fetched with the web fetch tool and re-fetched with attest.py's urllib fetcher, the Fowler article confirms the both-states, which-configurations-to-test and all-toggles-on guidance, while the OpenFeature provider-concepts page covers only provider concepts (it shows setProviderAndWait once, in a Multi-provider example), leaving every OpenFeature API/configuration claim and the CI-isolation, JSON-snapshot, missing-flag and cleanup claims unverifiable.",
+  "verdict": "fail",
+  "attestation_sha256": "1752e218f45dca20cd2076e2fbda3023e3d160ac691deb5550748cd8f035190e",
+  "suggested_edits": "Nothing is contradicted, but the two listed sources cover only the testing-strategy guidance (the Fowler article) and generic provider concepts (the OpenFeature provider page): the InMemoryProvider import, the setProviderAndWait call, the variants/defaultVariant/disabled flag-configuration shape, the test.each example, the never-call-the-live-flag-service-in-CI principle, the JSON snapshot export, the missing-flag failure mode and the delete-off-path-tests cleanup rule are all unverifiable. Add sources that document the JavaScript/web SDK's InMemoryProvider and its flag configuration (the openfeature.dev SDK pages for @openfeature/server-sdk's InMemoryProvider) and a source for the CI-isolation and flag-removal practices, or trim those claims to what the current sources support."
+}
