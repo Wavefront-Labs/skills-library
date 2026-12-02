@@ -1,0 +1,76 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.hpc-parallel-computing.occupancy-and-divergence",
+    "version": "2",
+    "sha256": "8b481abfd4a6a37efdbaaa5c1dede00f51a0bfbf20a81eca3399ba0609598c9e"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://www.mpi-forum.org/docs/",
+      "fetched_at": "2026-12-02T03:54:28Z",
+      "http_status": 200,
+      "content_sha256": "3f6750c79c0ea2031561ed51b79ce35b89e291b7cd5199e628a0df210db0cf05"
+    },
+    {
+      "url": "https://www.openmp.org/specifications/",
+      "fetched_at": "2026-12-02T03:54:29Z",
+      "http_status": 200,
+      "content_sha256": "5d3488b09370ec577facab202d80509bcb4cbb0b7f6a6b6d46d3635097c002d7"
+    },
+    {
+      "url": "https://slurm.schedmd.com/documentation.html",
+      "fetched_at": "2026-12-02T03:54:30Z",
+      "http_status": 200,
+      "content_sha256": "8e651a0816ef3c89c87f371b67d0bb6f0199ecf42e252e71300b05e45c41fc4c"
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/",
+      "fetched_at": "2026-12-02T03:54:30Z",
+      "http_status": 200,
+      "content_sha256": "7a3cce6670b47504c5be58208d07acced121597851cb4dbd7c59140a81f73bd0"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Occupancy = resident warps / max; limited by registers, shared memory, block size.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the four fetched pages covers this: the MPI, OpenMP and Slurm URLs are standard-document/TOC indexes with no CUDA content, and the docs.nvidia.com/cuda/ hub page's text contains neither 'occupancy' nor 'resident' (checked in the raw HTML the attest fetcher re-fetches); the definition lives in the linked CUDA C++ Programming Guide, which is not a listed source."
+    },
+    {
+      "claim": "Divergent branches within a warp serialise.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the four fetched pages covers this: 'warp' and 'divergen' appear in none of them (checked in the raw HTML the attest fetcher re-fetches); the CUDA docs hub only links to the Programming Guide and Best Practices Guide that discuss branch divergence, without reproducing their content on the landing page."
+    },
+    {
+      "claim": "`__launch_bounds__` and `-maxrregcount` control registers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the four fetched pages covers this: neither '__launch_bounds__' nor 'maxrregcount' appears in any of them (checked in the raw HTML the attest fetcher re-fetches); both are documented in the CUDA C++ Programming Guide and the nvcc compiler manual, which the skill does not list as sources."
+    },
+    {
+      "claim": "Verify: achieved occupancy and issue slot utilisation improve.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the four fetched pages names these metrics: 'achieved occupancy' and 'issue slot' appear in none of them; they are Nsight Compute metrics documented on pages the CUDA docs hub only links to, not on any listed source."
+    }
+  ],
+  "coverage": "Every concrete statement in the skill body was taken as a claim - the occupancy definition with its three limiters (registers, shared memory, block size), the warp-divergence serialisation behaviour, the two register-control flags, and the verify-metrics line - because the skill states no numbers, defaults or other commands; the 'Goal: keep SMs busy' line is intent, not a checkable claim.",
+  "verdict": "fail",
+  "attestation_sha256": "70a940819c8681f6edad5455c37df0fc50455d76984b9070fceac23c0b80bc14",
+  "suggested_edits": "The four listed sources cannot support any claim in this skill: the MPI, OpenMP and Slurm URLs are standard/TOC index pages with no CUDA content, and https://docs.nvidia.com/cuda/ is a docs-hub landing page whose text never mentions occupancy, warps, __launch_bounds__ or -maxrregcount - it only links to the guides that carry those facts. Replace the sources with the specific pages (CUDA C++ Programming Guide sections on occupancy, warp divergence and __launch_bounds__; the nvcc manual's -maxrregcount entry; Nsight Compute documentation for the verify metrics) and re-review; the skill's own draft note already flags these items as not yet checked against current documentation."
+}
