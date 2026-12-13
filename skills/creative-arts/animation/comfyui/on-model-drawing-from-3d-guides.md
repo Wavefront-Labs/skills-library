@@ -4,13 +4,13 @@ name: on-model-drawing-from-3d-guides
 category: creative-arts
 field: animation
 product: comfyui
-tags: [comfyui, controlnet, controlnet-union, ip-adapter, sdxl, animagine, consistency, character-consistency, 3d-guide, frame-by-frame, head-swap, quality-gate, amd, directml, keys-on-rig, part-labels, in-betweens]
+tags: [comfyui, controlnet, controlnet-union, ip-adapter, sdxl, animagine, consistency, character-consistency, 3d-guide, frame-by-frame, head-swap, quality-gate, amd, directml, keys-on-rig, part-labels, in-betweens, props, inpainting, masked-img2img]
 level: advanced
 status: draft
 description: "Draw a 2D character from 3D motion on SDXL: lineart ControlNet guide, IP-Adapter identity, cel head swap, a drift gate, and in-betweens that move a gated key's parts with the 3D bones."
 sources: [https://huggingface.co/xinsir/controlnet-union-sdxl-1.0, https://github.com/cubiq/ComfyUI_IPAdapter_plus]
 licence: Apache-2.0
-version: 8
+version: 9
 updated: 2026-12-14
 aliases: []
 ---
@@ -82,6 +82,14 @@ Score against the master:
   guide-silhouette check is needed.
 
 Regenerate failed drawings with a new seed, or fix the guide.
+
+A held prop in colours the master doesn't have lifts the whole-figure palette. A kraft paper bag with celery took the
+same body from 25.8 to 32.5. Masking the prop out doesn't give the old scale back: removing about a third of the figure
+re-clusters the rest and lifts every score (the same old key went from 25.8 to 32.9 with its box masked). Masked scores
+need their own cap. Measured on every walk set: on-model bodies scored 21 to 37, drifted ones 45.9 and 53.2, and the
+noise was about 0.4 (standard deviation) under 1 % pixel dropout. A cap of 40 is **provisional**: it was set after a
+set failed 30, and there is no moderate-drift negative yet (a costume change could land between 38 and 42). Masking
+also hides prop colour drift (a teal-bag key's body scored 32.1), so check prop pixels against the hero key separately.
 
 ## Full scene test: five beats, 15 drawings (verified 10 Nov 2026)
 
@@ -203,11 +211,45 @@ Keys in one shot must agree with each other, gated against the hero key and not 
 bag colours popped at the switch. Diagnose seams with an owner map first (which part painted each pixel, holes marked), not
 by feathering edges. Here the notch came from masks built from the raw 3D labels instead of the snapped part map.
 
+## Props: model the real object, then redraw only the prop (verified 14 Dec 2026)
+
+Lineart ControlNet at strength 1.0 traces the guide, so a prop is only as good as its 3D stand-in. Two stacked cuboids
+were drawn as cardboard boxes whatever the prompt said. Fix the guide first:
+
+1. **Model the object's tells.** For a paper grocery bag that means kraft brown, a jagged cut mouth (zigzag silhouette,
+   teeth about 3.5 cm), a slight flare, a gusset fold on the narrow sides and a fold near the bottom, with the folds
+   marked as Freestyle edges. Add what shows above the rim (celery, bread), because a camera below the rim can't see
+   into the bag. Blender's Base Color is **linear**: kraft entered as 0.62/0.43/0.22 rendered cream and still read as a
+   box, while 0.32/0.15/0.05 reads as kraft.
+2. **Keep a prop word out of the figure prompt.** Redrawing the whole figure with "a baguette" in it failed 3/3: a loaf
+   grew across the frame (13 % outside the guide), and one seed drew two figures.
+3. **Prop pass on the gated key.** Run a masked img2img (`SetLatentNoiseMask` on the encoded key) over only the prop and
+   the hands on it:
+   - The mask is where the new guide differs from the guide the key was drawn on, plus the hand labels, dilated about
+     10 px.
+   - Use a prop-only prompt and IP-Adapter weight 0, because the character reference pulls the prop toward the costume
+     colours.
+   - Take lineart from the new guide.
+   - Paste the result back through the feathered mask, so the body stays the gated key's own pixels.
+   - Render both guides on the **same crop** (a prop poking out of the old crop shifts the framing).
+4. **Pre-paint flat colour.** Fill the prop's init with one flat lit colour (the median of the guide's bright prop
+   pixels), and give groceries and hands the guide's colours. A toon-shadow pre-paint survived denoise 0.75 as a black
+   band. At denoise 0.9 the colour wandered: cream bags, and green from "celery" bled onto the bag.
+
+Result on the walk (one key, seed 18, denoise 0.75; with the shadow pre-paint, seed 7 also drew a black glove for a hand). Body score 31.9 to 34.3 on the masked gate, whole figure
+32.5. The in-betweens moved from it overlapped their guides by 0.96 to 0.98, and colour flicker was 2.4 % against 2.1 %
+for the box version. An independent review judged it better: paper bags with produce, steady, and the same character.
+
+Measure colour flicker with a histogram, not the palette. On many close browns (bags, trousers, skin), even k-means++
+flipped between splits: one frame against itself with 1 % of pixels dropped scored anywhere from 1.0 to 12.6. The share
+of figure pixels changing bin on a 16-level RGB histogram is stable (noise 0.1). On that measure, per-frame drawing
+scored 54.7 %.
+
 ## Still open
 
-Garment details (a cardigan read as a shirt or a vest) and hands still drift. Next levers: keys drawn with the real prop
-and gripping hands (needs finger geometry in the 3D layer), more upper-body motion in the motion layer, and the hybrid
-on a two-character contact beat.
+Garment details (a cardigan read as a shirt or a vest) and hands still drift. The prop-pass hand touches the bag and
+doesn't grip it, because the 3D hand is a mitten; finger geometry in the 3D layer is the next lever. Also open: more
+upper-body motion in the motion layer, a prop colour check between keys, and the hybrid on a two-character contact beat.
 
 See `pipeline.cel-character-from-generated-master` for the head system, `pipeline.cutout-rig-from-flat-character-master`,
 and `methods.reverse-engineer-drawing-style-from-benchmark`.
