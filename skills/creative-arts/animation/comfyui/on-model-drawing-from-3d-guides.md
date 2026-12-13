@@ -4,14 +4,14 @@ name: on-model-drawing-from-3d-guides
 category: creative-arts
 field: animation
 product: comfyui
-tags: [comfyui, controlnet, controlnet-union, ip-adapter, sdxl, animagine, consistency, character-consistency, 3d-guide, frame-by-frame, head-swap, quality-gate, amd, directml]
+tags: [comfyui, controlnet, controlnet-union, ip-adapter, sdxl, animagine, consistency, character-consistency, 3d-guide, frame-by-frame, head-swap, quality-gate, amd, directml, keys-on-rig, part-labels, in-betweens]
 level: advanced
 status: draft
-description: "Draw a 2D character frame by frame from 3D motion on SDXL: ControlNet union lineart guide, IP-Adapter identity, cel head swap, and a consistency gate that rejects drift."
+description: "Draw a 2D character from 3D motion on SDXL: lineart ControlNet guide, IP-Adapter identity, cel head swap, a drift gate, and in-betweens that move a gated key's parts with the 3D bones."
 sources: [https://huggingface.co/xinsir/controlnet-union-sdxl-1.0, https://github.com/cubiq/ComfyUI_IPAdapter_plus]
 licence: Apache-2.0
-version: 7
-updated: 2026-11-17
+version: 8
+updated: 2026-12-14
 aliases: []
 ---
 
@@ -68,7 +68,12 @@ to between 0.79 and 0.87 of the master's.
 Score against the master:
 
 - **palette:** the drawing's 8 dominant figure colours against the master's, matched both ways and weighted by
-  share. On-model drawings scored 22 to 29; drifted ones 34 to 39. Pass at 30 or below.
+  share. Pass at 30 or below. Find the 8 colours with k-means++ and 5 restarts on about 20k sampled figure pixels
+  (OpenCV `cv2.kmeans`, fixed RNG seed). A single random-init k-means swung by up to 2.4 (standard deviation) on the
+  same drawing with 0.1 % of its pixels dropped, so drawings near the cap passed or failed on noise, and
+  frame-to-frame drift between identical colour sets read 14 to 19. With the steadier estimator the spread fell to
+  0.5 or less. Re-measured: on-model drawings 19 to 29, drifted ones 32 to 54, so the cap of 30 held. When you change
+  the estimator, re-run the gate on every set it judged before and check that no known-bad drawing now passes.
 - **outside_guide:** the share of the drawing's figure outside the dilated 3D guide silhouette. Frames with
   extra heads scored 0.34 to 0.37; clean frames 0 to 0.13. Pass at 0.08 or below. Measure it on the body
   **before** the head swap, because the design head is bigger than the 3D head.
@@ -131,7 +136,8 @@ Pass the set type to the gate (environment `GATE_PARTIAL=1`, `GATE_FIGURES=2`) r
 ## Character lock by img2img does not work for moving poses (verified 10 Nov 2026)
 The flicker fix everyone reaches for first, feeding an earlier drawing in as the img2img latent with the same seed, was tested
 four ways on a 6-frame walk (ControlNet lineart 1.0, IP-Adapter 0.85, seed fixed). Consecutive-frame palette distance and
-aligned silhouette IoU (baseline 24.7 / 0.81, retried frames had new seeds):
+aligned silhouette IoU (baseline 24.7 / 0.81, retried frames had new seeds; palette numbers in this section come from the
+old single-init estimator, so compare them only with each other):
 - **IP-Adapter 0.85 + fixed seed, no init:** 22.0 / 0.72. No change; the adapter is not a lock.
 - **Chain, init = previous drawing, denoise 0.6:** 21.6 / 0.82. The costume, bag and boots stayed identical for four
   frames (nothing else achieved that), then the errors compounded: by frame five the backdrop was noise and a ghost head
@@ -145,14 +151,63 @@ aligned silhouette IoU (baseline 24.7 / 0.81, retried frames had new seeds):
 So the img2img latent carries pose as strongly as colour: low denoise freezes the pose, high denoise ghosts it. Use it
 only between frames whose pose barely changes (holds, dialogue) or for colour-only passes. For moving shots the
 consistency has to come from a temporal model (AnimateDiff-class, which needs CUDA/ROCm, not DirectML), or from drawing
-fewer keys and moving them on a rig. Five variants, about 55 min of GPU, settled this; do not spend more on single-frame tricks. Two mechanics that bit: a VAEEncode of an 832x1216 init ran out of VRAM every second frame on a 16 GB card under
+fewer keys and moving them on a rig (see the hybrid section below). Five variants, about 55 min of GPU, settled this; do not spend more on single-frame tricks. Two mechanics that bit: a VAEEncode of an 832x1216 init ran out of VRAM every second frame on a 16 GB card under
 DirectML (use VAEEncodeTiled, 512/64), and ComfyUI's LoadImage caches by filename, so give each init file a unique name.
 Graph node ids must not collide with the existing decode/save nodes when adding the init branch.
 
+## Hybrid: draw one key, move its parts with the 3D bones (verified 14 Dec 2026)
+Draw only the key poses through the gate, and make the in-betweens by cutting each key into body parts and moving each part
+with its 3D bone. Costume and props cannot flicker inside a key span, because every in-between reuses the key's pixels.
+1. **Export from the 3D pass**, per frame: each bone's head and tail projected to the camera (pixels plus depth), and a
+   part-label render. For the labels, give every polygon an emission colour for the body part of its dominant vertex group
+   (props are their own part), then turn off anti-aliasing, pixel filter, outlines and colour management (one sample,
+   Standard view transform). Decode each pixel by nearest colour.
+2. **Map bones and labels through exactly the guide's crop** (union box, any stretch, fit to the drawing size). Prove it:
+   rebuild one guide from the render and require a pixel match, and require at least 95 % of joint points to land inside
+   the key drawing's figure. A label render made at a different resolution from the guide render is the usual trap.
+   Here a 2x scale difference shifted boxes by up to 450 px until it was applied.
+3. **Part map on the key:** give each figure pixel the nearest 3D label, then snap the cuts to the drawing's own regions.
+   - Quantise the key (median cut, 24 colours, no dither).
+   - Mark ink with a black-hat filter (15 px ellipse, threshold 40), and leave it out of the regions.
+   - Take the connected components of each colour. A region whose top part holds at least 60 % of it becomes that part.
+     A part holding less than 20 % of a shared region is dropped from it.
+   - Ink, specks under 60 px and dropped pixels take the part of the nearest remaining region.
+   - Without this step, the 3D silhouette slices the drawing. The drawn box's edge travelled with the torso, and a
+     hand-shaped chunk of box moved with the hand bone, leaving a notch.
+4. **Move each part** with a two-point similarity transform from its bone segment (key frame to target frame).
+   - Clamp the scale to 0.85-1.15, so foreshortening does not shrink drawn parts.
+   - Dilate the mask 4 px inside the figure.
+   - Paint far to near by bone depth, taking each part from the key that shows the most of it.
+   - Hands on a held prop take the prop's transform, or the hand and the thing it grips drift apart.
+5. **Fill and finish:**
+   - Paint on the key's paper colour. On white, white props read as background.
+   - Inpaint only the seams the warp opens: pixels with coverage under 0.5, inside a morphological closing of the
+     coverage, and inside the target's 3D silhouette. Fill holes in the key's figure mask first, or light fills such as
+     a white shirt get smeared into blobs.
+   - Swap in the cel head on every frame as usual.
+
+Results on a 6-frame carry walk (one key, five in-betweens):
+- All five in-betweens passed the gate.
+- Consecutive-frame palette distance was 0.7, against 18.2 for drawing every frame.
+- Each in-between's silhouette overlapped its own 3D guide by 0.96-0.98, while the unmoved key fell from 0.72 to 0.16 over
+  the same frames. That second number proves the parts really follow the motion.
+- Seam inpainting dropped to 95-146 px per frame.
+- An independent review judged it better for production, the only method that stayed on model.
+
+What it does not fix:
+- The key's own mistakes carry into every in-between. Here the prop was drawn as a cardboard box with no hands on it.
+- A carry clip barely moves the upper body (about 1 cm of bob), so the walk reads stiff.
+- The legs bend like rubber.
+
+Keys in one shot must agree with each other, gated against the hero key and not only the master: two keys with different
+bag colours popped at the switch. Diagnose seams with an owner map first (which part painted each pixel, holes marked), not
+by feathering edges. Here the notch came from masks built from the raw 3D labels instead of the snapped part map.
+
 ## Still open
 
-Garment details (a cardigan read as a shirt or a vest) and hands still drift. Next levers are a per-character
-LoRA, a hand pass, and chaining img2img from the previous frame to cut flicker.
+Garment details (a cardigan read as a shirt or a vest) and hands still drift. Next levers: keys drawn with the real prop
+and gripping hands (needs finger geometry in the 3D layer), more upper-body motion in the motion layer, and the hybrid
+on a two-character contact beat.
 
 See `pipeline.cel-character-from-generated-master` for the head system, `pipeline.cutout-rig-from-flat-character-master`,
 and `methods.reverse-engineer-drawing-style-from-benchmark`.
