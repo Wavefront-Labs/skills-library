@@ -10,8 +10,8 @@ status: draft
 description: "Build a scene's motion in Blender as a guide for 2D drawings: library clips on NLA, IK contact on shared props, rigid-body falls, holdout occlusion, per-frame prop logs."
 sources: []
 licence: Apache-2.0
-version: 2
-updated: 2026-11-17
+version: 3
+updated: 2026-12-14
 aliases: []
 ---
 
@@ -28,10 +28,22 @@ characters. They need to move like them and touch things correctly. Studios use 
 - Clips useful for everyday scenes: `Walk_Carry_Loop`, `Walk_Loop`, `Crouch_Idle_Loop`, `PickUp_Table`,
   `Fixing_Kneeling`, `Interact`, `Idle_FoldArms_Loop`. Import the GLB, keep the actions and delete the
   imported objects.
-- Sequence with NLA strips: a one-frame "hold" strip (`action_frame_start == end`, extrapolation HOLD) for
-  standing still, then the next clip with `blend_in` of 12 to 14 frames for a natural transition.
-- Travel by keying the armature object's location linearly over an in-place walk cycle, at about
-  1.1 to 1.2 m/s.
+- Sequence with NLA strips: a one-frame "hold" strip (`action_frame_start == end`) for standing still, with
+  extrapolation **HOLD_FORWARD**, then the next clip with `blend_in` of 12 to 14 frames for a natural transition.
+  Plain HOLD on the first (or only) strip of a track also holds *backward*. On a track above the walk it replaced
+  the walk on every earlier frame, so the character slid across the set in one frozen pose, and nobody noticed
+  for seven weeks of drawing on it.
+- Travel by keying the armature object's location linearly over an in-place walk cycle at the **clip's own
+  stride speed**. Measure it as the stance foot's speed in armature space over the stance frames. For
+  `Walk_Carry_Loop` it is 2.81 cm/frame at 24 fps (0.67 m/s). A guessed 1.07 m/s skated the planted foot 3.6 cm
+  per drawing; matched, what is left is 0.3-0.5 cm of heel-toe roll.
+- To re-time a walk under an already drawn key, shift the walk strip's start so the key frame lands on the same
+  clip frame, and pin the root's position at that frame. The key's bones and labels then come out identical.
+
+**Check that it moves** before drawing on it. Print one joint angle (a thigh) and the pelvis height over the shot's
+frames: a constant angle means a frozen pose. On this rig `Walk_Carry_Loop` bobs the pelvis 9.7 cm and the head
+10.3 cm per 48-frame loop, with about 8 degrees of shoulder twist. Sliding statues still look like motion in a
+contact sheet, because the figure travels.
 
 **Gotcha:** these rigs store rotation as a quaternion. Setting `rotation_euler` does nothing until
 `rotation_mode = "XYZ"`. The symptom is a character walking toward the camera instead of across frame.
@@ -72,6 +84,9 @@ Measure the clip's forward axis (hands relative to spine at a carry pose) rather
 - Toon render (2-tone shading and Freestyle line) with `film_transparent`, on twos, one camera per beat.
 - Per frame, a JSON log of each prop's screen box, its kind (prop, container or hand) and its holder. The
   object continuity checks and the reviewer use it.
+- For a held prop, also export two projected points on the prop's own axis (origin and about 30 cm along it). A
+  hand bone can be only a few pixels long on screen: its 2D angle swung 35 degrees over half a step while the bag
+  it held turned 5.5, so anything moved by the hand bone spins.
 - Crop all frames of a shot with one box, never per frame.
 
 See `comfyui.on-model-drawing-from-3d-guides` for drawing over these frames and

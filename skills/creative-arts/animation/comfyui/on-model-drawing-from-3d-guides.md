@@ -10,7 +10,7 @@ status: draft
 description: "Draw a 2D character from 3D motion on SDXL: lineart ControlNet guide, IP-Adapter identity, cel head swap, a drift gate, and in-betweens that move a gated key's parts with the 3D bones."
 sources: [https://huggingface.co/xinsir/controlnet-union-sdxl-1.0, https://github.com/cubiq/ComfyUI_IPAdapter_plus]
 licence: Apache-2.0
-version: 9
+version: 10
 updated: 2026-12-14
 aliases: []
 ---
@@ -187,6 +187,9 @@ with its 3D bone. Costume and props cannot flicker inside a key span, because ev
    - Dilate the mask 4 px inside the figure.
    - Paint far to near by bone depth, taking each part from the key that shows the most of it.
    - Hands on a held prop take the prop's transform, or the hand and the thing it grips drift apart.
+   - Move a held prop with two projected points on the prop itself, not with the hand bone. Seen end-on, the hand bone
+     was 6 px long on screen and its angle swung 35 degrees over half a step while the bag turned 5.5, so the bag
+     tilted and slid off the hands.
 5. **Fill and finish:**
    - Paint on the key's paper colour. On white, white props read as background.
    - Inpaint only the seams the warp opens: pixels with coverage under 0.5, inside a morphological closing of the
@@ -194,18 +197,24 @@ with its 3D bone. Costume and props cannot flicker inside a key span, because ev
      a white shirt get smeared into blobs.
    - Swap in the cel head on every frame as usual.
 
-Results on a 6-frame carry walk (one key, five in-betweens):
-- All five in-betweens passed the gate.
-- Consecutive-frame palette distance was 0.7, against 18.2 for drawing every frame.
-- Each in-between's silhouette overlapped its own 3D guide by 0.96-0.98, while the unmoved key fell from 0.72 to 0.16 over
-  the same frames. That second number proves the parts really follow the motion.
-- Seam inpainting dropped to 95-146 px per frame.
-- An independent review judged it better for production, the only method that stayed on model.
+**Correction (14 Dec 2026):** the first results here (palette flicker 0.7 against 18.2, overlap 0.96-0.98, seams
+95-146 px) were measured on a 3D walk that was frozen. An NLA hold strip had replaced the walk, so the guide was one pose
+sliding sideways, and the hybrid only had to follow a translation. Before trusting any motion number, print one joint
+angle over the frames and check that it changes (see `blender.3d-motion-layer-for-2d-drawing-guides`).
 
-What it does not fix:
-- The key's own mistakes carry into every in-between. Here the prop was drawn as a cardboard box with no hands on it.
-- A carry clip barely moves the upper body (about 1 cm of bob), so the walk reads stiff.
-- The legs bend like rubber.
+Results on the real walk: 6 frames on twos, one key at passing (34), in-betweens up to two frames before contact.
+- All five in-betweens pass the gate (body-only 34.1-35.3).
+- IoU of each drawn figure with its own guide falls from 0.88 to 0.80. On the same measure the frozen walk scored
+  0.90-0.92, and the unmoved key falls from 0.75 to 0.39. The parts follow the step, but not all of it.
+- Seam fill is 2,100-4,800 px per frame (about 450 on the frozen walk). Histogram colour flicker is 2.6 %.
+- Independent review: it really steps, with bob and lean, and stays on model. The **far leg shreds** in the last three
+  frames. It was hidden behind the near leg in the passing key, so there are no drawn pixels to move.
+
+So one key per step is not enough. Key the poses where each limb shows (the contacts as well as the passing position),
+and take every part from the key that shows the most of it. The key's own mistakes still carry into every in-between.
+
+Composite review strips at one scale and offset for the whole set (every frame shares the union crop). A per-frame
+fit to the figure's bounding box hid the bob and the travel, and once the legs stepped it pumped the figure's size.
 
 Keys in one shot must agree with each other, gated against the hero key and not only the master: two keys with different
 bag colours popped at the switch. Diagnose seams with an owner map first (which part painted each pixel, holes marked), not
@@ -238,7 +247,7 @@ were drawn as cardboard boxes whatever the prompt said. Fix the guide first:
 
 Result on the walk (one key, seed 18, denoise 0.75; with the shadow pre-paint, seed 7 also drew a black glove for a hand). Body score 31.9 to 34.3 on the masked gate, whole figure
 32.5. The in-betweens moved from it overlapped their guides by 0.96 to 0.98, and colour flicker was 2.4 % against 2.1 %
-for the box version. An independent review judged it better: paper bags with produce, steady, and the same character.
+for the box version (both on the frozen walk; see the correction above). An independent review judged it better: paper bags with produce, steady, and the same character.
 
 Measure colour flicker with a histogram, not the palette. On many close browns (bags, trousers, skin), even k-means++
 flipped between splits: one frame against itself with 1 % of pixels dropped scored anywhere from 1.0 to 12.6. The share
@@ -248,8 +257,9 @@ scored 54.7 %.
 ## Still open
 
 Garment details (a cardigan read as a shirt or a vest) and hands still drift. The prop-pass hand touches the bag and
-doesn't grip it, because the 3D hand is a mitten; finger geometry in the 3D layer is the next lever. Also open: more
-upper-body motion in the motion layer, a prop colour check between keys, and the hybrid on a two-character contact beat.
+doesn't grip it, because the 3D hand is a mitten; finger geometry in the 3D layer is the next lever. Also open: a second
+key per step on the real walk (with a prop colour check against the hero key), and the hybrid on a two-character contact
+beat.
 
 See `pipeline.cel-character-from-generated-master` for the head system, `pipeline.cutout-rig-from-flat-character-master`,
 and `methods.reverse-engineer-drawing-style-from-benchmark`.
