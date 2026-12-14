@@ -10,7 +10,7 @@ status: draft
 description: "Draw a 2D character from 3D motion on SDXL: lineart ControlNet guide, IP-Adapter identity, cel head swap, a drift gate, and in-betweens that move a gated key's parts with the 3D bones."
 sources: [https://huggingface.co/xinsir/controlnet-union-sdxl-1.0, https://github.com/cubiq/ComfyUI_IPAdapter_plus]
 licence: Apache-2.0
-version: 10
+version: 11
 updated: 2026-12-14
 aliases: []
 ---
@@ -87,9 +87,11 @@ A held prop in colours the master doesn't have lifts the whole-figure palette. A
 same body from 25.8 to 32.5. Masking the prop out doesn't give the old scale back: removing about a third of the figure
 re-clusters the rest and lifts every score (the same old key went from 25.8 to 32.9 with its box masked). Masked scores
 need their own cap. Measured on every walk set: on-model bodies scored 21 to 37, drifted ones 45.9 and 53.2, and the
-noise was about 0.4 (standard deviation) under 1 % pixel dropout. A cap of 40 is **provisional**: it was set after a
-set failed 30, and there is no moderate-drift negative yet (a costume change could land between 38 and 42). Masking
-also hides prop colour drift (a teal-bag key's body scored 32.1), so check prop pixels against the hero key separately.
+noise was about 0.4 (standard deviation) under 1 % pixel dropout. A cap of 40 is **provisional** and **coarse only**. A
+drift test recoloured one garment of a gated key at a time (grey, navy or olive trousers, a blue shirt, lighter skin, black
+shoes, a teal panel on the bag): every change except navy trousers passed, at 23.8 to 38.0, and olive trousers scored
+below the untouched key. A gate that compares overall colours with the master cannot catch a garment swap at any cap.
+Compare keys with each other instead (see "Second key per step").
 
 ## Full scene test: five beats, 15 drawings (verified 10 Nov 2026)
 
@@ -252,14 +254,44 @@ for the box version (both on the frozen walk; see the correction above). An inde
 Measure colour flicker with a histogram, not the palette. On many close browns (bags, trousers, skin), even k-means++
 flipped between splits: one frame against itself with 1 % of pixels dropped scored anywhere from 1.0 to 12.6. The share
 of figure pixels changing bin on a 16-level RGB histogram is stable (noise 0.1). On that measure, per-frame drawing
-scored 54.7 %.
+scored 54.7 %. Use it for in-between flicker only: two on-model drawings of the same key with the same tan bag scored 84,
+so it cannot say whether two keys agree.
+
+## Second key per step (verified 14 Dec 2026)
+
+One key cannot make a step. In a passing pose the far leg is hidden behind the near leg, so there are no drawn pixels to
+move and it shreds in the frames where it swings forward. Draw a second key where that leg shows (here 10 frames later, two
+frames before contact) and take each part from the key that shows it.
+
+1. **Draw several candidates.** Use the figure prompt with no prop words, keep every seed, and redraw the prop on each with
+   the masked prop pass. For a key drawn on its own guide there is no old guide to diff, so take the prop region from the 3D
+   label pass (the prop and bag labels, dilated a few pixels). On a wide stride the guide itself fails the build check
+   (area over height squared 1.37 against the master, 1.14 in the passing pose), so switch the build check off there and let
+   the outside-the-guide check guard the silhouette.
+2. **Compare each candidate with the hero key, not the master.** The prop's median Lab colour against the hero key's is a
+   hard limit: on-model redraws of the bag were 4.3 to 8.9 apart, drifted bags (cream, green, yellow, pale) 15.9 to 31.7, so
+   the limit is 12. Body-part colour distances (per-channel Wasserstein over Lab quantiles, per part) only rank the
+   candidates: fresh on-model drawings of one pose scored 5 to 36 per part, overlapping one-garment recolours (9 to 24), so
+   no threshold separates them.
+3. **Check by eye, cropped to the parts the second key supplies.** A part comes from the nearest key unless the other key
+   shows 1.3 times more of it, so the second key supplies the torso and feet near its own frame as well as the far leg.
+   Of five seeds, three passed the prop check; by eye one drew the cardigan as a vest and one had patterned boots.
+
+Result on the real walk (frames 34 to 44): every frame passed the gate, and the drawings overlapped their own 3D guides by
+0.90 to 0.99, against 0.58 to 0.88 with one key. With one key, the last frame failed with two figures (the shredded far
+leg). A blind reviewer judged the two-key walk better because the far leg is a whole leg in every frame. It also saw a
+costume pop where the second key takes over: a whiter cardigan, no shoulder patch, a scarf, darker trousers and dark hands.
+
+Recolouring the drawn second key to the hero key's part colours did not fix the pop. Mapping each part's Lab quantiles onto
+the hero's got the colours right but mottled parts whose hero mask was contaminated (cream hem pixels in the thighs).
+Shifting each part's colour clusters onto the nearest hero cluster stayed clean but changed almost nothing (white stays
+white when the hero has a white collar). The difference is in the design, not only the colour.
 
 ## Still open
 
 Garment details (a cardigan read as a shirt or a vest) and hands still drift. The prop-pass hand touches the bag and
-doesn't grip it, because the 3D hand is a mitten; finger geometry in the 3D layer is the next lever. Also open: a second
-key per step on the real walk (with a prop colour check against the hero key), and the hybrid on a two-character contact
-beat.
+doesn't grip it, because the 3D hand is a mitten; finger geometry in the 3D layer is the next lever. Also open: the costume
+pop where a second key takes over, and the hybrid on a two-character contact beat.
 
 See `pipeline.cel-character-from-generated-master` for the head system, `pipeline.cutout-rig-from-flat-character-master`,
 and `methods.reverse-engineer-drawing-style-from-benchmark`.
