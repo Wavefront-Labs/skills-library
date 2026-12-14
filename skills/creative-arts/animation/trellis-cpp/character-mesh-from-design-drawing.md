@@ -58,8 +58,9 @@ trellis-cli.exe in_rgba.png out.glb --models <q8 dir> --res 512 --seed 42 --webp
   - The flow runner silently zeroes non-finite velocities, so the final `[stats] slat ...
     nan/inf=0` line proves nothing.
   - The decode then dies with exit code `0xC0000409` (3221226505) and no message.
-  - The same bug silently changes the dense sparse-structure flow: 1201 active voxels without
-    the variable, 1332 with it.
+  - The variable changes the numerics of every q8 matmul, so one seed gives different results
+    with and without it: 1201 vs 1332 sparse-structure voxels, though that flow was NaN-free
+    either way. Compare seeds only within one setting.
   - With `-v`, read the per-forward `[dit-fwd N] ... nan/inf=` lines; all of them must be 0.
   - PR #55 (merged after v0.8.1) expands those tensors to F16 at load, so integer dot can stay
     on once a release includes it.
