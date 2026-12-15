@@ -11,7 +11,7 @@ description: "Colour a generated 3D character mesh from its one design drawing, 
 sources: ["https://docs.blender.org/manual/en/latest/render/freestyle/index.html", "https://docs.opencv.org/4.x/d1/d5c/tutorial_py_kmeans_opencv.html"]
 licence: Apache-2.0
 version: 1
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Paint a generated character mesh from its design drawing, then render a scored turnaround
@@ -25,6 +25,15 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
 - Ink = dark pixels that a 7 px morphological opening removes (thin strokes). Everything else inside the matte is fill.
 - Fill: k-means++ in Lab, K=14, fixed seed. Merge: a darker copy of another cluster is a shadow, so it joins it;
   near-twins (Lab dE < 16); tiny clusters; near-black clusters become ink.
+- A shadow must cover fewer pixels than its base. Without that rule the links chain. On the second character the hoodie
+  became the "shadow" of a 2k px rim highlight, and the hair became the skin's shadow (dE 32, under the tolerance of 34).
+  The chain hoodie, its shadow, tinted ink lines, navy trousers then merged into one label. The first character's
+  labels stayed pixel-identical under the rule.
+- Drop a lighting tone painted into the drawing, such as a rim light, as unknown so the fill around it paints those
+  faces. Kept as a label, it ran down one arm as a stripe.
+- Make the matte binary and solid. A Lanczos-resized alpha rings into faint detached specks. At alpha > 0 every row
+  split into runs and the crotch row moved 24 px, 2 % of the height. Threshold at 127 and fill enclosed holes (dropouts
+  at head and neck seams) from the nearest figure colour.
 - Island merge: an enclosed patch under 1.5 % of the figure within dE 34 of its surroundings joins them (a lit
   forehead matched the shoes; a global merge tied it to the skin). Merge by island, never globally.
 
@@ -54,7 +63,10 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
     and body count as narrow.
   - Crotch = where the gap between the legs ends at the centre column.
 - Scale the head uniformly about the neck to the drawing's head height.
-- Width: at 13 heights scale X and depth about the body axis so outer width matches; interpolate in height; 2 passes.
+- Width: at 13 heights scale X and depth about the body axis so the body width matches; interpolate in height; 2 passes.
+  Body width on a row is the run that holds the body's centre column (the middle of the legs at 75 % of the height), or
+  the outer width when that column falls between the legs. Outer width alone measures arm span on an arms-out figure:
+  one fingertip made a row 409 px wide over a 223 px torso. A "3+ runs" trigger misses that row, which has only 2 runs.
 - Subtract the outline width first. Freestyle centres the line on the edge, so the render is one line-width wider than
   the mesh; without it the shoulders came out 3.3 % wide.
 - Gate two shoulder bands (about 24-32 % and 30-36 % of height). One band can be gamed: a run passed at 30-36 % while
@@ -108,7 +120,9 @@ design drawing as the identity reference (IP-Adapter). Measured on SDXL (Animagi
 
 ## Gates (checklist)
 - [ ] Silhouette IoU >= 0.93 after the fit
-- [ ] Height, head, shoulder line (both bands), chest, hips each within 2 % of the drawing
+- [ ] Height, head, shoulder line (both bands), chest, hips each within 2 % of the drawing. On an arms-out cut-out drawing
+      the shoulder band's maximum lands on the hood bulge at the arm pivot. It failed at 2.5 % while the rows on either
+      side matched within 0.5 %, so read the band's row profile before tuning the warp to it.
 - [ ] Welded graph has one island per colour region, none on the back only
 - [ ] Palette gate passes on all 4 views
 - [ ] Outline and inner widths near the drawing's; mottle low
@@ -125,6 +139,11 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   (dE 28).
 - Arms touching the body in the source come out fused and the side reads as a slab: generate from an arms-out drawing.
 - A side or back head with no drawn profile stays a placeholder.
+- Second character, from an arms-out source (16 Dec): steps 1-6 needed only the fixes above, and the line settings were
+  reused without a sweep. Fit IoU was 0.905, under this checklist's 0.93. The warp's second pass was within 0.7 % at all
+  13 heights. The front was within 1.2 %, except the shoulders at 2.5 % (see Gates). Blind reviewer: YES WITH FIXES as
+  a base. Still missing: shoe laces and soles, baggy joggers bunched at the ankle, and the rib hem; the master's thick
+  black hem band is ink and votes both ways, so the hem comes out ragged.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
