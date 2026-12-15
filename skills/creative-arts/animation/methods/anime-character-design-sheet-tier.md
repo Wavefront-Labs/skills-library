@@ -10,8 +10,8 @@ status: draft
 description: "Recipe: skills, order and gates to produce a modern-anime character model pack (master, turnaround, expression and mouth sheets, hands) that a 2D puppet and animators can draw from without drift."
 sources: []
 licence: Apache-2.0
-version: 4
-updated: 2026-11-17
+version: 5
+updated: 2026-12-15
 aliases: []
 ---
 
@@ -109,3 +109,9 @@ Produce the pack for one character in one sitting; log every gate; mark this met
   frame. Rebuilt the cast as line+flat cel masters with blink/mouth replacement cels only; first
   all-2D cut (73 shots, close/medium/wide) reads at 1990s Dragon Ball level beside Daima.
   Still open: head turns (no generated 3/4), hard-edged cel shadow pass, hands, turnarounds.
+- 15 Dec 2026: phase 3 (turnaround) run for the first time, on a generated-3D route. A program built the
+  turnaround from an image-to-3D mesh coloured from the master (see
+  `creative-arts.animation.trellis-cpp.mesh-paint-from-design-drawing`). Overlay gate: within 2 % on height, head,
+  shoulders, chest and hips (worst 1.1 %). At 64 px the front, 3/4 and back silhouettes read, and the side reads
+  worst (fused arms). Blind reviewer: YES WITH FIXES as the base for a drawing pass, NO as a finished sheet. The
+  hands (phase 4) and size chart (phase 5) were not run.

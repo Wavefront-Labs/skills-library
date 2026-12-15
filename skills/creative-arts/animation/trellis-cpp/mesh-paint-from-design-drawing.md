@@ -1,0 +1,100 @@
+---
+id: creative-arts.animation.trellis-cpp.mesh-paint-from-design-drawing
+name: mesh-paint-from-design-drawing
+category: creative-arts
+field: animation
+product: trellis-cpp
+tags: [animation, trellis-cpp, image-to-3d, single-image-3d, 3d-character, mesh-painting, vertex-colour, face-labels, texture-projection, front-projection, proportion-fit, silhouette-iou, toon-render, cel-shading, eevee, freestyle, turnaround, character-turnaround, model-sheet, k-means, lab, opencv, numpy, blender, scoring, base-mesh]
+level: advanced
+status: draft
+description: "Colour a generated 3D character mesh from its one design drawing, refit its proportions to the drawing, render a toon turnaround and score it against the drawing. Use after image-to-3D."
+sources: ["https://docs.blender.org/manual/en/latest/render/freestyle/index.html", "https://docs.opencv.org/4.x/d1/d5c/tutorial_py_kmeans_opencv.html"]
+licence: Apache-2.0
+version: 1
+updated: 2026-12-15
+---
+
+# Paint a generated character mesh from its design drawing, then render a scored turnaround
+
+**Goal:** turn the mesh from `creative-arts.animation.trellis-cpp.character-mesh-from-design-drawing` (whose own
+texture can come out black) into a flat-colour toon turnaround that matches the drawing. For painting a 2D body from
+part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-part-labels`. Measured 15 Dec 2026 on a
+141k-triangle mesh, Blender 4.5 EEVEE, numpy/OpenCV/scipy. Per-face labels cannot hold detail (see Limits).
+
+## 1. Label the drawing
+- Ink = dark pixels that a 7 px morphological opening removes (thin strokes). Everything else inside the matte is fill.
+- Fill: k-means++ in Lab, K=14, fixed seed. Merge: a darker copy of another cluster is a shadow, so it joins it;
+  near-twins (Lab dE < 16); tiny clusters; near-black clusters become ink.
+- Island merge: an enclosed patch under 1.5 % of the figure within dE 34 of its surroundings joins them (a lit
+  forehead matched the shoes; a global merge tied it to the skin). Merge by island, never globally.
+
+## 2. Fit the front projection
+- Uniform scale plus offsets from the bounding boxes of mesh and matte, then refine on silhouette IoU (0.936 reached).
+- Rasterise a painter's-algorithm face-ID buffer at 2x. `fillPoly` drops sub-pixel triangles and leaves pinholes: add
+  a 1 px polyline per triangle and a 3x3 closing (IoU 0.857 to 0.936).
+
+## 3. Vote, then fill the hidden faces
+- A visible face votes with the drawing label under its pixels only if its normal component toward the camera is
+  above 0.35 and it covers at least 3 px (edge-on faces pick up a neighbour's colour). Ink pixels vote with the
+  majority fill in a 15 px window.
+- Hidden faces take a back map: the label at their own front-projected position. A region touching the outline wraps
+  round the body (garments); front-only details (collar, tie, buttons, eye whites) are replaced by the nearest wrapping
+  label in the same row.
+- **Weld vertices by position before building face adjacency.** glTF splits vertices at UV seams; unwelded, the back
+  becomes its own island.
+- Failed: nearest painted face over the surface (Dijkstra) spread the collar's white over the back.
+- Head: unvoted faces above the hairline row become hair; back-facing ones go down to the nape row. Back-facing only
+  left a bald skin dome at the side; stopping at the ear tops left a white cap on a skin stump.
+- Clean up on the welded graph: 3 majority passes, then despeckle (same-label patches under 60 faces take their
+  border's majority). Buttons and laces go too: fine detail belongs to a later drawing pass.
+
+## 4. Refit proportions to the drawing
+- Move landmark rows onto the drawing's, piecewise-linear in height: head top, neck, crotch, ground.
+  - Neck = the narrowest OUTER width at 8-30 % down. A pixel-count search stops at the mouth, since gaps between arms
+    and body count as narrow.
+  - Crotch = where the gap between the legs ends at the centre column.
+- Scale the head uniformly about the neck to the drawing's head height.
+- Width: at 13 heights scale X and depth about the body axis so outer width matches; interpolate in height; 2 passes.
+- Subtract the outline width first. Freestyle centres the line on the edge, so the render is one line-width wider than
+  the mesh; without it the shoulders came out 3.3 % wide.
+- Gate two shoulder bands (about 24-32 % and 30-36 % of height). One band can be gamed: a run passed at 30-36 % while
+  3.5 % narrow at 24-32 %.
+
+## 5. Render in EEVEE
+- Emission toon: Diffuse > Shader to RGB > Constant colour ramp (threshold 0.2) > Emission. Shadow colour = base x
+  (0.74, 0.71, 0.78). Standard view transform, transparent film.
+- Freestyle: silhouette + border + external contour, and an inner set for material boundaries. Crease lines OFF:
+  on generated meshes they read as dirty texture.
+- Taubin-smoothed custom normals changed only 1-2 % of pixels: harmless, not the cure for blotchy shadows.
+- Orthographic camera at zero elevation, views 0/45/90/180, about 2.5 s a view.
+
+## 6. Score and sweep (front only has a target)
+Render 18-27 settings (30-45 s) and score each against the drawing:
+- Outline width = outline ink area / contour length (drawing: 4.2 px).
+- Inner line width = 4 x mean distance-to-edge of interior ink pixels (drawing: 5.8 px). Not ink density, which
+  rewards fattening the few lines a render has.
+- Precision = share of render ink within 3 px of the drawing's ink.
+- Mottle = shadow specks under 40 px per 10k body pixels, excluding a 2 px fringe round lines (else anti-aliasing wins).
+- Detect ink by the line colour itself; a luminance cut counted shaded trousers and toe caps.
+- Picked: silhouette 4.5, inner 4.5, crease off. The best value must be interior to the sweep: if it sits on an
+  edge, extend the range.
+
+## Gates (checklist)
+- [ ] Silhouette IoU >= 0.93 after the fit
+- [ ] Height, head, shoulder line (both bands), chest, hips each within 2 % of the drawing
+- [ ] Welded graph has one island per colour region, none on the back only
+- [ ] Palette gate passes on all 4 views
+- [ ] Outline and inner widths near the drawing's; mottle low
+- [ ] Reviewer notes on proportion measured before acting (a 768 px preview made shoulders look sloped and the hem
+      high; measurement showed neither)
+
+## Results and limits
+Front within 2 % on height, head, shoulders, chest, hips (worst 1.1 %); palette gate passed on 4 views. Blind
+reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw over, NO as a finished reference.
+- Per-face labels cannot hold rib knit, buttons, laces or fold lines: a drawing pass over the render adds them.
+- Arms touching the body in the source come out fused and the side reads as a slab: generate from an arms-out drawing.
+- A side or back head with no drawn profile stays a placeholder.
+
+## Verify
+Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
+table on a fresh sweep: the chosen setting must beat its neighbours.
