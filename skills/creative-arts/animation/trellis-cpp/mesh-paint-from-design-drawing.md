@@ -63,10 +63,17 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
     and body count as narrow.
   - Crotch = where the gap between the legs ends at the centre column.
 - Scale the head uniformly about the neck to the drawing's head height.
-- Width: at 13 heights scale X and depth about the body axis so the body width matches; interpolate in height; 2 passes.
-  Body width on a row is the run that holds the body's centre column (the middle of the legs at 75 % of the height), or
-  the outer width when that column falls between the legs. Outer width alone measures arm span on an arms-out figure:
-  one fingertip made a row 409 px wide over a 223 px torso. A "3+ runs" trigger misses that row, which has only 2 runs.
+- Width: at 15 heights (13 + two in the shins) scale X and depth about the body axis so the body width matches;
+  interpolate in height; 2 passes. Body width on a row is the run that holds the body's centre column (the middle of
+  the legs at 75 % of the height). Outer width alone measures arm span on an arms-out figure: one fingertip made a row
+  409 px wide over a 223 px torso. A "3+ runs" trigger misses that row, which has only 2 runs. The rule only helps once
+  an arm comes free at the armpit. Above that the arm is part of the run, so the upper chest rows still measure shoulder
+  plus upper arm.
+- Legs: where the centre column falls between the legs in both silhouettes, fit each leg on its own. Use its width from
+  the outer edge to the central gap (cuff folds leave 3 px slits that split runs), scale X only about the leg's own
+  centre, and ramp up from 1 at the crotch. The outer width there is stance plus two legs. Fitting it thinned the shins
+  18 % and made shoes about a third too wide, because the model's feet stood 52 px apart against the drawing's 123.
+  Leave depth alone, since a shoe's depth is its length, and leave the stance to the pose.
 - Subtract the outline width first. Freestyle centres the line on the edge, so the render is one line-width wider than
   the mesh; without it the shoulders came out 3.3 % wide.
 - Gate two shoulder bands (about 24-32 % and 30-36 % of height). One band can be gamed: a run passed at 30-36 % while
@@ -140,10 +147,15 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
 - Arms touching the body in the source come out fused and the side reads as a slab: generate from an arms-out drawing.
 - A side or back head with no drawn profile stays a placeholder.
 - Second character, from an arms-out source (16 Dec): steps 1-6 needed only the fixes above, and the line settings were
-  reused without a sweep. Fit IoU was 0.905, under this checklist's 0.93. The warp's second pass was within 0.7 % at all
+  reused without a sweep. Fit IoU was 0.905, under this checklist's 0.93. On the final front the misses split into the
+  pasted head against the drawing's hair (35 %), arms (30 %: the mesh's arms hang 21.5 degrees from vertical against the
+  drawing's 25, and the sleeves are 7 % wider; measure the mesh before setting a rig's rest pose), legs (30 %: stance) and
+  torso (4 %). The warp's second pass was within 0.7 % at all
   13 heights. The front was within 1.2 %, except the shoulders at 2.5 % (see Gates). Blind reviewer: YES WITH FIXES as
-  a base. Still missing: shoe laces and soles, baggy joggers bunched at the ankle, and the rib hem; the master's thick
-  black hem band is ink and votes both ways, so the hem comes out ragged.
+  a base. Its slim legs and wide shoes were the stance fit above; after the per-leg fit, every leg height is within the
+  outline width. Still missing: shoe laces and soles, and the rib hem. The master's thick black hem band is ink and
+  votes both ways, so the hem comes out ragged. A pale-skinned profile shows a white face where the collar's white is
+  voted onto the 3D jaw below the chin row.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
