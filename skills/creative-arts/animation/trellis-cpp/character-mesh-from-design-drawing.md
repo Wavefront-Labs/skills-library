@@ -46,8 +46,8 @@ By default (`auto`), a pre-matted RGBA image keeps its alpha. Otherwise BiRefNet
 - Wherever arms touch the body in the drawing, the mesh fuses them to the torso. For a model you
   will rig, use an A-pose drawing with the arms clear of the body.
   - Test the source first: count figure runs per row from chest to crotch. Three runs (arm,
-    torso, arm) mean a gap. Three cel designs scored 0/335, 34/539 and 2/364 rows; all three
-    fused or would fuse.
+    torso, arm) mean a gap. Three cel designs scored 0/335, 34/539 and 2/364 rows. The mesh
+    made from the 0/335 drawing had a gap on 0 of 160 rows at arm height.
   - If a cut-out rig already separates the arms at the shoulder, pose it arms-out (30 degrees
     was enough) instead of redrawing: everything but the arms stays pixel-identical, so the
     head, costume and proportions hold. Keep each arm one piece: an elbow split leaves an inked
@@ -58,7 +58,9 @@ By default (`auto`), a pre-matted RGBA image keeps its alpha. Otherwise BiRefNet
     rows at arm height in the mesh's front render (156/161 from the back). Run time was 223 s
     at res 512 with no NaN.
   - The arms-out drawing then becomes the master for everything fitted to that mesh, such as
-    proportion warps and front-view scores. An arms-down master cannot match it.
+    proportion warps and front-view scores. An arms-down master cannot match it. Any width taken
+    per row must then use the body's own run, not the outer width: in the arm band, the outer
+    width is the arm span.
 
 ## Run
 ```
