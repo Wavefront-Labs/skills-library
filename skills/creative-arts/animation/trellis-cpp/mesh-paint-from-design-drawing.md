@@ -29,6 +29,11 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   became the "shadow" of a 2k px rim highlight, and the hair became the skin's shadow (dE 32, under the tolerance of 34).
   The chain hoodie, its shadow, tinted ink lines, navy trousers then merged into one label. The first character's
   labels stayed pixel-identical under the rule.
+- Assign shadows per connected piece, not per cluster. One cluster held the ear bowl's skin shadow (185,168,170) and the
+  shoes' white shadow (185,179,196), and the whole cluster merged into white. The ear touches the head outline, so the back
+  map wrapped white round the side of the head. Give each piece of 30 px or more to the base it touches (5 px, across
+  ink) whose shadow colour is nearest its median. Smaller specks have noisy medians and keep the cluster's base. The first
+  character's labels stayed pixel-identical.
 - Drop a lighting tone painted into the drawing, such as a rim light, as unknown so the fill around it paints those
   faces. Kept as a label, it ran down one arm as a stripe.
 - Make the matte binary and solid. A Lanczos-resized alpha rings into faint detached specks. At alpha > 0 every row
@@ -43,6 +48,8 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   a 1 px polyline per triangle and a 3x3 closing (IoU 0.857 to 0.936).
 
 ## 3. Vote, then fill the hidden faces
+- Vote on the refitted mesh (section 4 runs first). On the unfitted mesh the second character's jaw sat 9 rows below the
+  drawing's chin, voted the hoodie collar's colour, and showed as a blue jaw in profile.
 - A visible face votes with the drawing label under its pixels only if its normal component toward the camera is
   above 0.35 and it covers at least 3 px (edge-on faces pick up a neighbour's colour). Ink pixels vote with the
   majority fill in a 15 px window.
@@ -123,7 +130,14 @@ design drawing as the identity reference (IP-Adapter). Measured on SDXL (Animagi
 - Gate each drawing against a BLACK SILHOUETTE of the render, not the coloured render. A guide test that counts pixels darker
   than ~200 as the figure reads a cream garment as outside it, and fails every drawing.
 - Put the production head on from the drawing's head box (top and chin rows, centre). An automatic head finder that relies on
-  a plain background placed it above the canvas on these drawings.
+  a plain background placed it above the canvas on these drawings. Take the head from the whole composed rest pose above its
+  own chin row, found with the rule used on the drawing. The head layer alone lacks hair a rig draws in the body layer (11k px).
+- Review the drawn sheet against the undrawn one, blind. On the second character the drawing pass lost:
+  - The front passed after a colour-word probe ("dusty blue" 25.9 against "light blue" 31.6).
+  - The other views still drew the hoodie lighter (30.8-43), while the undrawn views score 4.9-5.8, so the drift is the
+    model's, not the view's.
+  - The model's own profile face came out malformed.
+  - The reviewer chose the undrawn sheet as the base.
 
 ## Gates (checklist)
 - [ ] Silhouette IoU >= 0.93 after the fit
@@ -155,9 +169,9 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   13 heights. The front was within 1.2 %, except the shoulders at 2.5 % (see Gates). Blind reviewer: YES WITH FIXES as
   a base. Its slim legs and wide shoes were the stance fit above; after the per-leg fit, every leg height is within the
   outline width. Still missing: shoe laces and soles, and the rib hem. The master's thick black hem band is ink and
-  votes both ways, so the hem comes out ragged. The profile showed a white mask. The ear's cel shadow had clustered with the shoe shadow, which
-  merged into white, and because the ear touches the outline it wrapped round the side of the head. Check which label each
-  small skin-shadow region joined before trusting the back map on the head.
+  votes both ways, so the hem comes out ragged. The profile's white mask and blue jaw went with the per-piece shadow rule
+  and the vote on the refitted mesh (white above the chin 6538 to 2 px, hoodie colour 1538 to 0). The composed-pose head
+  took the head height to 0.0 % and the front IoU from 0.885 to 0.918.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score

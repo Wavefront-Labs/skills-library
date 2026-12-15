@@ -115,3 +115,8 @@ Produce the pack for one character in one sitting; log every gate; mark this met
   shoulders, chest and hips (worst 1.1 %). At 64 px the front, 3/4 and back silhouettes read, and the side reads
   worst (fused arms). Blind reviewer: YES WITH FIXES as the base for a drawing pass, NO as a finished sheet. The
   hands (phase 4) and size chart (phase 5) were not run.
+- 16 Dec 2026: phase 3 for a second character, from an arms-out source drawing. The program's sheet was within 1.2 %
+  on height, head, chest and hips, but 2.5 % on the shoulders, at the hood bulge of the cut-out drawing. The drawing pass
+  over it lost the blind review: the drawn sheet got NO, and the undrawn sheet got YES WITH FIXES and was kept as the
+  reference. The colours drifted per view, and the model's own profile face was malformed. Review a drawn sheet against
+  the sheet it was drawn over, not on its own.
