@@ -10,7 +10,7 @@ status: draft
 description: "Colour a generated 3D character mesh from its one design drawing, refit its proportions to the drawing, render a toon turnaround and score it against the drawing. Use after image-to-3D."
 sources: ["https://docs.blender.org/manual/en/latest/render/freestyle/index.html", "https://docs.opencv.org/4.x/d1/d5c/tutorial_py_kmeans_opencv.html"]
 licence: Apache-2.0
-version: 1
+version: 2
 updated: 2026-12-15
 ---
 
@@ -78,6 +78,21 @@ Render 18-27 settings (30-45 s) and score each against the drawing:
 - Detect ink by the line colour itself; a luminance cut counted shaded trousers and toe caps.
 - Picked: silhouette 4.5, inner 4.5, crease off. The best value must be interior to the sweep: if it sits on an
   edge, extend the range.
+
+## 7. Drawing pass over the render (adds the detail labels cannot hold)
+Run the image model once per view with the render as both init and line guide (ControlNet lineart from its edges) and the
+design drawing as the identity reference (IP-Adapter). Measured on SDXL (Animagine) with ControlNet union and IP-Adapter, about
+80 s a drawing:
+- Denoise 0.75, ControlNet 1.0, plain costume prompt: near copies of the render, nothing added.
+- Denoise 0.85, ControlNet 0.8, IP 0.6, the prompt naming each costume piece (v-neck, buttons, ribbed hem and cuffs,
+  shoelaces): V-neck, buttons, rib trim and laces came back, and the colours held on front, 3/4 and back.
+- Full denoise: the detail came back too, but the colours drifted (the trousers went tan) and the palette gate failed.
+- Profiles drift most (shoes and neck oversaturate). Name colours exactly in the prompt ("tan sneakers with black toe caps",
+  not "orange sneakers"): the prompt's colour words beat the reference.
+- Gate each drawing against a BLACK SILHOUETTE of the render, not the coloured render. A guide test that counts pixels darker
+  than ~200 as the figure reads a cream garment as outside it, and fails every drawing.
+- Put the production head on from the drawing's head box (top and chin rows, centre). An automatic head finder that relies on
+  a plain background placed it above the canvas on these drawings.
 
 ## Gates (checklist)
 - [ ] Silhouette IoU >= 0.93 after the fit
