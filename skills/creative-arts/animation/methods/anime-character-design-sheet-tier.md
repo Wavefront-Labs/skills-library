@@ -120,3 +120,6 @@ Produce the pack for one character in one sitting; log every gate; mark this met
   over it lost the blind review: the drawn sheet got NO, and the undrawn sheet got YES WITH FIXES and was kept as the
   reference. The colours drifted per view, and the model's own profile face was malformed. Review a drawn sheet against
   the sheet it was drawn over, not on its own.
+- 16 Dec 2026: a third character (slim, sweater and pencil skirt). The image-to-3D model built her arms-out drawing as a
+  flat card in six variants (depth 1-6.5 % of height). A grey clay stand-in of her silhouette gave a body 14 % deep (see
+  `creative-arts.animation.trellis-cpp.character-mesh-from-design-drawing`). Her sheet comes next.

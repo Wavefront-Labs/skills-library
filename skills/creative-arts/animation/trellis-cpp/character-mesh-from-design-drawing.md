@@ -7,11 +7,11 @@ product: trellis-cpp
 tags: [animation, trellis-cpp, trellis2, trellis, image-to-3d, single-image-3d, mesh-from-image, 3d-character, character-model, base-mesh, glb, ggml, gguf, vulkan, amd, radeon, rdna2, gfx1030, windows, local-ai, q8, nan, integer-dot, ggml-vk-disable-integer-dot-product, blender, turntable, workbench, matte, alpha, cel-character, anime, a-pose, rocm, hip]
 level: practitioner
 status: draft
-description: "Local 3D character mesh from one design drawing with trellis.cpp (TRELLIS.2 in GGML) on AMD RDNA2 under Windows/Vulkan: matte, q8 weights, the integer-dot NaN fix, timing, mesh quality"
+description: "Local 3D character mesh from one design drawing with trellis.cpp (TRELLIS.2 in GGML) on AMD RDNA2/Vulkan, Windows: matte, the integer-dot NaN fix, the flat-card check and clay stand-in, mesh quality"
 sources: [https://github.com/pwilkin/trellis.cpp, https://github.com/pwilkin/trellis.cpp/issues/50, https://github.com/pwilkin/trellis.cpp/pull/55, https://huggingface.co/ilintar/trellis2-gguf, https://huggingface.co/microsoft/TRELLIS.2-4B]
 licence: Apache-2.0
 version: 2
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Character mesh from a design drawing: trellis.cpp on AMD/Vulkan
@@ -53,6 +53,17 @@ By default (`auto`), a pre-matted RGBA image keeps its alpha. Otherwise BiRefNet
     head, costume and proportions hold. Keep each arm one piece: an elbow split leaves an inked
     cut line, and a hand that straddles the cut stays behind on the hem. Drop loose specks under
     ~200 px; extending the arm polygon below the hand only grabs trouser outline.
+  - Overlay the rig's arm polygons on the body they cut before posing. Polygons sized for
+    dialogue acting can leave a strip of sleeve on the torso, or take a bite of the garment
+    beside the arm. Measured on a sleeve hanging beside a tapering skirt: a 17-33 px strip on
+    one side, up to 14 px of skirt on the other. The outer edges also sat 1-5 px inside the
+    sleeve ink, which left a detached ink sliver. Move each inner edge onto the garment edge
+    (for example the first light pixel beside a dark skirt, measured every 10 rows), and push
+    the outer edges out into the empty background.
+  - A sleeve that hung in front of a garment hid that garment's edge. Once the arm is out, the
+    edge shows a notch or sits too far in (469-483 px against 486-512 for the far edge
+    mirrored). Rebuild it from the far edge, mirrored about the garment's centre where nothing
+    hides it (at the hem), ink and fill both. Only ever widen.
   - Pad the cut-out square (about 15 % margin) before the run, since the figure may touch the
     canvas edge. Measured: gap on all 294 armpit-to-wrist rows in the source, and on 160/160
     rows at arm height in the mesh's front render (156/161 from the back). Run time was 223 s
@@ -90,6 +101,47 @@ trellis-cli.exe in_rgba.png out.glb --models <q8 dir> --res 512 --seed 42 --webp
 - Output: one connected mesh of about 141k faces / 102k vertices (QEM target 150k at res 512),
   a 1024 atlas and a `.ply` raw mesh. After Blender's glTF import it is Z up, about 1 unit tall,
   and **faces -Y** (the input view).
+
+## Check every run: voxels and depth
+Read two numbers before any downstream step, because a flat result still decodes cleanly:
+- the log's `active voxels @res32` line;
+- the mesh's depth: its Y extent after the glTF import (the input view faces -Y) as a fraction
+  of its height (Z).
+
+Reference pair from the same card and settings:
+
+| Input drawing | Active voxels | Depth / height |
+|---|---|---|
+| Chunky hooded figure, arms out | 1271 | 0.29 |
+| Slim figure in sweater and pencil skirt, arms out | 248 | 0.011 (a flat card) |
+
+### When it builds a flat card
+- **None of these fixed the slim figure** (seed 42 unless noted):
+
+  | Variant | Active voxels | Depth / height |
+  |---|---|---|
+  | Black instead of white under alpha 0 | 248 (identical) | not measured: trellis composites over the alpha |
+  | Pillow shading added to the drawing | 241 | 0.014 |
+  | `--gss 3` | 269 | 0.010 |
+  | Another seed | 492 | 0.037 |
+  | Her untouched arms-down drawing | 444 | 0.065 |
+
+  A control run of the good figure's input gave its 1271 voxels again, so the cause was the
+  drawing, not the toolchain.
+- **Fix: a clay stand-in.** Feed it the silhouette alone, in uniform grey, shaded as one smooth
+  inflated volume:
+  - Solve the Poisson equation lap(h) = -1 inside the silhouette, with h = 0 outside. Use a
+    sparse 5-point solve at half resolution: about 56k unknowns, under 1 s with SciPy.
+  - Take the height as K * sqrt(h), with K = 8 on a 1360 px square.
+  - Light it with Lambert shading from the upper left, at 150 grey. Make it black under alpha 0.
+  - Result: 679 voxels, 0.141 deep. The arms stay clear on 179 of 191 armpit-to-wrist rows from
+    the front, and 180 of 192 from the back.
+- **Do not use sqrt(distance to the edge) as the clay's height.** Its crease along the medial
+  axis, and the distance transform's pixel staircase, came back in the mesh as a ridge down the
+  torso and horizontal ribs (737 voxels, 0.164 deep).
+- **The clay carries geometry only.** Costume shapes (collar, cuffs, skirt hem) and the face are
+  lost, so the colour and costume must come from the drawing, for example by projecting its
+  part labels from the front view.
 
 ## Check it: a turntable in Blender
 - Run Blender headless (`blender -b --gpu-backend vulkan --python tt.py -- in.glb outdir`).
