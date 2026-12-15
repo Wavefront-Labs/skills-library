@@ -148,14 +148,16 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
 - A side or back head with no drawn profile stays a placeholder.
 - Second character, from an arms-out source (16 Dec): steps 1-6 needed only the fixes above, and the line settings were
   reused without a sweep. Fit IoU was 0.905, under this checklist's 0.93. On the final front the misses split into the
-  pasted head against the drawing's hair (35 %), arms (30 %: the mesh's arms hang 21.5 degrees from vertical against the
-  drawing's 25, and the sleeves are 7 % wider; measure the mesh before setting a rig's rest pose), legs (30 %: stance) and
+  pasted head against the drawing's hair (35 %: the rig draws some hair in the body layer, which a head-part paste misses),
+  arms (30 %: on the warped front render the arms hang 21.5 degrees from vertical against the drawing's 25, and the
+  sleeves are 7 % wider; take a rig's rest pose from the bound mesh's own vertices), legs (30 %: stance) and
   torso (4 %). The warp's second pass was within 0.7 % at all
   13 heights. The front was within 1.2 %, except the shoulders at 2.5 % (see Gates). Blind reviewer: YES WITH FIXES as
   a base. Its slim legs and wide shoes were the stance fit above; after the per-leg fit, every leg height is within the
   outline width. Still missing: shoe laces and soles, and the rib hem. The master's thick black hem band is ink and
-  votes both ways, so the hem comes out ragged. A pale-skinned profile shows a white face where the collar's white is
-  voted onto the 3D jaw below the chin row.
+  votes both ways, so the hem comes out ragged. The profile showed a white mask. The ear's cel shadow had clustered with the shoe shadow, which
+  merged into white, and because the ear touches the outline it wrapped round the side of the head. Check which label each
+  small skin-shadow region joined before trusting the back map on the head.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
