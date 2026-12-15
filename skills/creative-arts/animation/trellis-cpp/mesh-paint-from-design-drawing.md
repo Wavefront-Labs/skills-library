@@ -89,13 +89,16 @@ design drawing as the identity reference (IP-Adapter). Measured on SDXL (Animagi
 - Full denoise: the detail came back too, but the colours drifted (the trousers went tan) and the palette gate failed.
 - A colour word in the prompt sets the garment's colour over the init and the reference: "orange sneakers" drew pure orange
   (250,130,10) in all 8 drawings, against the design's ochre (195,133,50). Name each colour from the label's measured colour
-  and probe 2-3 wordings on one view first ("light brown" landed at Lab dE 7; "ochre" and no colour word at 13-14). Colour
+  and probe 2-3 wordings on one view first ("light brown" landed at Lab dE 7; "ochre" and no colour word at 13-14, one seed
+  each, and "light brown" ranged dE 4-17 across seeds, so treat the ranking as rough). Colour
   words also bleed into nearby regions (the profile's skin went brighter orange), so leave out pieces a view cannot show
   (the tie in profile).
 - Check each garment's colour, not only the whole-palette gate. Label the render's lit pixels by nearest palette entry
-  (Lab dE < 12, eroded 3 px against line drift), take the drawing's median colour there, and fail a garment above dE 25.
-  Every orange-shoe drawing passed the palette gate and failed this check. Skip labels that are not garments, such as the
-  ground-shadow disc that image-to-3D builds under the feet.
+  (Lab dE < 12, eroded 3 px against line drift), take the drawing's median colour there, and fail a garment above dE 25
+  (provisional: a dark-brown shoe at 23.5 passes it). Every orange-shoe drawing passed the palette gate and failed this
+  check, and it caught black toe caps drawn light (dE 48-51) although the prompt named them. Before excluding a label as
+  "not a garment", count its connected components in the design and the render: a small dark label at the feet was the toe
+  caps (one blob per toe), not a ground shadow.
 - Give a failing view one fix round. Here the side still failed after it (30.7, limit 30): its arm is fused to the body in
   the mesh, and more seeds do not fix geometry.
 - Gate each drawing against a BLACK SILHOUETTE of the render, not the coloured render. A guide test that counts pixels darker
@@ -117,8 +120,9 @@ design drawing as the identity reference (IP-Adapter). Measured on SDXL (Animagi
 Front within 2 % on height, head, shoulders, chest, hips (worst 1.1 %); palette gate passed on 4 views. Blind
 reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw over, NO as a finished reference.
 - Per-face labels cannot hold rib knit, buttons, laces or fold lines: a drawing pass over the render adds them. With
-  measured colour words, the drawn front and 3/4 hold every garment within dE 12. From behind, the shoes still drew dark
-  brown (dE 28), and the toe caps came out light instead of black.
+  measured colour words, the shoe body and tie hold within dE 7-17 on front, 3/4 and side; only the 3/4 holds every
+  garment (worst 14). The front and side draw the black toe caps light (dE 48-51); from behind, the shoes draw dark brown
+  (dE 28).
 - Arms touching the body in the source come out fused and the side reads as a slab: generate from an arms-out drawing.
 - A side or back head with no drawn profile stays a placeholder.
 
