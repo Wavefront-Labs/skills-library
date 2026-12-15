@@ -10,7 +10,7 @@ status: draft
 description: "Colour a generated 3D character mesh from its one design drawing, refit its proportions to the drawing, render a toon turnaround and score it against the drawing. Use after image-to-3D."
 sources: ["https://docs.blender.org/manual/en/latest/render/freestyle/index.html", "https://docs.opencv.org/4.x/d1/d5c/tutorial_py_kmeans_opencv.html"]
 licence: Apache-2.0
-version: 2
+version: 1
 updated: 2026-12-15
 ---
 
