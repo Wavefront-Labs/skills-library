@@ -10,7 +10,7 @@ status: draft
 description: "Local 3D character mesh from one design drawing with trellis.cpp (TRELLIS.2 in GGML) on AMD RDNA2 under Windows/Vulkan: matte, q8 weights, the integer-dot NaN fix, timing, mesh quality"
 sources: [https://github.com/pwilkin/trellis.cpp, https://github.com/pwilkin/trellis.cpp/issues/50, https://github.com/pwilkin/trellis.cpp/pull/55, https://huggingface.co/ilintar/trellis2-gguf, https://huggingface.co/microsoft/TRELLIS.2-4B]
 licence: Apache-2.0
-version: 1
+version: 2
 updated: 2026-12-15
 ---
 
@@ -45,6 +45,20 @@ By default (`auto`), a pre-matted RGBA image keeps its alpha. Otherwise BiRefNet
 - Peek the cutout over a dark fill before spending GPU time.
 - Wherever arms touch the body in the drawing, the mesh fuses them to the torso. For a model you
   will rig, use an A-pose drawing with the arms clear of the body.
+  - Test the source first: count figure runs per row from chest to crotch. Three runs (arm,
+    torso, arm) mean a gap. Three cel designs scored 0/335, 34/539 and 2/364 rows; all three
+    fused or would fuse.
+  - If a cut-out rig already separates the arms at the shoulder, pose it arms-out (30 degrees
+    was enough) instead of redrawing: everything but the arms stays pixel-identical, so the
+    head, costume and proportions hold. Keep each arm one piece: an elbow split leaves an inked
+    cut line, and a hand that straddles the cut stays behind on the hem. Drop loose specks under
+    ~200 px; extending the arm polygon below the hand only grabs trouser outline.
+  - Pad the cut-out square (about 15 % margin) before the run, since the figure may touch the
+    canvas edge. Measured: gap on all 294 armpit-to-wrist rows in the source, and on 160/160
+    rows at arm height in the mesh's front render (156/161 from the back). Run time was 223 s
+    at res 512 with no NaN.
+  - The arms-out drawing then becomes the master for everything fitted to that mesh, such as
+    proportion warps and front-view scores. An arms-down master cannot match it.
 
 ## Run
 ```
