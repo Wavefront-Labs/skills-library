@@ -31,18 +31,28 @@ on it breaks them. Do all the geometry work on a proxy copy, and bring only the 
 Rasterise the front projection (X, height) of the posed-for-paint vertices:
 - Fill one triangle per `cv2.fillConvexPoly` call. A filled list of contours is even-odd, so the front and back
   surfaces cancel and the mask comes out in streaks.
-- Legs: the parts under the crotch that reach the ground. The crotch is the first row, going up, where the centre
-  column fills.
-- Body: per row, the run that holds the centre column. Arms: the two largest parts left over.
+- Crotch: follow the gap between the legs up from the shoes to the row where it closes; that gap's column is the
+  midline. Do not scan a fixed centre column such as the median vertex x. On a woman it sat 26 px (3 % of her height)
+  off her torso centre, inside one thigh; on a stocky man it sat inside a trouser leg. Both scans ran past the real
+  crotch: her hips landed at her knees, and a chunk of his trousers outsized his real arm as the largest leftover.
+- Legs: the two parts under the crotch that reach the ground, split by component, not by the side of a column.
+- Body: per row, the run that holds the midline. Arms: the largest part left over on each side.
 - Arm axis: PCA of the arm's pixels. Leg axis: a line through the row centres. PCA tipped over on stubby cartoon
   legs, where the trouser part is barely taller than wide.
 - Wrist and ankle: where the tip's own paint label (hand, shoe) gives way along the axis. If a sleeve covers the hand
-  (one label to the tip), put the wrist at 82 % of the shoulder-to-tip length.
-- Shoulder: on the arm axis, 0.6 arm widths above the armpit. Hip: on the leg axis, 0.4 leg widths above the crotch.
+  (one label to the tip), or the hand comes out under 10 % of the arm, put the wrist at 82 % of the shoulder-to-tip
+  length. A thin band of trouser colour on a man's fingertips put the label change 1 % from the tip, and his hand bone
+  got no weights.
+- Shoulder: on the arm axis, 0.6 arm widths above the armpit. Hip: 0.4 leg widths above the crotch, at the thigh's
+  centre just under the crotch. A line fitted down to splayed shoes put a stocky man's hips 0.066 apart inside
+  0.125-wide trouser legs.
+- Hidden crotch: if the label just above the crotch differs from the legs' label just below (a skirt, a long top), the
+  crotch found is the hem. Put the hips at the garment's widest row below the waist (the trochanters; this fits a
+  fitted skirt, not a flared one). Check shoulder-to-hip over shoulder-to-ankle against the library skeleton's 0.354:
+  a woman in a pencil skirt went from 0.593 (hips at her knees) to 0.380.
   Elbow and knee: midpoints. Spine joints: split pelvis-to-neck in the library skeleton's own proportions.
 - Depth of each joint: the centre of the mesh's cross-section around it.
-- Draw the joints over the mask and look before rigging. A garment that hides the crotch (a long hoodie, a pencil
-  skirt) puts the hips at its hem. On a figure with arms near the body, the arm can pick up a trouser region.
+- Draw the joints over the mask and look before rigging.
 
 ## 3. Fit the skeleton
 - Import the library character, apply its transforms (armature space = world), copy the armature.
@@ -64,6 +74,10 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
    `object.datalayout_transfer` to create the groups, then apply the modifier.
 5. Check: no warning in the log, no vertex with zero total weight, and every deform group non-empty. Measured: 0
    unweighted vertices, weight sums 0.91-1.00.
+6. A skirt on a fused mesh: bone heat ties each side of the hem to one thigh, so a swinging thigh drags black skirt down
+   the leg. Give the skirt's vertices, and a band of leg 0.04 of the height under the hem, the pelvis plus half the
+   mean of both thighs, fading out down the band. Under the crotch, strip each leg's weights from the other leg's chain
+   (10,392 vertices carried 13 % on average). The hem smear went; see Limits for what did not.
 
 ## 5. Retarget the clip
 - Play the clip on an untouched copy of the library skeleton (the source).
@@ -94,7 +108,10 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
    compare the front silhouette with the production arms-down drawing over the arm rows. Measured IoU 0.961, against
    0.910 for the built pose and its own drawing, and 0.543 for the built pose and the arms-down drawing.
 3. Source at rest: a clean T-pose with no twist.
-4. The clip: render 8 frames from the front, 3/4 and side, and send the strip to a blind reviewer. Widen the camera
+4. Roughness, before any render: per vertex, the displacement from rest minus the mean of its mesh neighbours', as a
+   fraction of the height; take the 99th percentile per height band. Two characters' legs read 0.002-0.007 at the
+   walk's deepest knee bend. A third's read 0.030, and rendered as scribbles and shard-like marks.
+5. The clip: render 8 frames from the front, 3/4 and side, and send the strip to a blind reviewer. Widen the camera
    past a front-fitted frame for leaning poses: a crouch put the head outside it in the 3/4 and side views.
 
 ## Limits
@@ -102,5 +119,11 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
 - No cloth: hoods and hems stay rigid.
 - The clip's own style comes through (a small arm swing, the lifted foot pointing down). Fixing that means editing
   the motion, not the rig.
-- In the measured run the walk, the kneel and the pick-up each got YES WITH FIXES from the blind reviewer, as bases for
-  a later drawing pass. Hips found at a garment's hem (a long hoodie) leave the hem stiff and the balance forward.
+- In the measured runs the walk, the kneel and the pick-up each got YES WITH FIXES from the blind reviewer, as bases for
+  a later drawing pass, on a boy in a long hoodie and on a stocky man. The boy's hips came from the fixed-column scan
+  and sit low; his hem stays stiff and his balance forward.
+- Thin bare legs: on a woman whose legs were about 7 proxy voxels wide, the bare rig's legs came out 10 times rougher
+  than the other two characters' (check 4) and rendered as scribbles; the blind reviewer said NO. Not seams
+  (duplicate vertices moved together), not paint labels, not geometry inside the body (every vertex within 0.9 voxels
+  of the proxy). Dual-quaternion skinning made it slightly worse. Unresolved: try smoothing the weights over the welded
+  mesh, or a finer proxy.
