@@ -133,6 +133,16 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   on generated meshes they read as dirty texture.
 - Taubin-smoothed custom normals changed only 1-2 % of pixels: harmless, not the cure for blotchy shadows.
 - Orthographic camera at zero elevation, views 0/45/90/180, about 2.5 s a view.
+- Freestyle draws every line in one colour. Tint it afterwards with a 2D pass on the render, because an anime line is a
+  dark tint of the fill it borders (dark blue on blue cloth, dark brown on hair), never black. Give each ink pixel the
+  nearest flat fill colour (distance transform over the pixels outside a 3 px band around the ink) x 0.3 + (4, 4, 10),
+  and unmix anti-aliased edge pixels along the fill-to-ink axis so no halo forms. Count a pixel as ink only if it is
+  near the ink colour and neutral (blue minus red under 14), or a navy fill turns into ink. At x0.42 the lines read
+  grey-blue and the outline lost punch. On an 8-frame walk, frame-to-frame histogram change stayed 4.0 % before and
+  after, so the pass adds no flicker.
+- Measured on these renders and still open: the outline is the same weight as the inner lines (anime outlines are about
+  1.3x), and the shadow multiplier (0.74, 0.71, 0.78) greys warm colours (skin and cream lose saturation) where a
+  shadow should be slightly more saturated than its fill.
 
 ## 6. Score and sweep (front only has a target)
 Render 18-27 settings (30-45 s) and score each against the drawing:
