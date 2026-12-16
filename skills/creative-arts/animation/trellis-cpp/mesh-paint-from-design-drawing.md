@@ -102,7 +102,8 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   18 % and made shoes about a third too wide, because the model's feet stood 52 px apart against the drawing's 123.
   Leave depth alone, since a shoe's depth is its length, and leave the stance to the pose.
 - Reject a spike row. If a row's width ratio is more than 0.12 off BOTH neighbours, on the same side, use their mean.
-  A clay-filled armpit joins the model's arm to its torso about two rows (of 15) below the drawing's. That row measured
+  A clay-filled armpit keeps the model's arm joined to its torso down to 0.31 of the height, against the drawing's 0.29
+  (one width row lower). That row measured
   torso plus arm root (231 px against 183) and was squeezed 24 % between rows scaled up 7 %. The arms move with the
   scale, so the reviewer saw a shoulder shelf and sleeves kinked at the elbow and blamed the model.
 - Subtract the outline width first. Freestyle centres the line on the edge, so the render is one line-width wider than
@@ -168,7 +169,7 @@ design drawing as the identity reference (IP-Adapter). Measured on SDXL (Animagi
 - [ ] Height, head, shoulder line (both bands), chest, hips each within 2 % of the drawing. On an arms-out cut-out drawing
       the shoulder band's maximum lands on the hood bulge at the arm pivot. It failed at 2.5 % while the rows on either
       side matched within 0.5 %, so read the band's row profile before tuning the warp to it. On a clay stand-in the
-      arm stays joined to the torso about 1 % of the height lower, and the band's maximum lands there (4.4 % wide). That
+      arm stays joined to the torso about 2 % of the height lower, and the band's maximum lands there (4.4 % wide). That
       is geometry: report it, and don't tune the warp to it.
 - [ ] Welded graph has one island per colour region, none on the back only
 - [ ] Palette gate passes on all 4 views
@@ -201,7 +202,8 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
 - Third character (16 Dec), meshed from a clay stand-in of her outline because her drawing built flat (see the mesh
   skill). The first render was turned down: torn waist and hem, black hands, a shoulder shelf, kinked sleeves. All of
   it came from this skill's steps (the turn check, spike row, seam smoothing, 2D despeckle and hand box above), not the
-  clay. After the fixes: height, head, chest and hips within 0.3 %, IoU 0.898, shoulders 4.4 % (armpit fill). Blind
+  clay. After the fixes: height, head, chest and hips within 0.3 %, shoulders 4.4 % (armpit fill), front-render IoU
+  0.898. The fit IoU was 0.855, under this checklist's 0.93. Blind
   reviewer: YES WITH FIXES as the drawing-pass base and as the rig base. What the clay cannot give remains: bulging knees,
   mitten hands, loose sleeve tubes without cuffs, no belt. Every new rule was opt-in or a no-op on the second character:
   his face labels and vertices stayed identical.
