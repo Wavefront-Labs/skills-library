@@ -74,10 +74,6 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
    `object.datalayout_transfer` to create the groups, then apply the modifier.
 5. Check: no warning in the log, no vertex with zero total weight, and every deform group non-empty. Measured: 0
    unweighted vertices, weight sums 0.91-1.00.
-6. A skirt on a fused mesh: bone heat ties each side of the hem to one thigh, so a swinging thigh drags black skirt down
-   the leg. Give the skirt's vertices, and a band of leg 0.04 of the height under the hem, the pelvis plus half the
-   mean of both thighs, fading out down the band. Under the crotch, strip each leg's weights from the other leg's chain
-   (10,392 vertices carried 13 % on average). The hem smear went; see Limits for what did not.
 
 ## 5. Retarget the clip
 - Play the clip on an untouched copy of the library skeleton (the source).
@@ -125,5 +121,8 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
 - Thin bare legs: on a woman whose legs were about 7 proxy voxels wide, the bare rig's legs came out 10 times rougher
   than the other two characters' (check 4) and rendered as scribbles; the blind reviewer said NO. Not seams
   (duplicate vertices moved together), not paint labels, not geometry inside the body (every vertex within 0.9 voxels
-  of the proxy). Dual-quaternion skinning made it slightly worse. Unresolved: try smoothing the weights over the welded
-  mesh, or a finer proxy.
+  of the proxy). Dual-quaternion skinning made it slightly worse. Two weight edits did not help either: the skirt and a
+  band of leg 0.04 of the height under its hem following the pelvis and the mean of both thighs, and stripping each
+  leg's weights from the other leg's chain. Measured, the skirt had never dragged (its lowest point moved under 0.007
+  of the height), and the edits roughened the upper thighs from 0.026 to 0.041. Measure skirt drag before blending a
+  skirt. Unresolved: try smoothing the weights over the welded mesh, or a finer proxy.
