@@ -4,14 +4,14 @@ name: on-model-drawing-from-3d-guides
 category: creative-arts
 field: animation
 product: comfyui
-tags: [comfyui, controlnet, controlnet-union, ip-adapter, sdxl, animagine, consistency, character-consistency, 3d-guide, frame-by-frame, head-swap, quality-gate, amd, directml, keys-on-rig, part-labels, in-betweens, props, inpainting, masked-img2img]
+tags: [comfyui, animatediff, controlnet, controlnet-union, ip-adapter, sdxl, animagine, consistency, character-consistency, 3d-guide, frame-by-frame, head-swap, quality-gate, amd, directml, keys-on-rig, part-labels, in-betweens, props, inpainting, masked-img2img]
 level: advanced
 status: draft
 description: "Draw a 2D character from 3D motion on SDXL: lineart ControlNet guide, IP-Adapter identity, cel head swap, a drift gate, and in-betweens that move a gated key's parts with the 3D bones."
-sources: [https://huggingface.co/xinsir/controlnet-union-sdxl-1.0, https://github.com/cubiq/ComfyUI_IPAdapter_plus]
+sources: [https://huggingface.co/xinsir/controlnet-union-sdxl-1.0, https://github.com/cubiq/ComfyUI_IPAdapter_plus, https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved, https://huggingface.co/guoyww/animatediff]
 licence: Apache-2.0
-version: 11
-updated: 2026-12-14
+version: 12
+updated: 2026-12-17
 aliases: []
 ---
 
@@ -160,8 +160,8 @@ old single-init estimator, so compare them only with each other):
   costume held for four frames, then the adapter started inventing (a tail, a stack of boxes). No lock either.
 So the img2img latent carries pose as strongly as colour: low denoise freezes the pose, high denoise ghosts it. Use it
 only between frames whose pose barely changes (holds, dialogue) or for colour-only passes. For moving shots the
-consistency has to come from a temporal model (AnimateDiff-class, which needs CUDA/ROCm, not DirectML), or from drawing
-fewer keys and moving them on a rig (see the hybrid section below). Five variants, about 55 min of GPU, settled this; do not spend more on single-frame tricks. Two mechanics that bit: a VAEEncode of an 832x1216 init ran out of VRAM every second frame on a 16 GB card under
+consistency has to come from drawing fewer keys and moving them on a rig (see the hybrid section below); a temporal
+model on SDXL did not supply it (see the AnimateDiff section). Five variants, about 55 min of GPU, settled this; do not spend more on single-frame tricks. Two mechanics that bit: a VAEEncode of an 832x1216 init ran out of VRAM every second frame on a 16 GB card under
 DirectML (use VAEEncodeTiled, 512/64), and ComfyUI's LoadImage caches by filename, so give each init file a unique name.
 Graph node ids must not collide with the existing decode/save nodes when adding the init branch.
 
@@ -286,6 +286,26 @@ Recolouring the drawn second key to the hero key's part colours did not fix the 
 the hero's got the colours right but mottled parts whose hero mask was contaminated (cream hem pixels in the thighs).
 Shifting each part's colour clusters onto the nearest hero cluster stayed clean but changed almost nothing (white stays
 white when the hero has a white collar). The difference is in the design, not only the colour.
+
+## AnimateDiff-SDXL runs on DirectML but does not lock the drawing (verified 17 Dec 2026)
+
+AnimateDiff-class temporal models do load and run under DirectML. Tested with ComfyUI-AnimateDiff-Evolved at commit
+90fb1331 (Aug 2025, the last before ComfyUI v0.3.59; it adds no pip packages) and the `mm_sdxl_v10_beta` motion module
+(906 MB, loaded with safe_load), added to this skill's graph (ControlNet 1.0, IP-Adapter 0.6) on an 8-frame 3/4 walk
+at 512x768, 16 steps, on an RX 6900 XT. It took 23.6 s a frame (16.1 without the motion model), peaked at 9.1 GB of
+RAM, and raised no errors.
+
+It did not lock the drawing. Histogram colour change inside the figure, mean of the 7 frame pairs (lower is steadier):
+
+- with the motion model: 59.6 %;
+- the same batch without it: 72.7 %;
+- each frame drawn on its own: 74.3 %;
+- the 3D cel render of the same frames: 4.0 %.
+
+The motion-model frames also washed out (a blue hoodie drawn nearly white), and one frame broke into a camouflage-like
+pattern. At 832x1216 and 28 steps, eight frames would take over 13 minutes. Do not reach for the SDXL beta motion module
+to fix per-frame flicker: draw fewer keys on a rig (above) or use a 3D cel body. Untested: other motion modules
+(Hotshot-XL, or the SD1.5 modules, which would mean leaving the SDXL model and its look).
 
 ## Still open
 
