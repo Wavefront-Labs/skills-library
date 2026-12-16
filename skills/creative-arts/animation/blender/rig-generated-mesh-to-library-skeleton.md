@@ -123,8 +123,9 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
 - The clip's own style comes through (a small arm swing, the lifted foot pointing down). Fixing that means editing
   the motion, not the rig.
 - In the measured runs the walk, the kneel and the pick-up each got YES WITH FIXES from the blind reviewer, as bases for
-  a later drawing pass, on a boy in a long hoodie and on a stocky man; so did a walk on a woman in a pencil skirt, after
-  weight smoothing (her skirt stays a stiff tube, and a lowered hand pokes through its side). The boy's hips came from the fixed-column scan
+  a later drawing pass, on a boy in a long hoodie and on a stocky man; so did a walk and a kneel on a woman in a pencil
+  skirt, after weight smoothing (her skirt stays a stiff tube, a lowered hand pokes through its side, and at the
+  kneel's deepest hip bend the hem tore into a zigzag down one side). The boy's hips came from the fixed-column scan
   and sit low; his hem stays stiff and his balance forward.
 - Before weight smoothing fixed her thin bare legs (they rendered as scribbles; the blind reviewer said NO), these were
   ruled out or did not help. Not seams
