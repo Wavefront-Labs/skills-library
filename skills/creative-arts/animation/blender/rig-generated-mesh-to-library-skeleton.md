@@ -74,6 +74,12 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
    `object.datalayout_transfer` to create the groups, then apply the modifier.
 5. Check: no warning in the log, no vertex with zero total weight, and every deform group non-empty. Measured: 0
    unweighted vertices, weight sums 0.91-1.00.
+6. If the roughness check (section 6) reads high, smooth the weights over the welded mesh. glTF splits the mesh at UV
+   seams (one woman: 142,251 vertices at 65,661 positions, in 13,949 pieces), so average the weights per position
+   first: smoothing piece by piece would crack the seams. Then average each position with its neighbours (half each),
+   and write the result to every copy. Ten passes took her legs from 0.030 to 0.004-0.006 of the height (40 passes:
+   0.002-0.005), and the scribbles were gone from the render. Bone heat on thin parts (her legs were about 7 proxy
+   voxels wide) is noisy; neighbouring vertices followed different bone mixes.
 
 ## 5. Retarget the clip
 - Play the clip on an untouched copy of the library skeleton (the source).
@@ -106,7 +112,8 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
 3. Source at rest: a clean T-pose with no twist.
 4. Roughness, before any render: per vertex, the displacement from rest minus the mean of its mesh neighbours', as a
    fraction of the height; take the 99th percentile per height band. Two characters' legs read 0.002-0.007 at the
-   walk's deepest knee bend. A third's read 0.030, and rendered as scribbles and shard-like marks.
+   walk's deepest knee bend. A third's read 0.030, and rendered as scribbles and shard-like marks, until step 4.6
+   smoothing brought it to 0.004-0.006.
 5. The clip: render 8 frames from the front, 3/4 and side, and send the strip to a blind reviewer. Widen the camera
    past a front-fitted frame for leaning poses: a crouch put the head outside it in the 3/4 and side views.
 
@@ -116,13 +123,14 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
 - The clip's own style comes through (a small arm swing, the lifted foot pointing down). Fixing that means editing
   the motion, not the rig.
 - In the measured runs the walk, the kneel and the pick-up each got YES WITH FIXES from the blind reviewer, as bases for
-  a later drawing pass, on a boy in a long hoodie and on a stocky man. The boy's hips came from the fixed-column scan
+  a later drawing pass, on a boy in a long hoodie and on a stocky man; so did a walk on a woman in a pencil skirt, after
+  weight smoothing (her skirt stays a stiff tube, and a lowered hand pokes through its side). The boy's hips came from the fixed-column scan
   and sit low; his hem stays stiff and his balance forward.
-- Thin bare legs: on a woman whose legs were about 7 proxy voxels wide, the bare rig's legs came out 10 times rougher
-  than the other two characters' (check 4) and rendered as scribbles; the blind reviewer said NO. Not seams
+- Before weight smoothing fixed her thin bare legs (they rendered as scribbles; the blind reviewer said NO), these were
+  ruled out or did not help. Not seams
   (duplicate vertices moved together), not paint labels, not geometry inside the body (every vertex within 0.9 voxels
   of the proxy). Dual-quaternion skinning made it slightly worse. Two weight edits did not help either: the skirt and a
   band of leg 0.04 of the height under its hem following the pelvis and the mean of both thighs, and stripping each
   leg's weights from the other leg's chain. Measured, the skirt had never dragged (its lowest point moved under 0.007
   of the height), and the edits roughened the upper thighs from 0.026 to 0.041. Measure skirt drag before blending a
-  skirt. Unresolved: try smoothing the weights over the welded mesh, or a finer proxy.
+  skirt.
