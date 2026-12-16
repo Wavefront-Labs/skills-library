@@ -1,0 +1,96 @@
+---
+id: creative-arts.animation.blender.rig-generated-mesh-to-library-skeleton
+name: rig-generated-mesh-to-library-skeleton
+category: creative-arts
+field: animation
+product: blender
+tags: [animation, blender, rigging, auto-rig, skinning, bone-heat, automatic-weights, voxel-remesh, data-transfer, retarget, copy-rotation, library-skeleton, universal-animation-library, image-to-3d, trellis, generated-mesh, cartoon-character, walk-cycle, ground-lock, headless, bpy]
+level: advanced
+status: draft
+description: "Rig a generated (image-to-3D) character mesh to a library skeleton headless in Blender and retarget a clip: joints from the mesh, bone heat on a voxel proxy, world/local Copy Rotation."   # quoted: YAML would cut an unquoted value at " #" or choke on ": "
+sources: ["https://docs.blender.org/manual/en/latest/animation/armatures/skinning/parenting.html", "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/remesh.html", "https://docs.blender.org/manual/en/latest/modeling/modifiers/edit/data_transfer.html", "https://docs.blender.org/manual/en/latest/animation/constraints/transform/copy_rotation.html"]
+licence: Apache-2.0
+version: 1
+updated: 2026-12-16
+---
+
+# Rig a generated character mesh to a library skeleton and drive it with a clip
+
+**Goal:** give a mesh from image-to-3D (see `creative-arts.animation.trellis-cpp.character-mesh-from-design-drawing`
+and `creative-arts.animation.trellis-cpp.mesh-paint-from-design-drawing`) a library skeleton, so the library's clips
+move it. Everything runs headless (`blender -b --python`). Measured 16 Dec 2026 with Blender 4.5.14 on a 110k-vertex
+cartoon figure, about 4 heads tall and 1 unit high, built with its arms out 30 degrees. The skeleton was the 65-bone
+Quaternius Universal Animation Library (UAL) skeleton, a T-pose facing -Y; the clip was its Walk_Loop.
+For general retarget practice see `creative-arts.animation.blender.bone-mapping-retarget`.
+
+## 1. Keep the render mesh untouched
+Per-face paint labels and per-vertex fitted positions index the mesh as exported. Any weld, decimate or remove-doubles
+on it breaks them. Do all the geometry work on a proxy copy, and bring only the vertex-group weights back.
+
+## 2. Find the joints on the mesh itself
+Rasterise the front projection (X, height) of the posed-for-paint vertices:
+- Fill one triangle per `cv2.fillConvexPoly` call. A filled list of contours is even-odd, so the front and back
+  surfaces cancel and the mask comes out in streaks.
+- Legs: the parts under the crotch that reach the ground. The crotch is the first row, going up, where the centre
+  column fills.
+- Body: per row, the run that holds the centre column. Arms: the two largest parts left over.
+- Arm axis: PCA of the arm's pixels. Leg axis: a line through the row centres. PCA tipped over on stubby cartoon
+  legs, where the trouser part is barely taller than wide.
+- Wrist and ankle: where the tip's own paint label (hand, shoe) gives way along the axis. If a sleeve covers the hand
+  (one label to the tip), put the wrist at 82 % of the shoulder-to-tip length.
+- Shoulder: on the arm axis, 0.6 arm widths above the armpit. Hip: on the leg axis, 0.4 leg widths above the crotch.
+  Elbow and knee: midpoints. Spine joints: split pelvis-to-neck in the library skeleton's own proportions.
+- Depth of each joint: the centre of the mesh's cross-section around it.
+- Draw the joints over the mask and look before rigging. A garment that hides the crotch (a long hoodie, a pencil
+  skirt) puts the hips at its hem. On a figure with arms near the body, the arm can pick up a trouser region.
+
+## 3. Fit the skeleton
+- Import the library character, apply its transforms (armature space = world), copy the armature.
+- In edit mode, turn off `use_connect`. For each mapped bone, take the source bone's rest matrix and rotate it by the
+  minimal rotation from its old direction to the new head-to-tail direction (`rotation_difference`). Set
+  `EditBone.matrix` to that, at the new head, then set the length. The bone keeps the source's roll, swung along, so
+  the forearms do not twist when rotations are copied.
+- Deform with the 23 core bones only (pelvis, three spine, neck, head, clavicles, arms, hands, legs, feet, balls).
+  Leave the root, leaf bones and the 40 finger bones non-deforming: generated hands are mittens.
+
+## 4. Weights: bone heat on a proxy
+1. Copy the mesh, merge vertices by distance (1e-5) to close the glTF seams, voxel-remesh it (voxel = height / 150)
+   and recalculate the normals.
+2. **Keep only the largest loose part.** The voxel pass left 11 loose 8-vertex specks. With them in the mesh, Automatic
+   Weights reported "Bone Heat Weighting: failed to find solution for one or more bones" and gave zero weight
+   everywhere, for every bone. Removing them fixed it. Scaling the proxy up 10 times was not needed at 1 unit tall.
+3. Parent the proxy to the armature with Automatic Weights.
+4. On the render mesh, add a Data Transfer modifier (vertex groups, nearest face interpolated) from the proxy. Run
+   `object.datalayout_transfer` to create the groups, then apply the modifier.
+5. Check: no warning in the log, no vertex with zero total weight, and every deform group non-empty. Measured: 0
+   unweighted vertices, weight sums 0.91-1.00.
+
+## 5. Retarget the clip
+- Play the clip on an untouched copy of the library skeleton (the source).
+- Scale the source by the ratio of the hip heights (target over source). Then move it so its rest pelvis sits on the
+  target's. Copy Location (world to world) on the pelvis then gives the clip's bob at the target's size.
+- Copy Rotation per bone, Mix Replace:
+  - **World to world for the limbs** (upper arms, forearms, hands, thighs, calves). They take the clip's directions
+    whatever the target's rest pose is, so an A-pose rest still hangs its arms down.
+  - **Local to local for the pelvis, spine, neck, head, clavicles, feet and balls.** These take only the motion
+    relative to rest. With world copy there, the library skeleton's own build went onto the cartoon: an S-curved spine,
+    clavicles swept 26 degrees back, and its foot pitch. A blind reviewer saw a hunch, flopping toes with no ankle
+    hinge, and pinched shoulders. With local copy the second blind review preferred the walk (clearer stride, arms
+    swinging against the legs), though a slight forward lean remained.
+- Ground lock: shift each frame so the lowest shoe point sits on the rest ground. Unlocked, the feet sank 0.6-2.7 % of
+  the figure's height, because the target's leg and foot proportions differ from the source's.
+
+## 6. Check from cheap to expensive
+1. Rest identity: at rest, the deformed vertices equal the painted ones (measured max difference 3e-7).
+2. Arms down: swing the upper arms back by the angle they were raised for the build, about the fitted shoulders. Then
+   compare the front silhouette with the production arms-down drawing over the arm rows. Measured IoU 0.961, against
+   0.910 for the built pose and its own drawing, and 0.543 for the built pose and the arms-down drawing.
+3. Source at rest: a clean T-pose with no twist.
+4. The clip: render 8 frames from the front, 3/4 and side, and send the strip to a blind reviewer.
+
+## Limits
+- Linear blend skinning: knees pinch, and sleeves read as tubes.
+- No cloth: hoods and hems stay rigid.
+- The clip's own style comes through (a small arm swing, the lifted foot pointing down). Fixing that means editing
+  the motion, not the rig.
+- In the measured run, the walk got YES WITH FIXES from the blind reviewer, as a base for a later drawing pass.
