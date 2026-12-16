@@ -161,7 +161,7 @@ old single-init estimator, so compare them only with each other):
 So the img2img latent carries pose as strongly as colour: low denoise freezes the pose, high denoise ghosts it. Use it
 only between frames whose pose barely changes (holds, dialogue) or for colour-only passes. For moving shots the
 consistency has to come from drawing fewer keys and moving them on a rig (see the hybrid section below); a temporal
-model on SDXL did not supply it (see the AnimateDiff section). Five variants, about 55 min of GPU, settled this; do not spend more on single-frame tricks. Two mechanics that bit: a VAEEncode of an 832x1216 init ran out of VRAM every second frame on a 16 GB card under
+model on SDXL did not supply it in a half-size test (see the AnimateDiff section). Five variants, about 55 min of GPU, settled this; do not spend more on single-frame tricks. Two mechanics that bit: a VAEEncode of an 832x1216 init ran out of VRAM every second frame on a 16 GB card under
 DirectML (use VAEEncodeTiled, 512/64), and ComfyUI's LoadImage caches by filename, so give each init file a unique name.
 Graph node ids must not collide with the existing decode/save nodes when adding the init branch.
 
@@ -287,7 +287,7 @@ the hero's got the colours right but mottled parts whose hero mask was contamina
 Shifting each part's colour clusters onto the nearest hero cluster stayed clean but changed almost nothing (white stays
 white when the hero has a white collar). The difference is in the design, not only the colour.
 
-## AnimateDiff-SDXL runs on DirectML but does not lock the drawing (verified 17 Dec 2026)
+## AnimateDiff-SDXL runs on DirectML but did not lock the drawing at 512x768 (verified 17 Dec 2026)
 
 AnimateDiff-class temporal models do load and run under DirectML. Tested with ComfyUI-AnimateDiff-Evolved at commit
 90fb1331 (Aug 2025, the last before ComfyUI v0.3.59; it adds no pip packages) and the `mm_sdxl_v10_beta` motion module
@@ -295,17 +295,23 @@ AnimateDiff-class temporal models do load and run under DirectML. Tested with Co
 at 512x768, 16 steps, on an RX 6900 XT. It took 23.6 s a frame (16.1 without the motion model), peaked at 9.1 GB of
 RAM, and raised no errors.
 
-It did not lock the drawing. Histogram colour change inside the figure, mean of the 7 frame pairs (lower is steadier):
+It did not lock the drawing. Histogram colour change between frames, mean of the 7 pairs (lower is steadier), measured
+inside the 3D render's own silhouette eroded by 5 px, because generated backgrounds are not white and the gate's figure
+mask fails on them. These numbers are not comparable with the gate-mask flicker figures elsewhere in this skill:
 
 - with the motion model: 59.6 %;
 - the same batch without it: 72.7 %;
 - each frame drawn on its own: 74.3 %;
-- the 3D cel render of the same frames: 4.0 %.
+- the 3D cel render of the same frames: 4.0 %, a floor, because the mask is cut from these renders (the same frames
+  scored 4.7 % on black instead of white).
+
+The fair comparison is with against without the motion model: 59.6 % against 72.7 %.
 
 The motion-model frames also washed out (a blue hoodie drawn nearly white), and one frame broke into a camouflage-like
-pattern. At 832x1216 and 28 steps, eight frames would take over 13 minutes. Do not reach for the SDXL beta motion module
-to fix per-frame flicker: draw fewer keys on a rig (above) or use a 3D cel body. Untested: other motion modules
-(Hotshot-XL, or the SD1.5 modules, which would mean leaving the SDXL model and its look).
+pattern. At 832x1216 and 28 steps, eight frames would take over 13 minutes. At these settings the SDXL beta motion module
+does not fix per-frame flicker; draw fewer keys on a rig (above) or use a 3D cel body. Untested: production size
+(832x1216, 28 steps; the washout may partly be a low-resolution effect), and other motion modules (Hotshot-XL, or the
+SD1.5 modules, which would mean leaving the SDXL model and its look).
 
 ## Still open
 
