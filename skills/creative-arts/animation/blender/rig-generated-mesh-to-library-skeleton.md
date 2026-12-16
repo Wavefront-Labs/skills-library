@@ -77,8 +77,16 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
     clavicles swept 26 degrees back, and its foot pitch. A blind reviewer saw a hunch, flopping toes with no ankle
     hinge, and pinched shoulders. With local copy the second blind review preferred the walk (clearer stride, arms
     swinging against the legs), though a slight forward lean remained.
-- Ground lock: shift each frame so the lowest shoe point sits on the rest ground. Unlocked, the feet sank 0.6-2.7 % of
-  the figure's height, because the target's leg and foot proportions differ from the source's.
+- Ground lock: shift each frame so the lowest point of the whole body sits on the rest ground (a kneeling knee counts).
+  Unlocked, the walk's feet sank 0.6-2.7 % of the figure's height, because the target's leg and foot proportions differ
+  from the source's.
+- Scale the spine's bend for big-headed figures. Give spine, neck and head the clip's bend at a share below 1 (the Copy
+  Rotation influence). A realistic spine's bend throws a 4-head cartoon's head far past its support. In a kneel at the
+  full bend the head reached the floor and left the frame; at half the bend it sat over the knee. The blind reviewer
+  still saw the side view pitch forward, so balance needs the hips moved back over planted feet as well (not tried).
+- Choose the clip for the shape the scene needs. A forward sneak crouch (Crouch_Idle_Loop) got NO as "getting down to
+  pick something off the ground": the head ended past the feet and the hips stayed high. A kneel-and-work clip
+  (Fixing_Kneeling) got YES WITH FIXES. A pick-up from a table reads as a bow from the waist with straight knees.
 
 ## 6. Check from cheap to expensive
 1. Rest identity: at rest, the deformed vertices equal the painted ones (measured max difference 3e-7).
@@ -86,11 +94,13 @@ Rasterise the front projection (X, height) of the posed-for-paint vertices:
    compare the front silhouette with the production arms-down drawing over the arm rows. Measured IoU 0.961, against
    0.910 for the built pose and its own drawing, and 0.543 for the built pose and the arms-down drawing.
 3. Source at rest: a clean T-pose with no twist.
-4. The clip: render 8 frames from the front, 3/4 and side, and send the strip to a blind reviewer.
+4. The clip: render 8 frames from the front, 3/4 and side, and send the strip to a blind reviewer. Widen the camera
+   past a front-fitted frame for leaning poses: a crouch put the head outside it in the 3/4 and side views.
 
 ## Limits
 - Linear blend skinning: knees pinch, and sleeves read as tubes.
 - No cloth: hoods and hems stay rigid.
 - The clip's own style comes through (a small arm swing, the lifted foot pointing down). Fixing that means editing
   the motion, not the rig.
-- In the measured run, the walk got YES WITH FIXES from the blind reviewer, as a base for a later drawing pass.
+- In the measured run the walk, the kneel and the pick-up each got YES WITH FIXES from the blind reviewer, as bases for
+  a later drawing pass. Hips found at a garment's hem (a long hoodie) leave the hem stiff and the balance forward.
