@@ -4,7 +4,7 @@ name: testing-a-chart-pattern-strategy
 category: business-finance
 field: investing-and-trading
 product: backtesting
-tags: [backtesting, backtest, trading-strategy, strategy-validation, does-this-strategy-work, chart-pattern, technical-analysis, price-action, smart-money-concepts, smc, liquidity-sweep, ema-crossover, moving-average-crossover, break-of-structure, retest, stop-loss, risk-reward, r-multiple, transaction-costs, spread, slippage, swap, financing, commission, cfd, forex, stocks, crypto, metatrader, mt5, data-cleaning, bad-ticks, multiple-testing, data-snooping, overfitting, luck, deflated-sharpe, random-entry, null-model, monte-carlo, survivorship-bias, hindsight-bias, look-ahead-bias, pre-registration, pooled-test, t-statistic, quantitative-research, systematic-trading, algo-trading]
+tags: [backtesting, backtest, trading-strategy, strategy-validation, does-this-strategy-work, chart-pattern, technical-analysis, price-action, smart-money-concepts, smc, liquidity-sweep, stop-hunt, stop-run, round-numbers, placebo-levels, ema-crossover, moving-average-crossover, break-of-structure, retest, stop-loss, risk-reward, r-multiple, transaction-costs, spread, slippage, swap, financing, commission, cfd, forex, stocks, crypto, metatrader, mt5, data-cleaning, bad-ticks, multiple-testing, data-snooping, overfitting, luck, deflated-sharpe, random-entry, null-model, monte-carlo, survivorship-bias, hindsight-bias, look-ahead-bias, pre-registration, pooled-test, t-statistic, quantitative-research, systematic-trading, algo-trading]
 level: advanced
 status: draft
 description: "Test a trading setup drawn on a chart: codify it, fix the pass bar first, clean broker data, cost every trade, pool across markets, then beat luck and random entries."
@@ -15,7 +15,7 @@ sources:
   - "Harvey, Liu and Zhu (2016), ... and the Cross-Section of Expected Returns, Review of Financial Studies 29(1)"
 licence: Apache-2.0
 version: 1
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Testing a chart-pattern strategy
@@ -71,6 +71,11 @@ section of the header with the date and the reason, and is reported as added aft
 ## 3. Cost every trade, with no favours
 
 - Fill at the next bar's open: a long at the ask (bid bars plus the spread), a short at the bid.
+- **An order resting at the level itself is flattered by bars.** A bar says the level was passed, not what
+  the first price past it was. Filling at the level credits that jump: 0.3 to 1.6 bp on one-minute CFD bars
+  in one study, more on coarser old data. It looks like a strong edge (t over 10) that is there in full in
+  the first minute and never grows. Run the same code on a random walk, where any plus is the artefact, and
+  on real ticks, filled at the first quote past the level. With neither, enter at the next bar's open.
 - A stop fills at its price, or at the open if the bar gaps through it. A target fills at its price and
   a gap through it is **not** credited. If one bar touches both, the stop came first (unless finer bars
   say otherwise).
@@ -137,7 +142,7 @@ def expected_best_z(n):
     return (1 - g) * z(1 - 1 / n) + g * z(1 - 1 / (n * math.e))
 ```
 
-## 6. Two controls that settle most arguments
+## 6. Three controls that settle most arguments
 
 **Random entries.** For each real trade, draw random entry bars on the same instrument and side, with
 the same stop distance, target multiple and time limit, and run them through the same exit code. For a
@@ -145,6 +150,16 @@ rule with a signal exit, give the random trades the real trades' holding times. 
 and report the share of random sets that match or beat the real one. Entries that cannot be told from
 random ones are the usual finding. On the long side in a rising market random longs earn too: a long
 "edge" has to beat *them*.
+
+**Fake levels.** If the idea is that a price level matters (a prior high, a round number), run the same event
+at levels nobody watches: shift the round-number grid by a random part of its step, move a prior day's or
+week's extreme by a random part of the daily range, about 20 draws. Use only kinds of level where real and
+fake are hit about equally often, and print both counts: a fake placed just under a recent swing high has
+usually been crossed already, so the fakes that count are the ones further out, a different state. Two
+answers come out, and they are not the same: does the level matter (real less fake), and does it pay (the
+whole move less the cost). On 24 CFDs, breaks of round numbers and prior extremes went 0.3 to 0.6 bp further
+than fakes on stock indices over the next minutes (t 3 to 4) against a spread of 1.0 to 1.8 bp: real, and
+not tradeable.
 
 **A universe fixed in advance.** If the survivors of the search are the instruments everyone knows went
 up, test the same rule on a list fixed before the sample: the members of an index at a past date.
@@ -193,7 +208,7 @@ and both sides, on about 1,600 CFDs and six time frames from 5 minutes to 1 day 
 - A bar-by-bar trace of real detections reads like the chart.
 - No trade outside the plausible R range; no cell with net above gross left in the results.
 - The report shows gross beside net, the observed shares beside the no-edge shares, the best t beside
-  the expected best, and the random-entry and fixed-universe controls.
+  the expected best, and the random-entry, fake-level and fixed-universe controls.
 - A second pass after any data rule gives the same headline number, or the difference is explained.
 
 ## What is not confirmed here
