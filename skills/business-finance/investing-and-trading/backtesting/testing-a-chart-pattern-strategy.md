@@ -4,7 +4,7 @@ name: testing-a-chart-pattern-strategy
 category: business-finance
 field: investing-and-trading
 product: backtesting
-tags: [backtesting, backtest, trading-strategy, strategy-validation, does-this-strategy-work, chart-pattern, technical-analysis, price-action, smart-money-concepts, smc, liquidity-sweep, stop-hunt, stop-run, round-numbers, placebo-levels, ema-crossover, moving-average-crossover, break-of-structure, retest, stop-loss, risk-reward, r-multiple, transaction-costs, spread, slippage, swap, financing, commission, cfd, forex, stocks, crypto, metatrader, mt5, data-cleaning, bad-ticks, multiple-testing, data-snooping, overfitting, luck, deflated-sharpe, random-entry, null-model, monte-carlo, survivorship-bias, hindsight-bias, look-ahead-bias, pre-registration, pooled-test, t-statistic, quantitative-research, systematic-trading, algo-trading]
+tags: [backtesting, backtest, trading-strategy, strategy-validation, does-this-strategy-work, chart-pattern, technical-analysis, price-action, smart-money-concepts, smc, liquidity-sweep, stop-hunt, stop-run, round-numbers, placebo-levels, scalping, bollinger-bands, win-rate, scrambled-data, ema-crossover, moving-average-crossover, break-of-structure, retest, stop-loss, risk-reward, r-multiple, transaction-costs, spread, slippage, swap, financing, commission, cfd, forex, stocks, crypto, metatrader, mt5, data-cleaning, bad-ticks, multiple-testing, data-snooping, overfitting, luck, deflated-sharpe, random-entry, null-model, monte-carlo, survivorship-bias, hindsight-bias, look-ahead-bias, pre-registration, pooled-test, t-statistic, quantitative-research, systematic-trading, algo-trading]
 level: advanced
 status: draft
 description: "Test a trading setup drawn on a chart: codify it, fix the pass bar first, clean broker data, cost every trade, pool across markets, then beat luck and random entries."
@@ -15,7 +15,7 @@ sources:
   - "Harvey, Liu and Zhu (2016), ... and the Cross-Section of Expected Returns, Review of Financial Studies 29(1)"
 licence: Apache-2.0
 version: 1
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Testing a chart-pattern strategy
@@ -142,7 +142,7 @@ def expected_best_z(n):
     return (1 - g) * z(1 - 1 / n) + g * z(1 - 1 / (n * math.e))
 ```
 
-## 6. Three controls that settle most arguments
+## 6. Four controls that settle most arguments
 
 **Random entries.** For each real trade, draw random entry bars on the same instrument and side, with
 the same stop distance, target multiple and time limit, and run them through the same exit code. For a
@@ -160,6 +160,17 @@ answers come out, and they are not the same: does the level matter (real less fa
 whole move less the cost). On 24 CFDs, breaks of round numbers and prior extremes went 0.3 to 0.6 bp further
 than fakes on stock indices over the next minutes (t 3 to 4) against a spread of 1.0 to 1.8 bp: real, and
 not tradeable.
+
+**A scrambled copy of the market.** For "price always comes back to X" claims (the middle band, half of the last
+run, the next resistance), run the same code on the same bars with each bar's direction drawn at random: flip its
+gap, body and wicks together, keep its size, range, time, spread and order. Nothing in the copy can be predicted,
+so it shows what the rule's geometry gives for free. A target nearer than the stop wins most of the time anywhere,
+and a moving target such as a 20-bar average comes to meet the price. In one run on seven liquid CFDs, price got
+from outside the 2 SD band back to the middle within 60 one-minute bars 99.9% of the time, and 99.8% on the copies;
+both won 68 to 69% of trades, with losers over twice the winners, and made about nothing before the spread. Compare
+win rates with the copy, never with 50%. The copy's gross also shows the fill bias of the code: where only a target
+closes the trade it reads slightly under zero, because the target is filled at its price and the first quote is a
+little past it.
 
 **A universe fixed in advance.** If the survivors of the search are the instruments everyone knows went
 up, test the same rule on a list fixed before the sample: the members of an index at a past date.
@@ -208,7 +219,7 @@ and both sides, on about 1,600 CFDs and six time frames from 5 minutes to 1 day 
 - A bar-by-bar trace of real detections reads like the chart.
 - No trade outside the plausible R range; no cell with net above gross left in the results.
 - The report shows gross beside net, the observed shares beside the no-edge shares, the best t beside
-  the expected best, and the random-entry, fake-level and fixed-universe controls.
+  the expected best, and the random-entry, fake-level, scrambled-copy and fixed-universe controls.
 - A second pass after any data rule gives the same headline number, or the difference is explained.
 
 ## What is not confirmed here
