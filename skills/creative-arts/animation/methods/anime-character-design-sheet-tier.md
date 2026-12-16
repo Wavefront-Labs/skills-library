@@ -122,4 +122,9 @@ Produce the pack for one character in one sitting; log every gate; mark this met
   the sheet it was drawn over, not on its own.
 - 16 Dec 2026: a third character (slim, sweater and pencil skirt). The image-to-3D model built her arms-out drawing as a
   flat card in six variants (depth 1-6.5 % of height). A grey clay stand-in of her silhouette gave a body 14 % deep (see
-  `creative-arts.animation.trellis-cpp.character-mesh-from-design-drawing`). Her sheet comes next.
+  `creative-arts.animation.trellis-cpp.character-mesh-from-design-drawing`). Her first sheet got NO in blind review,
+  and every fault traced to the painting step, not the clay. The mesh faced away, the width fit pinched the armpit row,
+  the colour seams followed the triangles, and the hands were mislabelled (fixes in
+  `creative-arts.animation.trellis-cpp.mesh-paint-from-design-drawing`). Her third sheet got YES WITH FIXES as the base
+  for a drawing pass and for the rig, the same bar as the second character. The clay's limits remain: lumpy knees,
+  mitten hands, loose sleeves. When a review blames the model, check the painting step first.

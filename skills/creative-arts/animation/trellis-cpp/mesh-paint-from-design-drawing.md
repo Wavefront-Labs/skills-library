@@ -35,7 +35,11 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   ink) whose shadow colour is nearest its median. Smaller specks have noisy medians and keep the cluster's base. The first
   character's labels stayed pixel-identical.
 - Drop a lighting tone painted into the drawing, such as a rim light, as unknown so the fill around it paints those
-  faces. Kept as a label, it ran down one arm as a stripe.
+  faces. Kept as a label, it ran down one arm as a stripe. When the same colour is also a real garment, drop it on
+  given rows only: the third character's white leg highlights matched her white shoes.
+- A near-black garment (her turtleneck) falls under the near-black-to-ink rule. Keep the blobs of a near-black cluster
+  that survive a 15 px opening as a garment; thin strokes and pupils stay ink. Make it opt-in: the second character's
+  thick black hem band would qualify and change his finished labels.
 - Make the matte binary and solid. A Lanczos-resized alpha rings into faint detached specks. At alpha > 0 every row
   split into runs and the crotch row moved 24 px, 2 % of the height. Threshold at 127 and fill enclosed holes (dropouts
   at head and neck seams) from the nearest figure colour.
@@ -46,6 +50,11 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
 - Uniform scale plus offsets from the bounding boxes of mesh and matte, then refine on silhouette IoU (0.936 reached).
 - Rasterise a painter's-algorithm face-ID buffer at 2x. `fillPoly` drops sub-pixel triangles and leaves pinholes: add
   a 1 px polyline per triangle and a 3x3 closing (IoU 0.857 to 0.936).
+- Fit both ways round: as built and turned 180 degrees about the vertical axis (negate X and depth: a rotation, so the
+  winding holds). Built from a featureless clay silhouette, the third character's mesh faced away. As built it fitted at
+  IoU 0.573 and painted her colours mirrored; turned, 0.855. Turn only on a clear win (0.05): a near-symmetric figure
+  scores close both ways, and a false turn puts the face geometry on the back. The second character scored 0.905 as
+  built and 0.867 turned. Print both scores.
 
 ## 3. Vote, then fill the hidden faces
 - Vote on the refitted mesh (section 4 runs first). On the unfitted mesh the second character's jaw sat 9 rows below the
@@ -63,6 +72,17 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   left a bald skin dome at the side; stopping at the ear tops left a white cap on a skin stump.
 - Clean up on the welded graph: 3 majority passes, then despeckle (same-label patches under 60 faces take their
   border's majority). Buttons and laces go too: fine detail belongs to a later drawing pass.
+- Despeckle small fill patches in 2D before the vote as well: each pixel of a patch under 500 px takes the nearest bigger
+  patch's label. Despeckled in 3D, the blobs of a thin belt each went whole to one side and left teeth along the waist;
+  in 2D the seam splits down the belt's middle.
+- Smooth the colour seams. With per-face labels every colour edge is a staircase one triangle deep, and the
+  material-boundary line traces it as a torn hem (the reviewer's top fault on the third character). Move each vertex
+  on a two-label seam toward the mean of its two seam neighbours. Use 30 Laplacian passes of 0.5, in the vertex's
+  tangent plane, capped at 0.75 of its mean edge length, and undo any move that turns a face over (0 flipped). Leave
+  junctions of three labels alone. Subdividing the mesh once (4x faces) only made the teeth smaller.
+- Hands drawn in shadow can share a colour with another garment's shadow. Her left hand was the lilac of her white shoes
+  in shadow, and it voted black. Mark a box below each cuff as hand colour: every pixel but ink, off the figure too. Past
+  the drawing's fingertips, the back map took the nearest label in the row, which was the skirt.
 
 ## 4. Refit proportions to the drawing
 - Move landmark rows onto the drawing's, piecewise-linear in height: head top, neck, crotch, ground.
@@ -81,6 +101,10 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   centre, and ramp up from 1 at the crotch. The outer width there is stance plus two legs. Fitting it thinned the shins
   18 % and made shoes about a third too wide, because the model's feet stood 52 px apart against the drawing's 123.
   Leave depth alone, since a shoe's depth is its length, and leave the stance to the pose.
+- Reject a spike row. If a row's width ratio is more than 0.12 off BOTH neighbours, on the same side, use their mean.
+  A clay-filled armpit joins the model's arm to its torso about two rows (of 15) below the drawing's. That row measured
+  torso plus arm root (231 px against 183) and was squeezed 24 % between rows scaled up 7 %. The arms move with the
+  scale, so the reviewer saw a shoulder shelf and sleeves kinked at the elbow and blamed the model.
 - Subtract the outline width first. Freestyle centres the line on the edge, so the render is one line-width wider than
   the mesh; without it the shoulders came out 3.3 % wide.
 - Gate two shoulder bands (about 24-32 % and 30-36 % of height). One band can be gamed: a run passed at 30-36 % while
@@ -143,7 +167,9 @@ design drawing as the identity reference (IP-Adapter). Measured on SDXL (Animagi
 - [ ] Silhouette IoU >= 0.93 after the fit
 - [ ] Height, head, shoulder line (both bands), chest, hips each within 2 % of the drawing. On an arms-out cut-out drawing
       the shoulder band's maximum lands on the hood bulge at the arm pivot. It failed at 2.5 % while the rows on either
-      side matched within 0.5 %, so read the band's row profile before tuning the warp to it.
+      side matched within 0.5 %, so read the band's row profile before tuning the warp to it. On a clay stand-in the
+      arm stays joined to the torso about 1 % of the height lower, and the band's maximum lands there (4.4 % wide). That
+      is geometry: report it, and don't tune the warp to it.
 - [ ] Welded graph has one island per colour region, none on the back only
 - [ ] Palette gate passes on all 4 views
 - [ ] Outline and inner widths near the drawing's; mottle low
@@ -172,6 +198,13 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   votes both ways, so the hem comes out ragged. The profile's white mask and blue jaw went with the per-piece shadow rule
   and the vote on the refitted mesh (white above the chin 6538 to 2 px, hoodie colour 1538 to 0). The composed-pose head
   took the head height to 0.0 % and the front IoU from 0.885 to 0.918.
+- Third character (16 Dec), meshed from a clay stand-in of her outline because her drawing built flat (see the mesh
+  skill). The first render was turned down: torn waist and hem, black hands, a shoulder shelf, kinked sleeves. All of
+  it came from this skill's steps (the turn check, spike row, seam smoothing, 2D despeckle and hand box above), not the
+  clay. After the fixes: height, head, chest and hips within 0.3 %, IoU 0.898, shoulders 4.4 % (armpit fill). Blind
+  reviewer: YES WITH FIXES as the drawing-pass base and as the rig base. What the clay cannot give remains: bulging knees,
+  mitten hands, loose sleeve tubes without cuffs, no belt. Every new rule was opt-in or a no-op on the second character:
+  his face labels and vertices stayed identical.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
