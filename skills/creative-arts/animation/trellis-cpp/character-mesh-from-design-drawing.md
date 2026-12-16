@@ -108,12 +108,13 @@ Read two numbers before any downstream step, because a flat result still decodes
 - the mesh's depth: its Y extent after the glTF import (the input view faces -Y) as a fraction
   of its height (Z).
 
-Reference pair from the same card and settings:
+Reference runs from the same card and settings:
 
 | Input drawing | Active voxels | Depth / height |
 |---|---|---|
 | Chunky hooded figure, arms out | 1271 | 0.29 |
 | Slim figure in sweater and pencil skirt, arms out | 248 | 0.011 (a flat card) |
+| Stocky figure in cardigan and tie, production body, arms out | 586 | 0.039 (nearly flat; his design drawing, arms down, built 0.27 deep) |
 
 ### When it builds a flat card
 - **None of these fixed the slim figure** (seed 42 unless noted):
@@ -136,6 +137,10 @@ Reference pair from the same card and settings:
   - Light it with Lambert shading from the upper left, at 150 grey. Make it black under alpha 0.
   - Result: 679 voxels, 0.141 deep. The arms stay clear on 179 of 191 armpit-to-wrist rows from
     the front, and 180 of 192 from the back.
+  - The stocky figure's clay: 807 voxels, 0.148 deep overall, but a slab: the torso is 0.096 of
+    the height deep at every height, where the mesh from his design drawing is 0.17-0.27 with a
+    belly. The clay gives the outline and free arms, not the volume (see
+    `creative-arts.animation.trellis-cpp.mesh-paint-from-design-drawing`).
 - **Do not use sqrt(distance to the edge) as the clay's height.** Its crease along the medial
   axis, and the distance transform's pixel staircase, came back in the mesh as a ridge down the
   torso and horizontal ribs (737 voxels, 0.164 deep).

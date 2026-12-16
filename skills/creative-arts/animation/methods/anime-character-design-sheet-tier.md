@@ -128,3 +128,9 @@ Produce the pack for one character in one sitting; log every gate; mark this met
   `creative-arts.animation.trellis-cpp.mesh-paint-from-design-drawing`). Her third sheet got YES WITH FIXES as the base
   for a drawing pass and for the rig, the same bar as the second character. The clay's limits remain: lumpy knees,
   mitten hands, loose sleeves. When a review blames the model, check the painting step first.
+- 16 Dec 2026: the first character rebuilt from an arms-out source drawing, so the rig gets free arms. That drawing also
+  built nearly flat (3.9 % deep), so he got a clay stand-in (14.8 %). His sheet passed every front gate (within 0.8 %,
+  outline overlap 0.91) and got YES WITH FIXES in two blind reviews. Both reviews preferred his earlier sheet, from the
+  mesh built from his arms-down drawing, for the side and back views. The clay has no belly, and doubling its depth only
+  gave a deeper box. The clay mesh became the rig base, because its arms are free, and the earlier sheet the guide to
+  shape and costume. Choose the rig base by what the rig needs, and keep the better-looking sheet as the reference.

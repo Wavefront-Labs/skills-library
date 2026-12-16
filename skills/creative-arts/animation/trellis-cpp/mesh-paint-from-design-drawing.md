@@ -75,11 +75,18 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
 - Despeckle small fill patches in 2D before the vote as well: each pixel of a patch under 500 px takes the nearest bigger
   patch's label. Despeckled in 3D, the blobs of a thin belt each went whole to one side and left teeth along the waist;
   in 2D the seam splits down the belt's middle.
+- Failed: relabelling ribbed knit trim (white with grey stripes) by stripe density in a 21 px window. At 0.3 it was
+  blotchy, hit only one V edge, and caught the sleeve hatching; at 0.45 it caught almost nothing. Per-face labels do not
+  hold rib knit: leave it to the drawing pass.
 - Smooth the colour seams. With per-face labels every colour edge is a staircase one triangle deep, and the
   material-boundary line traces it as a torn hem (the reviewer's top fault on the third character). Move each vertex
   on a two-label seam toward the mean of its two seam neighbours. Use 30 Laplacian passes of 0.5, in the vertex's
   tangent plane, capped at 0.75 of its mean edge length, and undo any move that turns a face over (0 flipped). Leave
   junctions of three labels alone. Subdividing the mesh once (4x faces) only made the teeth smaller.
+- A garment whose colour sits between two others splits its pixels between their labels. The first character's tie lies
+  between his skin and his shoe tan, so it voted skin and showed as a skin wedge down his shirt. Relabel inside a box (skin to
+  tan there). Check small pieces after the 2D despeckle: the tie's knot, a separate 382 px piece under the 500 px
+  threshold, went and left the blade floating, until a second box bridged knot and blade.
 - Hands drawn in shadow can share a colour with another garment's shadow. Her left hand was the lilac of her white shoes
   in shadow, and it voted black. Mark a box below each cuff as hand colour: every pixel but ink, off the figure too. Past
   the drawing's fingertips, the back map took the nearest label in the row, which was the skirt.
@@ -106,6 +113,14 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   (one width row lower). That row measured
   torso plus arm root (231 px against 183) and was squeezed 24 % between rows scaled up 7 %. The arms move with the
   scale, so the reviewer saw a shoulder shelf and sleeves kinked at the elbow and blamed the model.
+- A clay stand-in is a slab. The first character's clay torso was 0.096 of his height deep at every height, against
+  0.17-0.27 on the mesh built from his arms-down design drawing, deepest at the belly (45 % of the height). The clay legs
+  were half as deep as wide, and the arms already round. Deepening only the body run (the body width per row of the
+  model's own silhouette: torso, legs, head) by a factor, about each row's own depth centre and fading to 1 over 2 % of
+  the height past it, keeps arms held out as built. The front projection uses X and height only, so the front and its
+  gates do not change. A factor of 2 gave 0.20-0.22 at every height: a deeper box, not a belly. The blind reviewer still
+  read the side view as a slab and preferred the sheet from the drawing-built mesh. A constant factor adds thickness,
+  not shape.
 - Subtract the outline width first. Freestyle centres the line on the edge, so the render is one line-width wider than
   the mesh; without it the shoulders came out 3.3 % wide.
 - Gate two shoulder bands (about 24-32 % and 30-36 % of height). One band can be gamed: a run passed at 30-36 % while
