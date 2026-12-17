@@ -141,13 +141,20 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
 - Outline 1.3x the inner lines (4.5 and 3.5 px at 1216 px tall measured 4.57 and 3.38).
 - Freestyle draws every line in one colour, but an anime line is a dark tint of the fill it borders. Tint it in 2D:
   render each frame twice, with lines in a marker colour no character wears (255, 0, 255) and without lines. In linear,
-  premultiplied colour the pair gives each pixel's ink share; replace the ink with fill x 0.3 + (4, 4, 10), taking the
-  fill from the line-free frame (outside the figure, its nearest pixel). x0.42 read grey-blue.
+  premultiplied colour the pair gives each pixel's ink share; replace the ink with 0.37 x max x (c / max) ^ 2.2 per
+  channel, where c is the mean fill in a 9 px box of the line-free frame and max its strongest channel: same hue, far
+  more saturated, plain grey on white. Fitted to 19,751 line pixels of TV anime frames. It is a small gain over fill x 0.3
+  (held-out error 14.5 against 15.8; a blind test saw it on one character of three).
 - Two shortcuts that failed: finding ink by darkness smeared a black skirt (40, 44, 45), and unmixing the marker from a
   single render left 400-700 green fringe pixels a frame. Try every character: the first fault never showed on the one
   with no black clothes.
 - Neither change adds flicker: frame-to-frame histogram change on 8-frame walks moved by 0.2 points or less.
-- Still open: these lines read near-black on coloured fills and pale grey on white ones, where thin lines break up.
+- Ragged shadow edges come from broad bumps in the mesh. Average the vertex normals with their neighbours (150 passes on
+  the welded mesh) before the constant ramp. More Taubin smoothing does nothing, because it keeps broad shapes by design,
+  and turning cast shadows off does nothing either. Edge length over smoothed edge length fell from 1.97 to 1.48, 1.79 to
+  1.58 and 1.40 to 1.35. At 800 passes the shadow swallows half the figure.
+- Blind A/B with an AI reviewer: show every pair in both orders. On small differences the reviewers picked the right-hand
+  image 13 of 15 times, so one random order can fake a win. Count a pick only if it holds in both orders.
 
 ## 6. Score and sweep (front only has a target)
 Render 18-27 settings (30-45 s) and score each against the drawing:
