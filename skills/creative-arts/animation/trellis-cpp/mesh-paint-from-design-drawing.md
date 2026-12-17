@@ -153,8 +153,15 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   the welded mesh) before the constant ramp. More Taubin smoothing does nothing, because it keeps broad shapes by design,
   and turning cast shadows off does nothing either. Edge length over smoothed edge length fell from 1.97 to 1.48, 1.79 to
   1.58 and 1.40 to 1.35. At 800 passes the shadow swallows half the figure.
+- Elbow strokes: a bent sleeve takes two short strokes from the crook into the cloth. Measured on three TV anime elbows:
+  length 0.19 of the sleeve width at a 35 degree bend and 0.43 at 75, spread like a V in a slight bend and nearly parallel
+  in a tight one. Use the bend as seen on screen, fade in from 20 to 35 degrees so nothing pops, and start where the
+  straight edges of upper arm and forearm meet, not at the joint. Draw them into the ink share, so they take the line
+  tint, and mask them with a triangle-id raster so a hidden elbow gets none. Keep one width, the inner-line weight: a
+  taper to a hairline read as scratches. Won 15 of 18 blind votes; very tight bends can still look too long and parallel.
 - Blind A/B with an AI reviewer: show every pair in both orders. On small differences the reviewers picked the right-hand
   image 13 of 15 times, so one random order can fake a win. Count a pick only if it holds in both orders.
+  Reviewers also differ: two of them once split 6-0 and 0-6 on the same six pairs. Use three, and fix the pass mark first.
 
 ## 6. Score and sweep (front only has a target)
 Render 18-27 settings (30-45 s) and score each against the drawing:
