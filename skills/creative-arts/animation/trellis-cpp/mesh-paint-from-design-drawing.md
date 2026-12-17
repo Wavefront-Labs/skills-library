@@ -160,7 +160,9 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   only at the elbow, as in the reference (band 0.20-0.28 of the sleeve width). With cast shadows off, this won 18 of 18
   blind votes and cut walk flicker by about a fifth.
 - Not worth it: turning the light for the arms alone until the band matched the measured reference share. The numbers
-  matched, the blind test did not notice (6 new, 5 old, 7 no difference). A matched measurement is not a visible gain.
+  matched, the blind test did not notice (6 new, 5 old, 7 no difference). Nor did limiting torso shadow in bent poses (from
+  49-81 % down to 36-52 %: 7 new, 9 old, 2 no difference). How much shadow there is hardly registers; clean edges and the
+  right marks do. Spend the effort on shape next.
 - "Wobbly lines" can be the lines inside the figure. Measure before smoothing the outline: RMS distance of the contour from
   itself blurred was 0.31-0.51 px against 0.43 on the reference, so the silhouette was fine. The fixes that won 13 of 18
   blind votes: drop ink pieces under 170 px (1216 px canvas) that do not touch the outline, before adding the elbow
