@@ -153,6 +153,12 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   the welded mesh) before the constant ramp. More Taubin smoothing does nothing, because it keeps broad shapes by design,
   and turning cast shadows off does nothing either. Edge length over smoothed edge length fell from 1.97 to 1.48, 1.79 to
   1.58 and 1.40 to 1.35. At 800 passes the shadow swallows half the figure.
+- Turn cast shadows off (`sun.data.use_shadow = False`). Through a constant ramp their soft edge prints grey smudges:
+  3.5-6.6 % of the figure was off-palette, under 0.1 % without them. Form shadows, the chin on the neck included, stay.
+- Shade each arm as two tubes: replace the normals of upper arm and forearm with the direction away from the posed bone
+  axis, blended over the elbow and into the body at the shoulder. Each half then gets one even shadow band that changes
+  only at the elbow, as in the reference (band 0.20-0.28 of the sleeve width). With cast shadows off, this won 18 of 18
+  blind votes and cut walk flicker by about a fifth.
 - Elbow strokes: a bent sleeve takes two short strokes from the crook into the cloth. Measured on three TV anime elbows:
   length 0.19 of the sleeve width at a 35 degree bend and 0.43 at 75, spread like a V in a slight bend and nearly parallel
   in a tight one. Use the bend as seen on screen, fade in from 20 to 35 degrees so nothing pops, and start where the
