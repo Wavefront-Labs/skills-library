@@ -159,6 +159,10 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   axis, blended over the elbow and into the body at the shoulder. Each half then gets one even shadow band that changes
   only at the elbow, as in the reference (band 0.20-0.28 of the sleeve width). With cast shadows off, this won 18 of 18
   blind votes and cut walk flicker by about a fifth.
+- Not worth it: turning the light for the arms alone until the band matched the measured reference share. The numbers
+  matched, the blind test did not notice (6 new, 5 old, 7 no difference). A matched measurement is not a visible gain.
+- Scoring a body region: project the mesh into the render and check the silhouettes overlap (IoU above 0.95) first. A padded
+  canvas shifted one such region and gave plausible, wrong numbers on two characters of three.
 - Elbow strokes: a bent sleeve takes two short strokes from the crook into the cloth. Measured on three TV anime elbows:
   length 0.19 of the sleeve width at a 35 degree bend and 0.43 at 75, spread like a V in a slight bend and nearly parallel
   in a tight one. Use the bend as seen on screen, fade in from 20 to 35 degrees so nothing pops, and start where the
