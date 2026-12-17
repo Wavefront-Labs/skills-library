@@ -128,21 +128,26 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
 
 ## 5. Render in EEVEE
 - Emission toon: Diffuse > Shader to RGB > Constant colour ramp (threshold 0.2) > Emission. Shadow colour = base x
-  (0.74, 0.71, 0.78). Standard view transform, transparent film.
+  (0.61, 0.49, 0.57) on coloured fills: 35-45 % darker and leaning red-purple, because green drops most. Near-neutral
+  fills (white, grey, black) stay lighter, x (0.74, 0.71, 0.78). Standard view transform, transparent film.
+- Sample shadows, don't judge them by eye. "About 20 % darker, slightly more saturated", noted by eye from the same TV
+  anime frames, lost a blind A/B on shadows for 3 of 3 characters. The multiplier above is a least-squares fit to 7
+  fill/shadow pairs sampled on characters (k-means on flat pixels of one garment or limb at a time, never the whole
+  frame: backgrounds swamp it). It won 3 of 3.
 - Freestyle: silhouette + border + external contour, and an inner set for material boundaries. Crease lines OFF:
   on generated meshes they read as dirty texture.
 - Taubin-smoothed custom normals changed only 1-2 % of pixels: harmless, not the cure for blotchy shadows.
 - Orthographic camera at zero elevation, views 0/45/90/180, about 2.5 s a view.
-- Freestyle draws every line in one colour. Tint it afterwards with a 2D pass on the render, because an anime line is a
-  dark tint of the fill it borders (dark blue on blue cloth, dark brown on hair), never black. Give each ink pixel the
-  nearest flat fill colour (distance transform over the pixels outside a 3 px band around the ink) x 0.3 + (4, 4, 10),
-  and unmix anti-aliased edge pixels along the fill-to-ink axis so no halo forms. Count a pixel as ink only if it is
-  near the ink colour and neutral (blue minus red under 14), or a navy fill turns into ink. At x0.42 the lines read
-  grey-blue and the outline lost punch. On an 8-frame walk, frame-to-frame histogram change stayed 4.0 % before and
-  after, so the pass adds no flicker.
-- Measured on these renders and still open: the outline is the same weight as the inner lines (anime outlines are about
-  1.3x), and the shadow multiplier (0.74, 0.71, 0.78) greys warm colours (skin and cream lose saturation) where a
-  shadow should be slightly more saturated than its fill.
+- Outline 1.3x the inner lines (4.5 and 3.5 px at 1216 px tall measured 4.57 and 3.38).
+- Freestyle draws every line in one colour, but an anime line is a dark tint of the fill it borders. Tint it in 2D:
+  render each frame twice, with lines in a marker colour no character wears (255, 0, 255) and without lines. In linear,
+  premultiplied colour the pair gives each pixel's ink share; replace the ink with fill x 0.3 + (4, 4, 10), taking the
+  fill from the line-free frame (outside the figure, its nearest pixel). x0.42 read grey-blue.
+- Two shortcuts that failed: finding ink by darkness smeared a black skirt (40, 44, 45), and unmixing the marker from a
+  single render left 400-700 green fringe pixels a frame. Try every character: the first fault never showed on the one
+  with no black clothes.
+- Neither change adds flicker: frame-to-frame histogram change on 8-frame walks moved by 0.2 points or less.
+- Still open: these lines read near-black on coloured fills and pale grey on white ones, where thin lines break up.
 
 ## 6. Score and sweep (front only has a target)
 Render 18-27 settings (30-45 s) and score each against the drawing:
