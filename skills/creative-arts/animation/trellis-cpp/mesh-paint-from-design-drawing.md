@@ -50,11 +50,13 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
 - Uniform scale plus offsets from the bounding boxes of mesh and matte, then refine on silhouette IoU (0.936 reached).
 - Rasterise a painter's-algorithm face-ID buffer at 2x. `fillPoly` drops sub-pixel triangles and leaves pinholes: add
   a 1 px polyline per triangle and a 3x3 closing (IoU 0.857 to 0.936).
-- Fit both ways round: as built and turned 180 degrees about the vertical axis (negate X and depth: a rotation, so the
-  winding holds). Built from a featureless clay silhouette, the third character's mesh faced away. As built it fitted at
-  IoU 0.573 and painted her colours mirrored; turned, 0.855. Turn only on a clear win (0.05): a near-symmetric figure
-  scores close both ways, and a false turn puts the face geometry on the back. The second character scored 0.905 as
-  built and 0.867 turned. Print both scores.
+- Fit both ways round, and print both scores. A silhouette cannot tell a figure turned 180 degrees from a mirrored one:
+  both swap left and right. One mesh fitted at IoU 0.573 as built and 0.855 flipped. Turning it was the wrong fix. Its bare
+  grey render showed the face relief at the front, so the mesh was a mirror image of the drawing. Turned, every view showed
+  its back painted with the front colours, and nobody caught this for eleven tests. Before choosing, render the bare mesh
+  front and back with no paint, and look at which side carries the face. If the face is at the front, mirror X and reverse
+  the triangle winding. Turn only when the face is on the back. A near-symmetric figure scores close both ways (0.905 as
+  built against 0.867 flipped); leave it as built.
 
 ## 3. Vote, then fill the hidden faces
 - Vote on the refitted mesh (section 4 runs first). On the unfitted mesh the second character's jaw sat 9 rows below the
@@ -225,6 +227,9 @@ design drawing as the identity reference (IP-Adapter). Measured on SDXL (Animagi
   - The reviewer chose the undrawn sheet as the base.
 
 ## Gates (checklist)
+- Whole character, not crops: a sheet of the design, four views and the bare grey mesh after every change, judged on a
+  style-neutral checklist (face, hands, feet, surface, hair, would it pass on TV). Calibrate with real-show frames: in one
+  run, frames from real shows passed 6 of 6, and our renders and our own design drawings failed 9 of 9.
 - [ ] Silhouette IoU >= 0.93 after the fit
 - [ ] Height, head, shoulder line (both bands), chest, hips each within 2 % of the drawing. On an arms-out cut-out drawing
       the shoulder band's maximum lands on the hood bulge at the arm pivot. It failed at 2.5 % while the rows on either
