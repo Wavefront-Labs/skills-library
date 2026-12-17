@@ -161,6 +161,10 @@ part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-par
   blind votes and cut walk flicker by about a fifth.
 - Not worth it: turning the light for the arms alone until the band matched the measured reference share. The numbers
   matched, the blind test did not notice (6 new, 5 old, 7 no difference). A matched measurement is not a visible gain.
+- "Wobbly lines" can be the lines inside the figure. Measure before smoothing the outline: RMS distance of the contour from
+  itself blurred was 0.31-0.51 px against 0.43 on the reference, so the silhouette was fine. The fixes that won 13 of 18
+  blind votes: drop ink pieces under 170 px (1216 px canvas) that do not touch the outline, before adding the elbow
+  strokes; and smooth the label seams (cuffs, hems) along themselves, 30 passes, on each posed frame.
 - Scoring a body region: project the mesh into the render and check the silhouettes overlap (IoU above 0.95) first. A padded
   canvas shifted one such region and gave plausible, wrong numbers on two characters of three.
 - Elbow strokes: a bent sleeve takes two short strokes from the crook into the cloth. Measured on three TV anime elbows:
