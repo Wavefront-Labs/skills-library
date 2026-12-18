@@ -304,12 +304,27 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   face, hair lines and laces across: on a blind checklist the front view got 3 of 3 on face, hair and shoes, where the
   per-face paint got 2, 0 and 0. It still got 0 of 3 on "would pass on TV", for stray marks at the waistband. Views at 30 and
   45 degrees got 0 of 9: the front texture stretches into streaks on the side of the head, and the back has nothing to show.
-  One front drawing cannot supply those, so plan side and back head drawings before relying on this past the front.
+  One front drawing cannot supply those; see the second round below for drawn heads per angle.
   - Bend the texture lookup to the mesh outline (nearest outline point facing the same way, spread inward and fading with
     depth) rather than warping the mesh: outline miss went from 6.2 to 1.1 px, and the warp had torn the hood.
   - Remove the drawing's outer contour ink from the texture first, and draw each view's contour from jumps in the depth pass.
     Freestyle silhouettes also inked small bumps, one of them across the iris; a minimum stroke length broke real contours.
-  - Depth-pass contours add a second line wherever the mesh's edge and the drawn edge disagree, such as a hem.
+  - Depth-pass contours add a second line wherever the mesh's edge and the drawn edge disagree, such as a hem. Skip a contour
+    within a couple of line widths of drawn ink, and on the source view draw the silhouette only.
+  - Choose drawing or flat colour per pixel, not per face: the source camera saw the point (depth map), and the current view
+    stretches the drawing less than about 4.5 times (view-facing over source-facing). A per-face choice left torn teeth.
+- Second round on the same character (19 Dec): the front passed "would pass on TV" with 2 of 3 (show frames 6 of 6, old render
+  0 of 3). Two changes did it.
+  - Arms: the reviewers failed the arms on the flat arms-out drawing as well as on the render, so the fault was upstream. With
+    the arms down the torso hides half of each sleeve; swinging out only the visible strip gives a thin, kinked arm. Draw the
+    whole sleeve. Put the flat input in the blind set next to the render to find which step made a fault.
+  - Heads: render the head in flat part colours with its contour at 45, 90 and 180 degrees, redraw each with an image model
+    (image-to-image at 0.75 denoise, line guidance from the same render, the design's head as reference), and project each back
+    from its own angle, nearest angle on top. At 45 degrees face got 2 of 3 and hair 3 of 3. The side view still failed.
+  - Match the redrawn colours by the part they cover in the flat render, then output the palette colour. Nearest palette colour
+    turned pale hair into skin.
+  - Between two drawn angles the drawings clash, so snap the head to a drawn angle rather than blending.
+  - Still failing when turned: waist, shoes and hands, which had only the front drawing. Not tested in motion.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
