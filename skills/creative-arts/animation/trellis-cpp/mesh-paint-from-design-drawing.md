@@ -304,7 +304,7 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   face, hair lines and laces across: on a blind checklist the front view got 3 of 3 on face, hair and shoes, where the
   per-face paint got 2, 0 and 0. It still got 0 of 3 on "would pass on TV", for stray marks at the waistband. Views at 30 and
   45 degrees got 0 of 9: the front texture stretches into streaks on the side of the head, and the back has nothing to show.
-  One front drawing cannot supply those; see the second and third rounds below for drawn heads and body lines per angle.
+  One front drawing cannot supply those; see the later rounds below for drawn heads and body lines per angle.
   - Bend the texture lookup to the mesh outline (nearest outline point facing the same way, spread inward and fading with
     depth) rather than warping the mesh: outline miss went from 6.2 to 1.1 px, and the warp had torn the hood.
   - Remove the drawing's outer contour ink from the texture first, and draw each view's contour from jumps in the depth pass.
@@ -337,6 +337,16 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   - Fix a small muddled spot, such as a side eye behind a fringe, with a few hand-placed fills and strokes in that view's frame.
   - Reviewers judging single pictures cannot see that views disagree: the front had laced sneakers and the turned views plain
     boots, and no one could report it. Show all views together in a separate check. Not tested in motion.
+- Fourth round (19 Dec): the views made to match. A sheet of all four views got "same person, same clothes, usable as one
+  reference" from 2 of 2 valid reviewers; the third round's sheet got 0 of 3 for its shoes. The side view alone then got 0 of 3 on
+  "would pass on TV" (a mitten-like hand, scratchy hair lines), so the round did not meet its full rule.
+  - Draw a detailed part such as a sneaker as strokes in a 2D chart of the surface (distance along the foot, height). For each
+    stroke point take the visible pixel with the nearest chart value, drop points with none, and ink the runs on screen at an even width.
+  - Thin closely spaced strokes (laces) as the foot turns toward the camera, or they clog.
+  - Put controls in the sheet test: a real show pair in the same clothes, one in other clothes, and your own sheet with one planted
+    change. Ask for named differences, not only yes or no.
+  - Three reviewers drift: a head with 0.01 % of its pixels changed went from 3 of 3 to 1 of 3 on hair. Repeat one unchanged picture
+    in each round to see the drift, and use more reviewers for a view near the bar.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
