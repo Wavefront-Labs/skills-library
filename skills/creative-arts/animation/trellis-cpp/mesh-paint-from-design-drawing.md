@@ -300,6 +300,17 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   mitten hands, loose sleeve tubes without cuffs, no belt. Every new rule was opt-in or a no-op on the second character:
   his face labels and vertices stayed identical.
 
+- Wrapping the drawing itself on the mesh as a front-projected texture (18 Dec), instead of one colour per face, brings the
+  face, hair lines and laces across: on a blind checklist the front view got 3 of 3 on face, hair and shoes, where the
+  per-face paint got 2, 0 and 0. It still got 0 of 3 on "would pass on TV", for stray marks at the waistband. Views at 30 and
+  45 degrees got 0 of 9: the front texture stretches into streaks on the side of the head, and the back has nothing to show.
+  One front drawing cannot supply those, so plan side and back head drawings before relying on this past the front.
+  - Bend the texture lookup to the mesh outline (nearest outline point facing the same way, spread inward and fading with
+    depth) rather than warping the mesh: outline miss went from 6.2 to 1.1 px, and the warp had torn the hood.
+  - Remove the drawing's outer contour ink from the texture first, and draw each view's contour from jumps in the depth pass.
+    Freestyle silhouettes also inked small bumps, one of them across the iris; a minimum stroke length broke real contours.
+  - Depth-pass contours add a second line wherever the mesh's edge and the drawn edge disagree, such as a hem.
+
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
 table on a fresh sweep: the chosen setting must beat its neighbours.
