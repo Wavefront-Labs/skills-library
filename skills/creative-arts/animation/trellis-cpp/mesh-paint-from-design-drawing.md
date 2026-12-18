@@ -21,6 +21,21 @@ texture can come out black) into a flat-colour toon turnaround that matches the 
 part labels per frame see `creative-arts.animation.pipeline.cel-body-from-3d-part-labels`. Measured 15 Dec 2026 on a
 141k-triangle mesh, Blender 4.5 EEVEE, numpy/OpenCV/scipy. Per-face labels cannot hold detail (see Limits).
 
+## 0. Cut out and recolour the drawing without losing its lines
+
+For a drawing with dark outlines on a plain background. Skip it if you already have a clean layered original.
+
+- Fit a smooth plate (quadratic in x and y) to the background connected to the border, then take enclosed pockets that match it.
+- Outline edge pixels are ink mixed with plate. Solve the mix for alpha and store pure ink, rather than cutting at a threshold:
+  an on/off matte is what leaves halos and broken lines.
+- Recolour a garment by the same mix: pixel = ink + share x (flat - ink), then swap the flat. Lines keep their anti-aliasing.
+  Limit it to the garment's box and to pixels within about 12 levels of that mix. At 30, a white jumper's recolour took
+  the hands too, because pale skin sits about 25 levels off white.
+- Assert two things: the cut-out laid back on its own plate equals the drawing (mean error 0.8 to 1.2 levels on three
+  drawings), and no plate colour is left inside the figure. Then look at it on a saturated background, where leftovers show.
+- Result on three drawings: surface and hair passed 18 of 18 blind marks, against 0 of 12 for copies made with thresholds,
+  a pasted head and painted shadows.
+
 ## 1. Label the drawing
 - Ink = dark pixels that a 7 px morphological opening removes (thin strokes). Everything else inside the matte is fill.
 - Fill: k-means++ in Lab, K=14, fixed seed. Merge: a darker copy of another cluster is a shadow, so it joins it;
