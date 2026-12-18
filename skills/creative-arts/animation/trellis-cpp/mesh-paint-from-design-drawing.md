@@ -36,6 +36,18 @@ For a drawing with dark outlines on a plain background. Skip it if you already h
 - Result on three drawings: surface and hair passed 18 of 18 blind marks, against 0 of 12 for copies made with thresholds,
   a pasted head and painted shadows.
 
+Repair weak hands on the drawing at this point, before any 3D. Generated figures often leave a scrap of skin under the cuff.
+
+- Draw each hand as line art rather than inpainting it: one closed outline and three to four inner strokes (thumb across the
+  fist, index knuckle, finger gaps; or finger gaps and a thumb for a relaxed hand), as smooth curves in a unit box.
+- Place it by the two corners of the cuff, which give position and tilt. Use the drawing's own skin flat and ink width, and
+  0.8 of that width for the inner strokes.
+- Start the fill just below the cuff's own line, and let the strokes run up into that line, so the hand comes out from under
+  the sleeve with no gap. Make the new hand big enough to cover the old one.
+- Bumps along the bottom edge, one per finger, turn an egg shape into a fist.
+- Result on three characters: hands passed 9 of 9 blind marks and all three passed "would this pass on TV" 9 of 9. The same
+  drawings with their old hands got 0 of 6 (two characters checked).
+
 ## 1. Label the drawing
 - Ink = dark pixels that a 7 px morphological opening removes (thin strokes). Everything else inside the matte is fill.
 - Fill: k-means++ in Lab, K=14, fixed seed. Merge: a darker copy of another cluster is a shadow, so it joins it;
