@@ -347,6 +347,16 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
     change. Ask for named differences, not only yes or no.
   - Three reviewers drift: a head with 0.01 % of its pixels changed went from 3 of 3 to 1 of 3 on hair. Repeat one unchanged picture
     in each round to see the drift, and use more reviewers for a view near the bar.
+- Fifth round (19 Dec), six reviewers and a bar of 5 of 6: fists 35 % bigger on both the drawing and the mesh, turned heads traced
+  as clean strokes, one hair tone. Each view got 3 of 6, so the round missed its bar; the sheet matched (3 of 3), show frames 12 of 12.
+  - A byte-identical picture went from 3 of 3 (shown with worse versions) to 0 of 6 (shown with a better one). Treat "would pass on
+    TV" as relative to the set: keep real show frames and one repeat in every set, and do not compare scores between sets.
+  - Trace an image model's head instead of filtering it: use its drawing as the guide, clear its ink with flat fills, and lay tapered
+    strokes over them. Filtering left nibs, dashes and pale slivers that reviewers called scratchy.
+  - Set each flat colour to the median of the drawing's own pixels. The k-means centre came out greyer, so turned views did not match.
+  - In a view taken from a drawing's own angle, use that drawing everywhere. The stretch test rejects flipped faces and leaves specks.
+  - An arms-out pose reads as stiff and as a model sheet whatever the finish. Judge polish on posed figures in a scene, as the
+    show frames are.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
