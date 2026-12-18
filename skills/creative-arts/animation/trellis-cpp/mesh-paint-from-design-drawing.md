@@ -11,7 +11,7 @@ description: "Colour a generated 3D character mesh from its one design drawing, 
 sources: ["https://docs.blender.org/manual/en/latest/render/freestyle/index.html", "https://docs.opencv.org/4.x/d1/d5c/tutorial_py_kmeans_opencv.html"]
 licence: Apache-2.0
 version: 1
-updated: 2026-12-16
+updated: 2026-12-19
 ---
 
 # Paint a generated character mesh from its design drawing, then render a scored turnaround
@@ -304,7 +304,7 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   face, hair lines and laces across: on a blind checklist the front view got 3 of 3 on face, hair and shoes, where the
   per-face paint got 2, 0 and 0. It still got 0 of 3 on "would pass on TV", for stray marks at the waistband. Views at 30 and
   45 degrees got 0 of 9: the front texture stretches into streaks on the side of the head, and the back has nothing to show.
-  One front drawing cannot supply those; see the second round below for drawn heads per angle.
+  One front drawing cannot supply those; see the second and third rounds below for drawn heads and body lines per angle.
   - Bend the texture lookup to the mesh outline (nearest outline point facing the same way, spread inward and fading with
     depth) rather than warping the mesh: outline miss went from 6.2 to 1.1 px, and the warp had torn the hood.
   - Remove the drawing's outer contour ink from the texture first, and draw each view's contour from jumps in the depth pass.
@@ -324,7 +324,19 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   - Match the redrawn colours by the part they cover in the flat render, then output the palette colour. Nearest palette colour
     turned pale hair into skin.
   - Between two drawn angles the drawings clash, so snap the head to a drawn angle rather than blending.
-  - Still failing when turned: waist, shoes and hands, which had only the front drawing. Not tested in motion.
+  - Still failing when turned: waist, shoes and hands, which had only the front drawing. The third round fixes these.
+- Third round (19 Dec): the body below the neck drawn at 45, 90 and 180 degrees. "Would pass on TV": 2, 3 and 2 of 3 (the second
+  round's 45 and 90 degree views 0 of 3 each in the same set, show frames 6 of 6).
+  - Define each seam, fold and lace once, as a level line of a field over the model surface: the hem band is "height = h", a cuff
+    is "distance down the arm = d", a lace is "distance along the foot = a", each limited to a range of other fields. Get the surface
+    point per pixel from the depth pass, divide the field's distance from its level by its screen gradient, and ink an even width.
+    Every view then draws the same garment without a second drawing.
+  - Cut part colours along the same planes (hem, cuff, trouser bottom) so the colour edge and its line agree.
+  - Skip a line where the surface is nearly edge-on or next to a depth jump; there it only thickens the contour.
+  - An image model redrawing the body (one try, 0.75 denoise) kept the base's blank hands and shoes. It adds style, not missing parts.
+  - Fix a small muddled spot, such as a side eye behind a fringe, with a few hand-placed fills and strokes in that view's frame.
+  - Reviewers judging single pictures cannot see that views disagree: the front had laced sneakers and the turned views plain
+    boots, and no one could report it. Show all views together in a separate check. Not tested in motion.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
