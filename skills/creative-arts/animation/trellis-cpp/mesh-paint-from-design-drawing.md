@@ -366,7 +366,17 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
     ink: on the face it removed pupils and the mouth, and between laces it filled the gaps.
   - Keep a shadow tone off the eye white. Under a fringe it turned the eye grey and reviewers called the face muddy.
   - A flat figure with bold outlines on a painterly plate reads as pasted on (3 of 6 reviewers said so). Not yet tried: an inked, flat plate.
-  - Pose, shadow and plate were changed together, so the cost of each is unknown. Change one thing per round.
+  - Pose, shadow and plate were changed together, so the cost of each is unknown. Compare variants side by side in one set.
+- Seventh and eighth rounds (19 Dec), six reviewers each, the same standing pose on a plain background: mesh fists 3 of 6, drawn open hands
+  2 of 6, though fists had been the complaint named most. Test the named fault cheaply in 2D before building it into every frame.
+  - Calibrate the bar: a real show character cut out of a frame and placed, standing still, on the same background got 6 of 6, so still
+    pictures are judged fairly. All six reviewers recognised the show, which may have helped it.
+  - Six reviewers repeat well: one picture got 3 and 3, another 3, 3, 3 and 4 over four sets. Three reviewers did not.
+  - When the parts pass and the whole does not, count lines. At the same height the character had about 80 separate inner lines and the
+    show character 14. Whether fewer lines raise the vote is not tested yet.
+  - Draw a contour where the rest position jumps between neighbouring pixels. A depth threshold loses an arm that lies against the body.
+  - To swap in drawn hands, fold the mesh hand into the cuff's opening and render: the cloth behind it comes out whole, and the opening's
+    screen position says where the drawn hand goes. Draw it finger by finger, each covering its neighbour's line.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
