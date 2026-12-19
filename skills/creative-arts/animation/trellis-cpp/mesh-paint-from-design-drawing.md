@@ -355,8 +355,8 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
     strokes over them. Filtering left nibs, dashes and pale slivers that reviewers called scratchy.
   - Set each flat colour to the median of the drawing's own pixels. The k-means centre came out greyer, so turned views did not match.
   - In a view taken from a drawing's own angle, use that drawing everywhere. The stretch test rejects flipped faces and leaves specks.
-  - An arms-out pose reads as stiff and as a model sheet whatever the finish. Judge polish on posed figures in a scene, as the
-    show frames are.
+  - Reviewers called the arms-out render stiff, like a model sheet. The pose was not the cause: the flat drawing in the same pose
+    later got 6 of 6 (last round below).
 - Sixth round (19 Dec), same six-reviewer bar: the model rigged, posed (standing, talking, walking) and placed on a painted street
   with one flat shadow tone. The drawn lines held in every pose, but the shots got 2, 1 and 0 of 6. The unchanged repeat got 3 of 6
   again, show frames 12 of 12.
@@ -367,13 +367,19 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   - Keep a shadow tone off the eye white. Under a fringe it turned the eye grey and reviewers called the face muddy.
   - A flat figure with bold outlines on a painterly plate reads as pasted on (3 of 6 reviewers said so). Not yet tried: an inked, flat plate.
   - Pose, shadow and plate were changed together, so the cost of each is unknown. Compare variants side by side in one set.
-- Seventh and eighth rounds (19 Dec), six reviewers each, the same standing pose on a plain background: mesh fists 3 of 6, drawn open hands
-  2 of 6, though fists had been the complaint named most. Test the named fault cheaply in 2D before building it into every frame.
+- Seventh to tenth rounds (19 Dec), six reviewers each, on a plain background. The same standing pose with mesh fists got 3 of 6,
+  with drawn open hands 2 of 6, though fists had been the complaint named most. Test the named fault cheaply in 2D before building it into every frame.
   - Calibrate the bar: a real show character cut out of a frame and placed, standing still, on the same background got 6 of 6, so still
     pictures are judged fairly. All six reviewers recognised the show, which may have helped it.
   - Six reviewers repeat well: one picture got 3 and 3, another 3, 3, 3 and 4 over four sets. Three reviewers did not.
-  - When the parts pass and the whole does not, count lines. At the same height the character had about 80 separate inner lines and the
-    show character 14. Whether fewer lines raise the vote is not tested yet.
+  - When the parts pass and the whole does not, put the source drawing itself (same view, same pose) in the same blind set before you
+    touch the design. Measured: the flat drawing 5 and 6 of 6, with its arms out 6 of 6; the 3D render of that same front view 2 and
+    4 of 6 arms out, 3 of 6 arms down. The 3D step was the loss, not the design or the pose.
+  - A line count misled us. The character has about 80 inner lines and the show character 14, yet a redraw with 31 got 3 of 6, below
+    the busier original. One quick redraw only: it shows the count is not a cause to act on, not that simpler never helps.
+  - What the 3D step cost on the front view, seen by eye: hair tips blunted to the mesh silhouette, an even-width contour in place of the
+    tapered pen line, boxy flat-soled shoes with thin broken laces, thin fist lines, small colour smudges.
+  - Render the test picture again with the current code first: an older pose file here predated a contour fix and had no arm lines.
   - Draw a contour where the rest position jumps between neighbouring pixels. A depth threshold loses an arm that lies against the body.
   - To swap in drawn hands, fold the mesh hand into the cuff's opening and render: the cloth behind it comes out whole, and the opening's
     screen position says where the drawn hand goes. Draw it finger by finger, each covering its neighbour's line.
