@@ -357,6 +357,16 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   - In a view taken from a drawing's own angle, use that drawing everywhere. The stretch test rejects flipped faces and leaves specks.
   - An arms-out pose reads as stiff and as a model sheet whatever the finish. Judge polish on posed figures in a scene, as the
     show frames are.
+- Sixth round (19 Dec), same six-reviewer bar: the model rigged, posed (standing, talking, walking) and placed on a painted street
+  with one flat shadow tone. The drawn lines held in every pose, but the shots got 2, 1 and 0 of 6. The unchanged repeat got 3 of 6
+  again, show frames 12 of 12.
+  - To pose without smearing, store the rest position per vertex and the rest normal per face, then use those two in place of the
+    live position and normal for the projection, the depth check and the stretch check. Shoot the source depth maps at rest.
+  - Clean the crumbs left where two drawings meet with a small-component filter, but only below the chin and never by spreading
+    ink: on the face it removed pupils and the mouth, and between laces it filled the gaps.
+  - Keep a shadow tone off the eye white. Under a fringe it turned the eye grey and reviewers called the face muddy.
+  - A flat figure with bold outlines on a painterly plate reads as pasted on (3 of 6 reviewers said so). Not yet tried: an inked, flat plate.
+  - Pose, shadow and plate were changed together, so the cost of each is unknown. Change one thing per round.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
