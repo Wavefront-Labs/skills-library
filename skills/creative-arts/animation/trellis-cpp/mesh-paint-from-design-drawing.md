@@ -412,6 +412,21 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   - Ask reviewers what the character is doing. Five of six read half of this walk as standing or swaying: the tilt limit took 35 to 42 per
     cent of the visible foot lift. Open: a toe-down shoe drawing for the lifted foot.
   - Open: forearms raised towards the camera are half card, half mesh in every frame, and need a bent-arm drawing.
+- Thirteenth round (20 Dec), 45 degrees as cut-out pieces. Standing: 5 of 6 would pass on TV; the view it replaced, shown again unchanged,
+  got 2 of 6 in both rounds. The walk at 45 was called walking by 6 of 6 on both halves (front view, second half: 2 of 6), but was not
+  steady: trousers 4 of 6 on each half, shoes 5 and 3 of 6, TV 4 and 3 of 6.
+  - Stray flecks on a posed sleeve were creases drawn in the arms-out rest view, cut off where the body hid the sleeve. Lines that exist in
+    one view only to where something hid them break as soon as the pose changes. Draw the hidden part too.
+  - The rest view of a turned figure is clean, so use it as the drawing. Cut it into pieces that overlap where they join (far arm, shoes, far
+    leg, body with head, near leg, near arm), continue each fill under its neighbour, and give each piece its complete outline.
+  - Let each piece take its depth from, and follow, only its own part of the mesh. One card over both legs spans the gap like a web.
+  - Add no computed contour over such pieces: every edge already has its line, and a depth-jump contour draws a dashed seam at the shoulder.
+  - Continue the colour past the cut edge of each texture. Otherwise cubic lookup blends in the empty colour and leaves a hairline at joins.
+  - Do not redraw a shoe per angle first: a foot pointing straight ahead, seen from 45 degrees, looks like the front view's foot that is
+    splayed outward. The front drawing's shoe, narrowed 4 per cent on the near foot, replaced shoes built as strokes over the model.
+  - The share-of-drawn-pixels table read 100 per cent in all 16 frames, yet reviewers named a knee folded into a lump with no bottom line, and
+    two shoes stacked into a doubled outline as the feet pass. The table catches a part that switches source, not a bad fold or a tangle.
+  - Open: cut each leg at the knee, and draw a toe-down shoe so the lifted foot is not a copy of the standing one.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
