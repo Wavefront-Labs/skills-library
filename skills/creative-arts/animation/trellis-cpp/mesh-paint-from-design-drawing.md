@@ -393,10 +393,25 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
     the mesh's depth map at that angle, and show it in place of the mesh within 25 degrees of the drawn angle.
   - Move the card with the rig without weights: each grid point follows the weighted rigid fit (Kabsch) of its 40 nearest mesh points.
   - Limit the card's slope to about 45 degrees. Hair tips sit where the mesh falls away, and a steep card folds over itself on a small turn.
-  - Show the card or the mesh for a body part, never both: switch when the part has turned 40 degrees from the drawn direction, with
-    5 degrees of overlap. With both visible the mesh showed behind the hair as black lumps.
+  - Show the card or the mesh for a body part, never both: switch when the part has turned 75 degrees from the drawn direction, with
+    5 degrees of overlap (40 was too early, see the next round). With both visible the mesh showed behind the hair as black lumps.
   - At the drawn angle and rest pose the card is the drawing, so a score there proves nothing. Judge posed or turned frames.
-  - Open: parts turned past 40 degrees fall back to the mesh and look rough, and nobody has judged the switch in motion.
+- Twelfth round (20 Dec), the walk in motion, front view. Six reviewers compared each body part across sheets of eight consecutive frames:
+  every part steady 6 of 6 (shoes 5 of 6 on one half), would pass on TV 6 of 6. With the switch at 40 degrees, shoes and fists changed for
+  6 of 6 and TV was 0 of 6. A show character in motion and the flat drawing rocked 3 degrees were steady 6 of 6.
+  - One still from a clip proves nothing. The walking still that passed the round before was one of 2 good frames in 16. Measure the whole
+    cycle: for each body part and frame, the share of its pixels that come from the drawing, and the card's projected area against the rest
+    pose. A share going 100, 40, 0, 100 pops; an area near 0 is a drawing turned edge-on, which leaves a hole.
+  - Read that table before choosing a cure. One clean handover per step means hysteresis has nothing to damp, and a crossfade only
+    blends in the bad mesh part.
+  - Move fists and shoes as one stiff piece on the wrist or ankle, as a cut-out rig does: take the part's rigid fit, keep its turn in the
+    picture plane, and hold its tilt away from the drawn direction to 35 degrees. A walking foot rolls past 90.
+  - Keep the legs apart when picking neighbours (a fourth coordinate, left or right, that grows below the crotch). Inseam points that
+    followed both legs tore the trouser line.
+  - Fill small closed blank pockets in the cut-out with the colour beside them: the model had left background showing inside a collar.
+  - Ask reviewers what the character is doing. Five of six read half of this walk as standing or swaying: the tilt limit took 35 to 42 per
+    cent of the visible foot lift. Open: a toe-down shoe drawing for the lifted foot.
+  - Open: forearms raised towards the camera are half card, half mesh in every frame, and need a bent-arm drawing.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
