@@ -11,7 +11,7 @@ description: "Colour a generated 3D character mesh from its one design drawing, 
 sources: ["https://docs.blender.org/manual/en/latest/render/freestyle/index.html", "https://docs.opencv.org/4.x/d1/d5c/tutorial_py_kmeans_opencv.html"]
 licence: Apache-2.0
 version: 1
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 # Paint a generated character mesh from its design drawing, then render a scored turnaround
@@ -383,6 +383,20 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   - Draw a contour where the rest position jumps between neighbouring pixels. A depth threshold loses an arm that lies against the body.
   - To swap in drawn hands, fold the mesh hand into the cuff's opening and render: the cloth behind it comes out whole, and the opening's
     screen position says where the drawn hand goes. Draw it finger by finger, each covering its neighbour's line.
+- Eleventh round (20 Dec), six reviewers: the 3D front passed standing (6 of 6) and in a walking frame (6 of 6), level with the flat
+  drawing (6 of 6). Turned 45 degrees it got 2 of 6. The same front without cards got 5 of 6 in this set and 3 of 6 in the one before,
+  so the votes show that it passes, not that the cards caused it. Reviewers marked no part faulty on the new front and four on the old.
+  - Find the stage before fixing the part. Lay each stage's output over the drawing with the exact camera maths (both are orthographic,
+    so no image matching) and count ink lost and added per body part. Here the 2D texture step lost no inner line. The mesh outline did the
+    damage: 11 px off at the hair, 8 to 11 at the fists, 7 at the shoes.
+  - Give each drawing its own outline: a card. Build a grid over the drawing (4 px cells), cut by the drawing's alpha, with depth from
+    the mesh's depth map at that angle, and show it in place of the mesh within 25 degrees of the drawn angle.
+  - Move the card with the rig without weights: each grid point follows the weighted rigid fit (Kabsch) of its 40 nearest mesh points.
+  - Limit the card's slope to about 45 degrees. Hair tips sit where the mesh falls away, and a steep card folds over itself on a small turn.
+  - Show the card or the mesh for a body part, never both: switch when the part has turned 40 degrees from the drawn direction, with
+    5 degrees of overlap. With both visible the mesh showed behind the hair as black lumps.
+  - At the drawn angle and rest pose the card is the drawing, so a score there proves nothing. Judge posed or turned frames.
+  - Open: parts turned past 40 degrees fall back to the mesh and look rough, and nobody has judged the switch in motion.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
