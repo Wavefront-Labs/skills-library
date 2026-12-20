@@ -36,15 +36,19 @@ def published_checks(ref, live_ids, alias_of, versions):
     def git(*a):
         return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     errs = []
-    for path in git("ls-tree", "-r", "--name-only", ref, "skills").splitlines():
-        if not path.endswith(".md") or path.endswith("/INDEX.md"):
+    # Only a file that differs from the ref can lose its id or need a bump, so ask git which ones differ (one call) and read only
+    # those. Showing every published file took two git processes a skill: over half an hour at 50,000 skills.
+    for line in git("diff", "--name-status", "--no-renames", ref, "--", "skills").splitlines():
+        status, _, path = line.partition("\t")
+        if status == "A" or not path.endswith(".md") or path.endswith("/INDEX.md"):
             continue
-        old = parse_frontmatter(git("show", f"{ref}:{path}")) or {}
+        blob = git("show", f"{ref}:{path}")
+        old = parse_frontmatter(blob) or {}
         oid = old.get("id") or ".".join(Path(path).with_suffix("").parts[1:])
         if oid not in live_ids and oid not in alias_of:
             errs.append(f"{path}: published id '{oid}' is gone; add it to the moved skill's `aliases`")
             continue
-        if oid in live_ids and (ROOT / path).exists() and (ROOT / path).read_text(encoding="utf-8") != git("show", f"{ref}:{path}"):
+        if oid in live_ids and (ROOT / path).exists() and (ROOT / path).read_text(encoding="utf-8") != blob:
             if int(versions.get(oid) or 0) <= int(old.get("version") or 0):
                 errs.append(f"{path}: changed since {ref} but version not bumped (was {old.get('version') or 'unset'})")
     return errs
