@@ -1,0 +1,196 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.security-operations.detection-repository-structure",
+    "version": "2",
+    "sha256": "8a3a5835cc3d4fb5f5eac9d9a8fc35ffd617bf98c4e0582c200de87ef20ceaf9"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-11-30",
+  "sources": [
+    {
+      "url": "https://github.com/SigmaHQ/sigma",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "f0a7dec5254adbfe9e40f505f6e37e0079c2e289e1582846f07adefc8fe9d646"
+    },
+    {
+      "url": "https://github.com/splunk/security_content",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "0e692e5b1606bd350ed5ef257f19931b0bad937ec304abc5c94b151e68ecb1c5"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/ci-cd",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "e0c6eecec850810f092218fc3abcdeb6d5eea13a3dadbc7af04027046b8303c7"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Structure a detection-as-code repository: layout, metadata, semantic versioning, branching and review, deploy pipelines and keeping production in sync with git.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter description; the closest match anywhere in the sources is the Splunk README's 'if you are just getting started with managing your splunk detection as code', but no listed source describes a repository structure covering layout, metadata, semantic versioning, branching, review, deploy pipelines and production sync."
+    },
+    {
+      "claim": "git is the source of truth for every production detection: who changed what,\nwhy, and the ability to roll back.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Methodology premise; the Learn page says managing content in an external repository lets you make updates outside Microsoft Sentinel and have them automatically deployed to your workspaces, but no listed source states git is the source of truth for production detections or mentions change history or rollback."
+    },
+    {
+      "claim": "detections/\n  windows/process_creation/office_spawns_script_host.yml\n  cloud/azure/entra_risky_signin_from_new_country.yml\ntests/\n  office_spawns_script_host/positive.json\n  office_spawns_script_host/negative.json",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Example layout; the Splunk README documents a detections/ directory ('contains all detection searches to-date and growing') and the Sigma repo's file listing shows a tests/ directory, but no listed source documents the windows/process_creation or cloud/azure category subfolders, per-rule file naming or positive/negative test files."
+    },
+    {
+      "claim": "pipelines/          # field mappings per SIEM\nmacros/ lookups/    # shared allowlists and helpers (or watchlists as CSV)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Splunk README documents macros/ (splunk's search macros, shortcuts to commonly used search patterns) and lookups/ (usually to provide a list of static values), but no listed source mentions a pipelines/ directory, field mappings per SIEM, allowlists as such, or watchlists as CSV."
+    },
+    {
+      "claim": "docs/ads/           # Alerting and Detection Strategy per rule (or inline)\nci/                 # test runner, deploy scripts",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source documents a docs/ads/ directory, an Alerting and Detection Strategy file per rule, or a ci/ directory holding a test runner and deploy scripts; both repos keep their CI under .github/ and neither README describes such folders."
+    },
+    {
+      "claim": "One rule per file, file name equals a stable slug, rule `id` a UUID that never changes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Sigma README defers the rule format to the external Sigma specification and getting started guide and never states one rule per file, a stable-slug file name, or an id that is a UUID that never changes; the Splunk README is silent on rule file naming too."
+    },
+    {
+      "claim": "`id, title, status (experimental/test/stable/deprecated), version, author/owner, created,\nmodified, ATT&CK techniques, data sources, severity, false positives, triage link,\ntest references`. Linters enforce presence.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither README enumerates rule fields: the Sigma README defers to the external specification and the Splunk README defers to its /schemas JSON schemas ('define the structure and required fields for various YML files'); the closest coverage is the contentctl build command that 'checks for required fields, correct data types, and overall consistency'."
+    },
+    {
+      "claim": "Bump the rule's `version` integer on any logic change; record why in the commit message\n  and a `changelog` field if the platform supports it.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes bumping a rule's version integer on logic change, recording why in the commit message, or a changelog field; the Splunk README never mentions a version field for detections and the Sigma README defers the rule format to the external specification."
+    },
+    {
+      "claim": "Tag repository releases (`v2026.10.1`) for each production deploy; rollback = redeploy the\n  previous tag.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both READMEs point to GitHub releases (Sigma: 'download the latest rule packages from the release page'; Splunk: the release page for the DA-ESS-ContentUpdate.spl app) but neither documents tagging a release per production deploy, the v2026.10.1 tag format, or rollback by redeploying the previous tag."
+    },
+    {
+      "claim": "Deprecate rather than delete: set `status: deprecated`, disable in deploy, keep the file\n  for history and metrics.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both repos show a deprecated/ directory in the GitHub file listing (the Sigma repo also has unsupported/), but neither README documents a status: deprecated field, disabling deprecated rules in deploy, or keeping files for history and metrics."
+    },
+    {
+      "claim": "Branch per change, pull request with: what the rule detects, test evidence (positive hits,\n  backtest volume), tuning rationale.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Splunk README recommends contributing back 'by creating a pull request to the splunk security content project' and the Sigma README points to its CONTRIBUTING guide, but neither source prescribes what a detection pull request must contain (detection description, test evidence, backtest volume, tuning rationale)."
+    },
+    {
+      "claim": "A second detection engineer reviews logic and noise.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Review-process guidance; no listed source mentions a second detection engineer or any peer review of rule logic and noise."
+    },
+    {
+      "claim": "CI: lint, convert, unit tests (see detection testing CI).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both repos run CI (a sigma-test.yml workflow badge on the Sigma README, a build.yml workflow badge on the Splunk README, and contentctl-ng 'to build, test, and package our content for distribution') but neither README describes a CI pipeline of lint, convert and unit tests for detections."
+    },
+    {
+      "claim": "Deploy from main via pipeline: Splunk app package to search heads (deployer/ACS API)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Splunk README documents the app package itself (DA-ESS-ContentUpdate.spl from Splunkbase or the GitHub release page, shipped as part of ESCU to ES users) but the words search head, deployer and ACS never appear on the page and no pipeline deployment from main is described."
+    },
+    {
+      "claim": "Sentinel Repositories or ARM/API",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/azure/sentinel/ci-cd",
+      "evidence_quote": "Managing your content in an external repository allows you to make updates to that content outside of Microsoft Sentinel and have the updated content automatically deployed to your workspaces.",
+      "note": "The Learn page documents the Repositories connection mechanism named in the claim (select Repositories under Content management, connect a GitHub/Azure DevOps branch, and its content deploys to the workspace); it never mentions ARM, and its only API reference is the Saved Searches API used by parsers and hunting queries, so the ARM/API alternative is uncorroborated by this source."
+    },
+    {
+      "claim": "Elastic detection-rules CLI `kibana import-rules`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions Elastic or its detection-rules CLI; the kibana import-rules command belongs to the elastic/detection-rules tooling, which is not among the skill's sources."
+    },
+    {
+      "claim": "Production edits made in the UI bypass review.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Closest coverage is the Learn page, which recommends editing content stored in a connected repository only in the repository and not in Microsoft Sentinel; it acknowledges UI edits are possible (export them back or they are overwritten) but never says they bypass review."
+    },
+    {
+      "claim": "Detect drift nightly: export deployed rules\nvia API, diff against main, alert on differences, and either revert or back-port into git.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes a nightly drift job, exporting deployed rules via API, diffing against main or alerting on differences; the closest is the Learn page's advice to export UI-edited content back to the repository so changes are not overwritten at the next deployment."
+    },
+    {
+      "claim": "Restrict UI edit rights on detections to the deploy service account where possible.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Permission guidance; no listed source mentions restricting UI edit rights on detections to a deploy service account."
+    },
+    {
+      "claim": "Tuning lists in the repo need fast changes; allow a lighter review path for allowlist\n  data than for rule logic, still via git.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Review-path guidance; no listed source describes a lighter review path for allowlist or lookup data than for rule logic."
+    },
+    {
+      "claim": "Secrets (API keys for enrichment) never go in the repo; use the CI secret store.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Security guidance; no listed source mentions API keys for enrichment, a CI secret store, or keeping secrets out of the repo."
+    },
+    {
+      "claim": "Pick a random production detection: its file, version and last change in git match what\nthe SIEM runs, and the drift job reports zero differences.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verification checklist; no listed source describes checking that a production detection's file, version and last git change match what the SIEM runs, or a drift job reporting zero differences."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the frontmatter description, the goal statement, the entire layout tree (the detections/ category subfolders and file names, the tests/ positive.json and negative.json entries, pipelines/ with field mappings, macros/ lookups/, docs/ads/ and ci/), the one-rule-per-file and id-UUID sentence, the full metadata list ending in 'Linters enforce presence.', all three Versioning bullets (the version bump with changelog, the v2026.10.1 release tag with rollback, deprecate-rather-than-delete), all four Workflow items including each deployment mechanism (Splunk app package to search heads via deployer/ACS API, Sentinel Repositories or ARM/API, and the Elastic kibana import-rules CLI), all three Drift-control statements, both Gotchas (lighter review path for allowlist data, secrets in the CI secret store) and the Verify checklist - covering every command, flag, number and behaviour the skill states; I then fetched all three listed sources with the checker's own fetcher (all 200: the SigmaHQ/sigma README, which defers the rule format to the external Sigma specification; the splunk/security_content README, which documents the content directories, the DA-ESS-ContentUpdate.spl app package and contentctl-ng build and test but never mentions search heads, a deployer or an ACS API; and the Microsoft Learn Sentinel page, which documents repository-connection deployment of custom content and recommends editing content only in the repository), and of all those claims only the Sentinel Repositories half of one deploy claim is stated by a listed source: the UUID rule id, status values, metadata fields, version bumping, release tagging, deprecation, pull request contents, second-engineer review, CI stages, drift job, secrets handling and Verify checks appear in none of them.",
+  "verdict": "fail",
+  "attestation_sha256": "bb498600ee66bb833feb736b2a0f3d6b4482f495dcfe5003191b6b421cd49425",
+  "suggested_edits": "This is a practice-methodology skill but its three sources are repository front pages that do not document the methodology: the Sigma README defers the rule format to the external Sigma specification, the Splunk README defers field requirements to its /schemas folder, and the Learn page covers only repository-connection deployment. A fix PR should bump version and add sources that state the claims: the Sigma rules specification (sigma-rules-specification.md) for one rule per file, the id UUID and the status values; the splunk/security_content schemas or Splunk deployment docs for the metadata field list, app packaging and search-head or ACS deployment; the Elastic detection-rules repo or its CLI docs for `kibana import-rules`; a Microsoft Learn ARM or API deployment page if that Sentinel alternative is kept; and practice references for the versioning, review, drift-control and secrets guidance, or else soften those sections as the author's methodology rather than sourced claims. The drift section has partial support on the Learn page (edit content only in the repository; export UI edits back so they are not overwritten) but no nightly export/diff/alert job is documented anywhere."
+}

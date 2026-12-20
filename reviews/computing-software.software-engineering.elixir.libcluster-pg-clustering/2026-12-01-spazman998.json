@@ -1,0 +1,134 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.elixir.libcluster-pg-clustering",
+    "version": 2,
+    "sha256": "e4d5de988fb6567721a39e68bf6db0244870201bfe34c7da330b041bf1ca7c84"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://hexdocs.pm/libcluster",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "923b1d4af3781252548f62b9855a664fe7b6cf3183e6eecabefbd40561b9627e"
+    },
+    {
+      "url": "https://www.erlang.org/doc/apps/kernel/pg.html",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "9ca3bb717f518084bfb9f6c27c75d63ecdb89962cafcfa07811a77fae3ac55fd"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Form clusters automatically with libcluster strategies (or dns_cluster) and use :pg process groups for cluster-wide pub/sub.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter description. The :pg process-groups half is covered by the pg page below, but the libcluster-strategies and dns_cluster halves appear on no fetched copy of the listed sources."
+    },
+    {
+      "claim": "nodes find each other in containers and orchestrators.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Goal line. The readme's 'automatically forming clusters of erlang nodes' text lives on libcluster.hexdocs.pm/readme.html, not on the listed stub URL."
+    },
+    {
+      "claim": "config :libcluster, topologies: [\n  k8s: [strategy: Cluster.Strategy.Kubernetes.DNS,\n        config: [service: \"myapp-headless\", application_name: \"myapp\"]]",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Topology config: strategy module plus service and application_name keys. Matches the real docs at https://libcluster.hexdocs.pm/Cluster.Strategy.Kubernetes.DNS.html (same service/application_name example), but the listed hexdocs URL is a 301 whose target root is a 561-byte ExDoc meta-refresh stub (only text: 'libcluster v3.6.1 - Documentation'), so nothing is quotable against it."
+    },
+    {
+      "claim": "{Cluster.Supervisor, [Application.get_env(:libcluster, :topologies), [name: MyApp.ClusterSupervisor]]}",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The real readme at https://libcluster.hexdocs.pm/readme.html shows this exact child spec and says to use application.get_env(:libcluster, :topologies) for cluster.supervisor, but that text is not reachable from the listed stub URL."
+    },
+    {
+      "claim": ":pg.start_link()                                 # or under supervisor; default scope",
+      "verdict": "confirmed",
+      "source_url": "https://www.erlang.org/doc/apps/kernel/pg.html",
+      "evidence_quote": "starts the default pg scope within supervision tree.",
+      "note": "start_link/0; the same page adds that kernel may be configured to start it automatically via the start_pg parameter."
+    },
+    {
+      "claim": ":pg.join(:room, self()) ; :pg.get_members(:room)\nfor pid <- :pg.get_members(:room), do: send(pid, :hello)",
+      "verdict": "confirmed",
+      "source_url": "https://www.erlang.org/doc/apps/kernel/pg.html",
+      "evidence_quote": "joins single process or multiple processes to the group group .",
+      "note": "join/2,3 semantics; the claim's get_members and send halves are covered by the next claim's quote."
+    },
+    {
+      "claim": "for pid <- :pg.get_members(:room), do: send(pid, :hello)",
+      "verdict": "confirmed",
+      "source_url": "https://www.erlang.org/doc/apps/kernel/pg.html",
+      "evidence_quote": "instead, client functions are to be written with the functions get_members/1 and get_local_members/1 to determine which processes are members of the group.",
+      "note": "get_members/1 usage; the page continues 'then the message can be sent to one or more group members.'"
+    },
+    {
+      "claim": "Strategies include Epmd (static host list), Gossip, DNS-based, Kubernetes variants; choose per platform.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The real readme lists cluster.strategy.epmd ('relies on epmd to connect to a configured set of hosts'), gossip, kubernetes and kubernetes.dns (plus localepmd, erlanghosts, authenticatedgossip, dnssrv, rancher), matching the claim, but the listed URL serves only the landing stub."
+    },
+    {
+      "claim": "Phoenix apps often use `dns_cluster`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source mentions Phoenix or dns_cluster."
+    },
+    {
+      "claim": "Node names must be resolvable and unique (`RELEASE_NODE`, `RELEASE_DISTRIBUTION=name`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "RELEASE_NODE and RELEASE_DISTRIBUTION=name appear in the real readme's kubernetes node-naming section (export release_distribution=name / export release_node=...), not on the stub; the pg page does not cover node naming."
+    },
+    {
+      "claim": "`:pg` replaced `pg2`; membership is eventually consistent and members are removed when processes die.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The pg page never mentions pg2 (zero occurrences), so the replacement half is uncovered; the eventual-consistency and removal halves are confirmed by the next claim."
+    },
+    {
+      "claim": "membership is eventually consistent and members are removed when processes die.",
+      "verdict": "confirmed",
+      "source_url": "https://www.erlang.org/doc/apps/kernel/pg.html",
+      "evidence_quote": "if a member terminates, it is automatically removed from the group.",
+      "note": "The same page also states 'process groups implement strong eventual consistency.'"
+    },
+    {
+      "claim": "Phoenix.PubSub uses `:pg` for cross-node broadcasts automatically when nodes are connected.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither the pg module docs nor the hexdocs stub mentions Phoenix.PubSub."
+    },
+    {
+      "claim": "Start 2 nodes with the Epmd strategy and confirm `Node.list/0` shows the peer.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check. Node.list/0 and the Epmd strategy appear on no fetched copy of the listed sources (the real readme does use node.list() in its k8s diagnostics example)."
+    }
+  ],
+  "coverage": "I selected every concrete claim in the skill - the frontmatter description and goal line; every line of the config/application/:pg code block (the libcluster topology with the Cluster.Strategy.Kubernetes.DNS strategy and its service and application_name keys, the Cluster.Supervisor child spec using Application.get_env(:libcluster, :topologies), and all four :pg calls start_link/join/get_members/send); all four rule bullets (the strategy list, dns_cluster, RELEASE_NODE and RELEASE_DISTRIBUTION=name, the pg2 replacement with eventual consistency and removal on death, and Phoenix.PubSub) - plus the Node.list/0 self-check, then fetched both listed sources with the web fetch tool and with the checker's own wavefront-attest/1 fetcher: the erlang.org pg page returns full text and confirms the :pg claims, while https://hexdocs.pm/libcluster is a 301 to libcluster.hexdocs.pm/ whose root is a 561-byte ExDoc meta-refresh stub containing only 'libcluster v3.6.1 - Documentation', so every libcluster-side claim is unverifiable against the listed sources even though the real docs at libcluster.hexdocs.pm/readme.html and the Cluster.Strategy.Kubernetes.DNS module page agree with them.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted - all four :pg claims are confirmed by https://www.erlang.org/doc/apps/kernel/pg.html, and the libcluster claims match the real documentation I read - but every libcluster-side claim is unverifiable because the listed source https://hexdocs.pm/libcluster is a 301 redirect to libcluster.hexdocs.pm/ whose root is a 561-byte ExDoc meta-refresh landing stub (only text: 'libcluster v3.6.1 - Documentation') that the urllib-based check --refetch never gets past. Fix the sources first: replace https://hexdocs.pm/libcluster with https://libcluster.hexdocs.pm/readme.html, which covers the strategy list (cluster.strategy.epmd 'relies on epmd to connect to a configured set of hosts', gossip, kubernetes, kubernetes.dns, rancher), the exact Cluster.Supervisor child spec with application.get_env(:libcluster, :topologies), and the RELEASE_NODE/RELEASE_DISTRIBUTION=name release configuration, and add https://libcluster.hexdocs.pm/Cluster.Strategy.Kubernetes.DNS.html for the service/application_name keys and the headless-service/longnames requirements. Then add sources or soften the three statements no libcluster or pg page makes: ':pg replaced pg2' (the pg page never mentions pg2 - cite an OTP page stating the pg2 removal, or drop that half), 'Phoenix apps often use dns_cluster' (cite the dns_cluster hexdocs or Phoenix docs) and 'Phoenix.PubSub uses :pg for cross-node broadcasts' (cite the Phoenix.PubSub adapter docs). With the readme.html and Kubernetes.DNS URLs in sources, most currently-unverifiable claims become confirmable and the skill should pass a re-review.",
+  "attestation_sha256": "29d56dd872df7a78d511c59febeb9e12d2338f7dc8f0cd64f7d6bf76a291a34c"
+}

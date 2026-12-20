@@ -1,0 +1,182 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.splunk.kibana-security-dashboards-and-lens",
+    "version": "2",
+    "sha256": "46328944f2daf976832d61be8e2f88894240aabac73be0458daa83f57ebd9519"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://www.elastic.co/guide/en/kibana/current/dashboard.html",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "09106959497e861888aa8fa9d35ea77855ae38a8132ffd227baa2c354349baaa"
+    },
+    {
+      "url": "https://www.elastic.co/guide/en/kibana/current/lens.html",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "b691dfc63adca5d7c29a617ed5a8b64726367b218cda09aca351b43521a0d698"
+    },
+    {
+      "url": "https://www.elastic.co/guide/en/kibana/current/data-views.html",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "db73b467be71400540a3d29dc696ac4384a72be9dc583d340ae66b9278d37922"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "**Data view** per data family (`logs-endpoint.*`, `logs-*` with ECS).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "data-views.html defines data views and says only generically 'in the index pattern field of the creation form, enter the indices, data streams, or aliases to match'; neither it nor the other two pages mentions logs-endpoint.*, logs-* or ECS - those are Elastic Security/ECS specifics."
+    },
+    {
+      "claim": "Set the timestamp field;\n  add runtime fields only when unavoidable (computed at query time, slow over long ranges)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page mentions setting a timestamp field or runtime-field evaluation. The unlisted runtime-fields sub-page (fetched 200 today) states 'kibana evaluates them at query time. they are not stored in the index', which supports the computation claim but not 'slow over long ranges'."
+    },
+    {
+      "claim": "Use **spaces** to separate SOC, platform and executive views; grant via roles with\n  space-level privileges.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three pages describes spaces or role-based space privileges; 'space' appears only incidentally (data-views.html: 'a data view in your space is created automatically or by you'; dashboard.html: 'bring a dashboard from another space, instance, or deployment into your own')."
+    },
+    {
+      "claim": "Dashboards in the Security space appear in Security > Dashboards",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Elastic Security solution and its Security > Dashboards navigation are not mentioned on any of the three listed Kibana pages."
+    },
+    {
+      "claim": "Drag fields; Lens suggests visualisation.",
+      "verdict": "confirmed",
+      "source_url": "https://www.elastic.co/guide/en/kibana/current/lens.html",
+      "evidence_quote": "as you drag fields into the workspace or to the layer pane, lens automatically generates alternative visualizations",
+      "note": "The same Lens section continues: 'to view them, click suggestions at the bottom of the workspace'."
+    },
+    {
+      "claim": "Alerts over time by `kibana.alert.severity` (bar, stacked, `.alerts-security.alerts-*`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "kibana.alert.severity and .alerts-security.alerts-* appear on none of the three pages; they are Elastic Security specifics covered by the security solution docs, which are not listed sources."
+    },
+    {
+      "claim": "Top `host.name` / `user.name` by alert count (table, top values 10, \"other\" off).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "lens.html documents the toggle: 'by default, group other values as \"other\" is enabled when you use the top values function' and how to deselect it, but no listed page states a top values count of 10, and host.name/user.name are ECS fields the docs do not vouch for."
+    },
+    {
+      "claim": "Authentication failures by `source.geo.country_iso_code` (map or bar).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "source.geo.country_iso_code (ECS) appears on none of the listed pages; map and bar are generic chart-type choices, not documented behaviour."
+    },
+    {
+      "claim": "Unique `process.executable` count trend (metric with sparkline).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'sparkline' appears on none of the three pages; the metric chart's trend feature is not documented on the listed sources."
+    },
+    {
+      "claim": "Formulas: `count(kql='event.outcome:failure') / count()` for failure ratios.",
+      "verdict": "confirmed",
+      "source_url": "https://www.elastic.co/guide/en/kibana/current/lens.html",
+      "evidence_quote": "to filter a document set, use kql='' , then compare to other documents within the same grouping: count(kql='response.status_code > 400') / count()",
+      "note": "The Lens page demonstrates the identical pattern with another KQL filter: count(kql='response.status_code > 400') / count(). event.outcome:failure is an ECS value not present on the page."
+    },
+    {
+      "claim": "Use **ES|QL** panels for queries Lens cannot express (`STATS ... BY` with evals).",
+      "verdict": "confirmed",
+      "source_url": "https://www.elastic.co/guide/en/kibana/current/lens.html",
+      "evidence_quote": "write an es|ql or promql query to retrieve and transform your data, then configure the visualization on top of the result",
+      "note": "The quoted section continues 'best suited for cross-index queries, complex filtering, and custom calculations'; the STATS ... BY / eval syntax itself is ES|QL language detail not shown on this page."
+    },
+    {
+      "claim": "**Controls** (options list, range slider, time slider) at top",
+      "verdict": "confirmed",
+      "source_url": "https://www.elastic.co/guide/en/kibana/current/dashboard.html",
+      "evidence_quote": "enable interactive filtering with options lists, range sliders, time sliders, and es|ql variable controls",
+      "note": "dashboard.html lists exactly these control types (plus 'es|ql variable controls'); settings and chaining live on the visualize/dashboard-controls sub-page, which is not a listed source."
+    },
+    {
+      "claim": "Chain controls so selections narrow the next.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Chaining is not described on any listed page; the unlisted dashboard-controls sub-page (fetched 200 today) says 'chaining links controls so that a selection in one narrows the options available in another' and that options list and range slider controls chain automatically by default."
+    },
+    {
+      "claim": "Panel drilldowns: dashboard-to-dashboard (pass filters), or URL drilldown to Timeline/Discover",
+      "verdict": "confirmed",
+      "source_url": "https://www.elastic.co/guide/en/kibana/current/dashboard.html",
+      "evidence_quote": "open another dashboard, a url, or discover from a panel",
+      "note": "The quote confirms the three drilldown kinds. The unlisted drilldowns sub-page (fetched 200 today) adds that the destination keeps 'the value you selected, the filters on the dashboard, and the time range'; Timeline is an Elastic Security app not named on the Kibana pages."
+    },
+    {
+      "claim": "export saved objects (`POST /api/saved_objects/_export`) into git",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "POST /api/saved_objects/_export appears on none of the three pages. The unlisted manage-dashboards-as-code sub-page (fetched 200 today) documents 'the dashboards api' and the Terraform provider instead, with no saved_objects/_export mention."
+    },
+    {
+      "claim": "import with\n  overwrite in other spaces/clusters",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The word 'overwrite' appears on none of the listed pages (nor on the unlisted import-dashboards sub-page fetched 200 today, which instead says to copy a dashboard to another space from the saved objects page within a deployment)."
+    },
+    {
+      "claim": "Prefer `.alerts-security.alerts-*` panels over raw-event panels for executive views; raw-event\n  aggregations over 30 days are expensive.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page compares alert-index and raw-event panel cost or mentions a 30-day figure; this is uncited performance guidance."
+    },
+    {
+      "claim": "Mismatched field types across indices (keyword vs text) make fields unaggregatable; fix mappings.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Field-type conflicts (keyword vs text) and aggregatability are not discussed on any listed page; the data-view field customization docs are not listed sources."
+    },
+    {
+      "claim": "Time zone defaults to browser; set `dateFormat:tz` for shared screens.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'dateformat' appears on none of the three pages; dateFormat:tz is a Kibana advanced setting and the browser-default time zone is not stated on any listed source."
+    },
+    {
+      "claim": "every panel loads within your SLA (e.g.\nunder 10 s for 24 h) and controls filter all panels.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This is the skill's own acceptance target rather than a documented behaviour; dashboard.html only says controls 'enable interactive filtering', which supports 'controls filter all panels' generically."
+    }
+  ],
+  "coverage": "I extracted every concrete claim in the skill - all 20 of them: every named index pattern and field, every function, formula and API (count(kql='...')/count(), POST /api/saved_objects/_export), every setting, default and number (top values 10, \"other\" off, dateFormat:tz, browser-default time zone, 30 days, 10 s, 24 h) and every behaviour claim (drag-to-suggest, control types including the time slider, control chaining, drilldown types, ES|QL panels, export/import across spaces, keyword-vs-text aggregatability, runtime-field query-time cost, Security-space navigation) - then read the full text of all three listed sources, each fetched 200 today with the checker's wavefront-attest/1 fetcher (the /guide/ URLs redirect to elastic.co/docs overview pages), and matched every claim against that text; the unlisted drilldowns, dashboard-controls, import-dashboards, manage-dashboards-as-code and runtime-fields sub-pages were also fetched only to inform notes and suggested_edits, never to confirm a claim.",
+  "verdict": "fail",
+  "suggested_edits": "The three listed sources are overview pages: they confirm only the general Lens/dashboard mechanics (drag-to-suggest, formulas, ES|QL, control types, drilldown kinds) while every security-specific, settings and API claim is uncovered. Either add sources or drop the claims: add the dashboard-controls page for control chaining ('chaining links controls so that a selection in one narrows the options available in another'), the runtime-fields page for 'kibana evaluates them at query time. they are not stored in the index', the drilldowns page for drilldowns keeping 'the value you selected, the filters on the dashboard, and the time range', the Kibana spaces/privileges docs for space-level role grants, the Elastic Security docs for .alerts-security.alerts-*, kibana.alert.severity and Security > Dashboards, and the advanced settings docs for dateFormat:tz. Also fix: no fetched page states a default top values count of 10 (drop the number); POST /api/saved_objects/_export is absent even from the manage-dashboards-as-code page, which recommends the Dashboards API and Terraform provider, so cite the saved objects API docs or switch to the documented approach; 'import with overwrite' is not documented on the import page (within a deployment it says to copy the dashboard to the target space); 'raw-event aggregations over 30 days are expensive' and 'under 10 s for 24 h' are uncited guidance, not documented behaviour - mark them as such or remove the numbers.",
+  "attestation_sha256": "b4be60ccf75eb81a6048cf0a27f3fb5cd7b57c8aefce235dafd80f49a2bbb3f5"
+}

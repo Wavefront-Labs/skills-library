@@ -1,0 +1,169 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-forensics-incident-response.incident-response-process.removing-attacker-persistence",
+    "version": "2",
+    "sha256": "69792bb0de49943108189c396119cb32a16faed51926724e0055eed77dbfc59f"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://attack.mitre.org/tactics/TA0003/",
+      "fetched_at": "2026-12-01T07:10:00Z",
+      "http_status": 200,
+      "content_sha256": "03d6e38352d0c4ba1261bd9b197f7c9194afda581cc95dfc0d4fe609f6d0a551"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
+      "fetched_at": "2026-12-01T07:10:00Z",
+      "http_status": 200,
+      "content_sha256": "a8bc7469b5e2b066df43f90cd51a749cbcacd03611ce23745129e35d44e0c9cb"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Remove attacker persistence and backdoors across the estate: inventory from forensics, removal per mechanism, avoiding partial clean-up, and verification sweeps.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope. Both sources catalog persistence locations (the ATT&CK tactic techniques and the Autoruns autostart inventory) but neither describes estate-wide removal, per-mechanism clean-up, avoiding partial clean-up or verification sweeps; 'estate' has 0 hits in both page texts."
+    },
+    {
+      "claim": "every mechanism the attacker could use to regain execution is removed at once,\nbacked by an inventory built from forensics rather than guesswork",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The premise is real - MITRE: 'persistence consists of techniques that adversaries use to keep access to systems across restarts, changed credentials, and other interruptions' - but no listed source states a removal goal, at-once removal or a forensics-built inventory."
+    },
+    {
+      "claim": "estate-wide sweeps (Velociraptor `Windows.Sys.StartupItems`,\n`Windows.System.TaskScheduler`, `Windows.Persistence.PermanentWMIEvents`; Autoruns compare\nto baseline):",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'velociraptor' and all three artifact names have 0 hits in both sources, and 'baseline' has 0 hits too; the Autoruns page documents the Autoruns/autorunsc scanners but not a baseline comparison, so the whole inventory-tooling claim is uncovered."
+    },
+    {
+      "claim": "Services | `sc.exe stop <svc>`, `sc.exe delete <svc>`, delete binary",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'sc.exe' has 0 hits in both sources. The mechanism is documented - MITRE: 'adversaries may create or modify windows services to repeatedly execute malicious payloads as part of persistence', Autoruns: 'auto-start services' - but the sc.exe stop/delete commands appear on no source."
+    },
+    {
+      "claim": "Scheduled tasks | `schtasks /delete /tn \"<name>\" /f`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'schtasks' appears on TA0003 only as a named utility ('the schtasks utility can be run directly on the command line'); the /delete /tn /f form and its flags appear on no source. Scheduled tasks as persistence are documented ('adversaries may abuse the windows task scheduler to perform task scheduling for initial or recurring execution of malicious code')."
+    },
+    {
+      "claim": "check `%SystemRoot%\\System32\\Tasks` and registry `TaskCache` for hidden tasks (SD value removed)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "0 hits in both sources for 'taskcache', 'hidden task', 'sd value' and the System32\\Tasks path; neither source documents where task files live, the TaskCache registry key or the SD-value hidden-task behaviour."
+    },
+    {
+      "claim": "Run/RunOnce, Winlogon, IFEO | Delete values",
+      "verdict": "confirmed",
+      "source_url": "https://attack.mitre.org/tactics/TA0003/",
+      "evidence_quote": "adversaries may achieve persistence by adding a program to a startup folder or referencing it with a registry run key.",
+      "note": "RunOnce also on the Autoruns page ('startup folder, run, runonce, and other registry keys', 'winlogon notifications'); Winlogon from MITRE ('adversaries may abuse features of winlogon to execute dlls and/or executables when a user logs in'); IFEO from MITRE ('executing malicious content triggered by image file execution options (ifeo) debuggers')."
+    },
+    {
+      "claim": "also check Wow6432Node and every NTUSER.DAT",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Wow6432Node is covered by MITRE's Winlogon Helper DLL description, whose registry path is written 'hklm\\software[\\wow6432node\\]\\microsoft\\windows nt\\currentversion\\winlogon\\', but 'ntuser' has 0 hits in both sources, so the per-user hive half of the claim is uncovered."
+    },
+    {
+      "claim": "WMI subscriptions | `Get-WMIObject -Namespace root\\subscription -Class __EventFilter`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'get-wmiobject' and 'root\\subscription' have 0 hits in both sources. WMI event subscriptions are documented as persistence ('adversaries may establish persistence and elevate privileges by executing malicious content triggered by a windows management instrumentation (wmi) event subscription') but the enumeration command appears on no source."
+    },
+    {
+      "claim": "remove filter, consumer and binding",
+      "verdict": "confirmed",
+      "source_url": "https://attack.mitre.org/tactics/TA0003/",
+      "evidence_quote": "wmi can be used to install event filters, providers, consumers, and bindings that execute code when a defined event occurs.",
+      "note": "The quote names the event filter, consumer and binding components of a WMI event subscription (plus providers), matching the three components the skill says to remove."
+    },
+    {
+      "claim": "Web shells | Delete file, check web root integrity vs deployment, rotate app secrets",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Web shells are documented as persistence ('adversaries may backdoor web servers with web shells to establish persistent access to systems'), but none of the removal actions - deleting the file, comparing web root to the deployment, rotating app secrets - appears on any source."
+    },
+    {
+      "claim": "Accounts | Disable attacker-created local/domain accounts, remove group memberships",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Account creation for persistence is documented (MITRE Create Account: 'adversaries may create a local account to maintain access to victim systems', plus its Domain Account sub-technique), but disabling accounts and removing group memberships appear on no source ('group member' 0 hits)."
+    },
+    {
+      "claim": "Remote access tools | Uninstall AnyDesk/ScreenConnect etc. installed by attacker; block at firewall",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'anydesk' and 'screenconnect' have 0 hits in both sources. MITRE documents external remote services for persistence ('adversaries may leverage external-facing remote services to initially access and/or persist within a network') but nothing about uninstalling attacker-installed tools or firewall blocking."
+    },
+    {
+      "claim": "SSH keys / cron (Linux) | Clean `authorized_keys`, crontabs, systemd units, `/etc/ld.so.preload`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "authorized_keys ('adversaries may modify the ssh authorized_keys file to maintain persistence on a victim host'), cron and systemd ('adversaries may create or modify systemd services to repeatedly execute malicious payloads as part of persistence') are all documented, but 'ld.so.preload' has 0 hits on both pages."
+    },
+    {
+      "claim": "Cloud | Attacker IAM users/keys, app registrations, OAuth grants, federation trusts",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "IAM and OAuth are documented ('adversaries may update iam policies in cloud-based environments', 'adversaries may achieve persistence by leveraging oauth application integrations in a software-as-a-service environment') and federation appears in the Cloud Account description, but 'app registration' has 0 hits."
+    },
+    {
+      "claim": "Prefer **rebuild** for hosts with kernel/rootkit or unknown persistence; cleaning is for\n  well-understood, user-level persistence.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'rebuild' and 'rootkit' have 0 hits in both sources; MITRE documents kernel-level persistence (kernel modules, bootkits) and notes bootkits 'may make it difficult to perform full remediation', but no source states the rebuild-vs-clean rule or the well-understood/user-level distinction."
+    },
+    {
+      "claim": "Collect a copy (and hash) of each artefact before deleting; it is evidence.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source discusses evidence preservation before deletion; the only hashing text is autorunsc's '-h show file hashes' scan-output flag, which is not about copying and hashing artefacts."
+    },
+    {
+      "claim": "Remove everything in the remediation window; removing piecemeal teaches the attacker.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers one-window removal or the piecemeal-removal risk; both sources describe adversary persistence behaviour, not remediation strategy."
+    },
+    {
+      "claim": "Re-run the same sweeps 24 h and 7 days later; zero hits for every removed mechanism, and no\nnew persistence appearing on reset hosts.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 24 h and 7-day numbers appear on no source ('24' and '7 day' have 0 hits in both page texts); neither source describes post-removal verification sweeps or reset hosts."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill from frontmatter to Verify: the description and Goal sentences, the inventory sentence naming all three Velociraptor artifacts (Windows.Sys.StartupItems, Windows.System.TaskScheduler, Windows.Persistence.PermanentWMIEvents) and the Autoruns baseline comparison, all nine removal-table rows split at their clause boundaries so every command, flag and path is checked separately (sc.exe stop and sc.exe delete, schtasks /delete /tn /f with the System32\\Tasks, TaskCache and SD-value hidden-task detail, Run/RunOnce/Winlogon/IFEO with the Wow6432Node and NTUSER.DAT checks, Get-WMIObject with the root\\subscription namespace and the filter/consumer/binding components, the web-root-integrity and secret-rotation actions, account disabling and group memberships, AnyDesk/ScreenConnect uninstalling with firewall blocking, authorized_keys, crontabs, systemd units and /etc/ld.so.preload, and IAM users/keys, app registrations, OAuth grants and federation trusts), plus all three Rules and the 24 h / 7-day Verify cadence; I then fetched both listed sources with the checker's wavefront-attest/1 fetcher (200 each, full readable text) and keyword-scanned both pages for every command, flag, path, tool name and number, marking a claim confirmed only where the source text states its substance.",
+  "verdict": "fail",
+  "attestation_sha256": "c5d6ca3ee306e91a5193a45abb29c0ee74000006d04b2e4e5f2dd7d6addbcd89",
+  "suggested_edits": "Nothing is contradicted, and the persistence mechanisms the skill names are mostly real: TA0003 documents run keys, Winlogon helper DLLs (including the Wow6432Node registry path), IFEO debuggers, WMI event subscriptions built from event filters, consumers and bindings, web shells, services, scheduled tasks, created local/domain accounts, SSH authorized_keys, cron, systemd services and cloud IAM/OAuth persistence, and the Autoruns page lists run, runonce, winlogon, services, WMI entries and scheduled tasks. But every operational claim is on no listed source: the sc.exe, schtasks /delete and Get-WMIObject commands, the three Velociraptor artifact names and the Autoruns baseline comparison, the System32\\Tasks/TaskCache/SD-value hidden-task behaviour, NTUSER.DAT, /etc/ld.so.preload, AnyDesk/ScreenConnect, app registrations, the rebuild-vs-clean rule, evidence collection, the remediation window and the 24 h/7-day verification cadence. Fix in a version-bump PR by citing sources that state these: Velociraptor artifact documentation for the three Windows.* artifact names and baseline diffing, Microsoft Learn sc and schtasks reference pages for the deletion commands, a WMI event-subscription removal reference for Get-WMIObject against root\\subscription and removing the filter, consumer and binding, Windows scheduled-tasks internals documentation for %SystemRoot%\\System32\\Tasks and the TaskCache SD value, https://attack.mitre.org/techniques/T1574/006/ (fetched 200 to the attest UA today; its procedure examples name /etc/ld.so.preload) for the ld.so.preload claim, vendor uninstall documentation for AnyDesk/ScreenConnect, Microsoft Entra documentation for app registrations, OAuth grants and federation trusts, and an incident-response methodology source such as NIST SP 800-61 for the rebuild rule, evidence preservation, the remediation window and the verification cadence."
+}

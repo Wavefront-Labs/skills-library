@@ -1,0 +1,142 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.system-hardening.ansible-lockdown-cis-stig-roles",
+    "version": "2",
+    "sha256": "35bdd9e290b91cf4695fc6367c6e038be26ac65f6bebacfa39ebd30f7ebcd21c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://github.com/ansible-lockdown",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "62d3ea2deb10985991a6a355480de44f8a8ec9f2f45df88a82b7e66bb2e7d7c7"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "automate benchmark remediation consistently, with explicit exceptions",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ansible-lockdown",
+      "evidence_quote": "ansible-lockdown is a security baseline automation project sponsored by mindpoint group - a quantum sky company (formerly tyto athene)",
+      "note": "the org page describes the project as a security baseline automation project and every pinned repo is an 'automated cis/stig benchmark compliance remediation ... with ansible' role, so automating benchmark remediation is exactly what it is for; 'consistently' and 'with explicit exceptions' are the skill's own framing, stated by no source."
+    },
+    {
+      "claim": "The ansible-lockdown GitHub organisation publishes roles per OS and benchmark (RHEL, Ubuntu, Windows, ...; CIS and DISA STIG)",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ansible-lockdown",
+      "evidence_quote": "repositories cis links cis-linux cis-windows cis-platform cis-applications cis-linux os remediate audit amazon2 amazon2-cis amazon2-cis-audit amazon2023 amazon2023-cis amazon2023-cis-audit",
+      "note": "the README content section is cis / disa-stig with cis repos and stig repos, and the repository tables cover linux and windows per OS; the quote shows the cis links (cis-linux, cis-windows, cis-platform, cis-applications) and the per-OS remediate/audit table - rhel8/rhel9/rhel10, suse15/suse16, ubuntu22/ubuntu24 and windows-11/2019/2022/2025 rows follow the same pattern, and rhel8-cis, rhel9-cis, ubuntu24-cis, windows-2022-cis, windows-11-cis and rhel9-stig are pinned repositories."
+    },
+    {
+      "claim": "usually with a matching audit component",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ansible-lockdown",
+      "evidence_quote": "stig links stig-linux stig-windows stig-applications stig-archived stig-linux os remediate audit amazon2023 amazon2023-stig amazon2023-stig-audit rhel8 rhel8-stig rhel8-stig-audit rhel9 rhel9-stig rhel9-stig-audit",
+      "note": "every OS row in both the cis and stig tables pairs a remediation repo with an -audit twin (the quote shows the stig side: amazon2023-stig/amazon2023-stig-audit, rhel8-stig/rhel8-stig-audit, rhel9-stig/rhel9-stig-audit; the cis side does the same, e.g. rhel9-cis/rhel9-cis-audit, ubuntu24-cis/ubuntu24-cis-audit), and the README headline labels the two product lines remediation roles and audit profiles."
+    },
+    {
+      "claim": "Role variables, rule ids and tags follow the OS-specific prefix; read the role's README and `defaults/main.yml`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "the org landing page lists repositories only; it documents no role variables, rule id naming, tag naming or role file layout such as defaults/main.yml - those live in the per-role READMEs and defaults files, which are not listed sources."
+    },
+    {
+      "claim": "- hosts: hardened\n  become: true\n  roles:\n    - role: RHEL9-CIS          # install via requirements.yml / ansible-galaxy",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ansible-lockdown",
+      "evidence_quote": "rhel9-cis rhel9-cis public automated cis benchmark compliance remediation for rhel 9 with ansible",
+      "note": "rhel9-cis is one of the org's pinned repositories with exactly the quoted description, so the role and its with-ansible remediation purpose are real; the requirements.yml / ansible-galaxy install path is not documented on the listed source (the README only links ansible galaxy under useful links)."
+    },
+    {
+      "claim": "  vars:\n    rhel9cis_level_1: true\n    rhel9cis_level_2: false",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "no listed source documents any rhel9cis_* variable; even the rhel9-cis role README (fetched for context, not a listed source) manages cis levels via tags and never names rhel9cis_level_1 or rhel9cis_level_2, so these names need checking against the role's defaults/main.yml."
+    },
+    {
+      "claim": "ansible-playbook -i inventory site.yml --check --diff          # preview",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "--check and --diff are generic ansible-playbook flags; the listed source documents no playbook commands (and the rhel9-cis README warns that check mode is not guaranteed and should be used with caution)."
+    },
+    {
+      "claim": "ansible-playbook -i inventory site.yml --tags level1-server     # subset",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "no listed source documents any tag names; level1-server does appear as a real rhel9-cis tag (level1-server / level1-workstation / level2-server / level2-workstation) in the role README, but that page is not a listed source."
+    },
+    {
+      "claim": "ansible-playbook -i inventory site.yml --skip-tags rule_5.1.1   # skip a rule (naming varies)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "rule_5.1.1 and the skip-tags pattern appear nowhere on the listed source; the skill itself notes that the naming varies."
+    },
+    {
+      "claim": "Variable names, tags and the toggles for individual rules differ per role and version; confirm in the role.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "plausible given the many per-OS and per-benchmark repos, but the org page never states that variable names, tags or rule toggles differ per role and version."
+    },
+    {
+      "claim": "Test on a clone of the target image, then a canary group, then fleet.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "rollout process advice; no listed source describes a clone/canary/fleet rollout."
+    },
+    {
+      "claim": "Review changes touching SSH, firewall, PAM, mounts, services, kernel modules: they can lock you out or break apps. Keep console access.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "the org page never enumerates what the roles change; the per-role READMEs warn that the role will make changes to the system which may have unintended consequences, but those pages are not listed sources."
+    },
+    {
+      "claim": "Set exceptions as variables in group_vars with a comment (owner, reason, expiry).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "group_vars exception handling is mentioned by no listed source."
+    },
+    {
+      "claim": "Pin role versions in `requirements.yml`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "no listed source mentions requirements.yml or pinning role versions."
+    },
+    {
+      "claim": "Run the role's audit (or CIS-CAT / InSpec) before and after; keep the delta.",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ansible-lockdown",
+      "evidence_quote": "audit your current system/platform using syver , a fork of goss",
+      "note": "the README states you can audit your current system/platform using syver, a fork of goss, and pairs every remediation repo with an audit repo, so the role's audit exists; cis-cat and inspec appear in no listed source."
+    },
+    {
+      "claim": "Second run reports zero changes (idempotent); audit pass rate rises; applications still pass smoke tests.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "no listed source discusses idempotency, audit pass rates or smoke tests."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the goal line, the organisation/benchmark/audit sentence (split into its roles-per-OS and matching-audit halves), the role-internal naming claim, the whole Use section (the RHEL9-CIS playbook header with its requirements.yml/ansible-galaxy install comment, the rhel9cis_level_1 and rhel9cis_level_2 variables, and all three ansible-playbook command lines with the --check, --diff, --tags level1-server and --skip-tags rule_5.1.1 flags), the per-role variation sentence, the clone/canary/fleet rollout line, the SSH/firewall/PAM/mounts/services/kernel-modules lockout warning, the group_vars exception advice, the requirements.yml version pinning, the audit (or CIS-CAT/InSpec) sentence and the idempotency/verify sentence; I fetched the single listed source with the checker's own fetcher (HTTP 200) and matched every claim against the page text - the org-level facts (baseline automation, CIS and DISA-STIG roles per OS, matching audit repos, the RHEL9-CIS role, the audit tooling) are confirmed there, but every command, flag, variable name, tag and role-internal file layout appears nowhere on that landing page.",
+  "verdict": "fail",
+  "suggested_edits": "The sole listed source is the org landing page: it proves the repository landscape (CIS and DISA-STIG remediation plus audit repos per OS) but documents no variables, tags, commands or file layout, so the entire Use section is unsourced - add the RHEL9-CIS role README (https://github.com/ansible-lockdown/RHEL9-CIS) and/or the ansible-lockdown docs site to sources. Against that README (fetched for context) the skill needs fixes: CIS levels are managed with tags level1-server/level1-workstation/level2-server/level2-workstation, not the rhel9cis_level_1/rhel9cis_level_2 variables shown, which appear in no fetched page and should be checked against the role's defaults/main.yml; the README warns that check mode is not guaranteed and should be used with caution, undercutting the plain --check --diff preview advice; and defaults/main.yml is where the audit controls live, which is worth saying. The requirements.yml/ansible-galaxy install path, the rule_5.1.1 skip-tags naming, the group_vars exception convention, version pinning and the CIS-CAT/InSpec audit alternatives are documented by none of the sources and should either be sourced or softened to practice guidance.",
+  "attestation_sha256": "786cb98bf787e11bcca784ff4e9077da34c9440e0b071146f6f1016efdab36f0"
+}

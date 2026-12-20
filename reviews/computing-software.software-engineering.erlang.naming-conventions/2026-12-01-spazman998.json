@@ -1,0 +1,99 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.erlang.naming-conventions",
+    "version": "2",
+    "sha256": "22238fd7224f8201f86d03535566f0c054d218876d930f76f28ce695a739350d"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://www.erlang.org/doc/apps/stdlib/",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "ab4ce55ae5b94b6ebb9bb6026a5846cb6f70261f11f00eb79168f50b531b78ed"
+    },
+    {
+      "url": "https://www.erlang.org/doc/apps/tools/",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "32180c3542d02fe977694be81389cd503be9ea9ec5a502c3bb61de1e3ea28d7d"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "write code that reads like standard Erlang.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source contains any sentence at all: both are ExDoc app-index stubs with an empty body, so the only text a fetcher sees is the page title ('OTP 29.1.3 (stdlib 8.1.2) — Documentation' / 'OTP 29.1.3 (tools 4.2.3) — Documentation')."
+    },
+    {
+      "claim": "Atoms, functions, modules: `snake_case`. Variables: `CamelCase`; ignored variables `_Name`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'snake', 'camel', 'variable' and 'naming' appear nowhere in the fetched pages; even the api-reference.html the stubs meta-refresh to is a bare module list (io_lib, erl_tar, file_sorter, ...) that never states a case convention."
+    },
+    {
+      "claim": "Modules live in a flat namespace: prefix with the app (`myapp_session`); name behaviours by role (`myapp_handler`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The sources as fetched carry no text on module naming; the stdlib api-reference list shows names like gen_server and file_sorter but never mentions a flat namespace, app prefixes, or naming behaviours by role."
+    },
+    {
+      "claim": "Predicates: `is_valid/1`; functions that raise on failure may use a `!`-free name but document it; convert functions `x_to_y/1`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'is_valid' and 'x_to_y' appear nowhere; the tools api-reference lists only cover, cprof, crashdump, eprof, fprof, lcnt, make, tags, tprof and xref with one-line tool descriptions, and the stub pages themselves have no body text."
+    },
+    {
+      "claim": "Layout: one module per concern; group `-export` by purpose with comments; put `-spec` right above its function; keep functions short.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No source text mentions -export grouping, -spec placement or module layout; the only 'spec' substrings in stdlib's module list are inside 'inspect' and 'match specifications', which are unrelated."
+    },
+    {
+      "claim": "Return `{ok, V}` / `{error, Reason}`; use atoms for reasons, not strings.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'{ok' and '{error' appear nowhere in the fetched pages; the stubs render only their titles and the api-reference module lists contain no return-type guidance."
+    },
+    {
+      "claim": "```erlang\n-spec is_valid(binary()) -> boolean().\n```",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The -spec code example cannot be checked against these sources: the stub pages render no code, and the api-reference module lists contain no function signatures or examples."
+    },
+    {
+      "claim": "Naming a local variable like a macro or atom (e.g. `State` vs `state`) confuses readers and tools.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source mentions variables, macros or naming confusion; the fetched text of both URLs is just the page title."
+    },
+    {
+      "claim": "Review one module against the list and rename the worst offender.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This self-check instruction is reader guidance, not documented Erlang behaviour, and nothing in the fetched sources covers it."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the goal sentence and all five convention bullets (snake_case atoms/functions/modules, CamelCase variables and _Name, flat-namespace module prefixes with role-named behaviours, is_valid/1 and x_to_y/1 naming, one-module-per-concern layout with -export grouping and -spec placement, {ok, V}/{error, Reason} returns with atom reasons), plus the -spec code example, the State-vs-state gotcha and the self-check; both listed sources were fetched fresh with the checker's own fetcher (HTTP 200) and are ExDoc meta-refresh stub pages whose only renderable text is the page title, so they cover none of the claims.",
+  "verdict": "fail",
+  "suggested_edits": "The sources do not fit this skill: www.erlang.org/doc/apps/stdlib/ and /doc/apps/tools/ are ExDoc index stubs (empty <body>, meta-refresh to api-reference.html) whose only fetchable text is the page title, and even the api-reference pages behind them are bare module-name lists - neither states any naming or layout convention, so every claim is unsourced. A fix PR should point sources at pages that actually document Erlang naming rules - the Erlang Reference Manual sections on variables (must start with an uppercase letter or underscore) and atoms (lowercase), the OTP Design Principles, and a recognised Erlang style guide for is_valid/x_to_y naming, {ok, V}/{error, Reason} returns, module prefixes and -export/-spec layout - and keep the stdlib/tools pages, or specific module pages such as gen_server or io_lib, only as illustrative examples of the resulting names.",
+  "attestation_sha256": "819a6867201e05965aab75f98c8230346fbe61706ab631b9b2d875f6dd10e52a"
+}

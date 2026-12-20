@@ -1,0 +1,141 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cloud-infrastructure-engineering.site-reliability-engineering.incident-closure-criteria",
+    "version": "2",
+    "sha256": "5db5b4fe6573e5174fe9be92401f1ba97297a08d75dd134e93e94fa47715c7c1"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-11-30",
+  "sources": [
+    {
+      "url": "https://sre.google/workbook/incident-response/",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "11894e848cfccc52f073e998815027e7ea56915ca3e16d53df20eb7d28ab7184"
+    },
+    {
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "7f50d2472877739e24f2bb31de56d68ca46521463232ce58125fc2d4ea8583cb"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "User impact stopped (rollback, failover, traffic shift), cause may be unknown",
+      "verdict": "confirmed",
+      "source_url": "https://sre.google/workbook/incident-response/",
+      "evidence_quote": "google always aims to first stop the impact of an incident, and then find the root cause",
+      "note": "The workbook also names rollback as a generic mitigation ('responders could roll back a recent release when an outage is correlated with the release cycle'), but never uses the words 'failover' or 'traffic shift'."
+    },
+    {
+      "claim": "Systems stable, no ongoing impact, temporary mitigations understood",
+      "verdict": "confirmed",
+      "source_url": "https://sre.google/workbook/incident-response/",
+      "evidence_quote": "resolving an incident means mitigating the impact and/or restoring the service to its previous condition",
+      "note": "The quote covers the definitional core (systems stable, no ongoing impact); no listed source states the 'temporary mitigations understood' element of the Resolved row."
+    },
+    {
+      "claim": "Follow-ups captured, postmortem scheduled/owner assigned, comms complete",
+      "verdict": "confirmed",
+      "source_url": "https://sre.google/workbook/incident-response/",
+      "evidence_quote": "before closing out the incident, the ic assigned the postmortem analysis to the sre team on-call for the service",
+      "note": "The same case study's postmortem 'contained 28 action items' and the chapter warns to 'call off the response' once resolved, covering the follow-ups and comms elements of the Closed row."
+    },
+    {
+      "claim": "SLIs back within SLO for a monitoring period (for example 30-60 minutes for SEV1/2) with normal traffic.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SLI and SLO appear on the workbook page only in its table of contents; no listed source mentions a monitoring period, 30-60 minutes, SEV1/2 timing or normal traffic as closure criteria, and the archived successors of the dead PagerDuty URL do not cover it either."
+    },
+    {
+      "claim": "No alerts firing related to the incident; error budget burn back to normal.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither sre.google chapter states alert-clearing or error budget burn as closure criteria ('error budget' appears only in the workbook's table of contents); the archived successors of the dead PagerDuty URL mention neither."
+    },
+    {
+      "claim": "Temporary mitigations documented (who must undo the failover/flag/scale-up and when).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The workbook only says to 'keep a working record of debugging and mitigation as you go'; no listed source requires documenting who must undo a failover/flag/scale-up and when, and the PagerDuty successors contain no undo or revert step."
+    },
+    {
+      "claim": "Data integrity verified if data could be affected (reconciliation done or scheduled).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions data integrity verification or reconciliation at closure; 'data integrity' appears only as an SRE book chapter title in the managing-incidents table of contents."
+    },
+    {
+      "claim": "Customer-facing status page updated to resolved.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed PagerDuty URL returns 404 to both fetchers, so the claim is gated; its live successor docs.pagerduty.com/ops-guides/incident-response-guide/after-an-incident (fetched 200 today) has the customer liaison 'update our status page with the external message once it is available'."
+    },
+    {
+      "claim": "IC announces resolution in the incident and announcement channels with summary: impact window, user impact, mitigation, next steps.",
+      "verdict": "confirmed",
+      "source_url": "https://sre.google/workbook/incident-response/",
+      "evidence_quote": "if you forget to call off the response once the issue has been mitigated or resolved, people will assume the incident is ongoing",
+      "note": "The chapter's case study also shows the IC declaring the incident complete in the response channels; no listed source enumerates the four summary fields (impact window, user impact, mitigation, next steps)."
+    },
+    {
+      "claim": "tickets with owners for cleanup and action items; postmortem owner and due date (SEV1/2 within 5 business days is common)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The figure comes from the dead listed PagerDuty URL: its live successor postmortem-process (fetched 200 today) says the meeting 'should be scheduled within 3 calendar days for a sev-1 and 5 business days for a sev-2', so the blanket SEV1/2-within-5-business-days phrasing also overstates SEV-1; the workbook confirms the postmortem owner is assigned before closing."
+    },
+    {
+      "claim": "Release responders explicitly; record end time in the timeline.",
+      "verdict": "confirmed",
+      "source_url": "https://sre.google/workbook/incident-response/",
+      "evidence_quote": "once validation was complete, the ic shut off the conference call and slack channel and declared the incident complete",
+      "note": "The quote covers the explicit release and declaration of completion; the page's scribe role 'captures actions, owners, and timestamps', but no listed source literally requires recording the end time in a timeline."
+    },
+    {
+      "claim": "Archive the channel after the postmortem is published.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither live source mentions archiving; the workbook shows the IC 'shut off the conference call and slack channel' at completion, and the archived and live successors of the dead PagerDuty URL contain no archiving step."
+    },
+    {
+      "claim": "Declaring resolved too early, then reopening: prefer a monitoring period.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither chapter discusses premature resolution or reopening; the book chapter prefers declaring incidents early ('it is better to declare an incident early'), and no listed source mentions a monitoring period."
+    },
+    {
+      "claim": "Leaving mitigations in place forever (stuck failovers, disabled features).\n- Forgetting comms to customers/support.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source warns about mitigations left in place forever or forgotten comms to customers/support; the workbook warns generic mitigations 'are blunt instruments and may cause other disruptions' and to 'call off the response' once resolved, which is adjacent but different."
+    },
+    {
+      "claim": "Incident record has mitigated/resolved/closed timestamps, owner-assigned follow-ups and a scheduled postmortem.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The dead listed URL's live successor postmortem-process (fetched 200 today) covers most elements: the owner creates follow-up JIRA tickets, schedules the postmortem meeting, and the timeline 'should include important changes in status/impact'; the three-state timestamp terminology is the skill's own."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the three Stages definitions, all five exit criteria of the resolve checklist (including the 30-60 minute monitoring period and SEV1/2 numbers), all four numbered closing steps (including the 5 business days postmortem figure), all three pitfalls and the Verify checklist line - excluding only the Goal sentence and frontmatter description, which are the skill's own framing rather than claims about documented behaviour; each claim was then searched for in the full text of the two fetchable listed sources (the sre.google workbook and book chapters, both fetched 200 today with the checker's wavefront-attest/1 fetcher), while the third listed source https://response.pagerduty.com/after/post_incident_process/ returns 404 Not Found to both the web fetch tool and the checker's fetcher and has no Wayback Machine capture of that exact path, so it is omitted from sources here, its claims are gated, and the Wayback-archived real PagerDuty pages (after_an_incident, post_mortem_process) and their live successors on docs.pagerduty.com were read to decide which claims that dead source was meant to cover.",
+  "verdict": "fail",
+  "suggested_edits": "The cited PagerDuty source is a dead link that never existed: https://response.pagerduty.com/after/post_incident_process/ returns 404 Not Found to both the web fetch tool and the checker's wavefront-attest/1 fetcher, the Wayback Machine has no capture of that exact path (the real pages were response.pagerduty.com/after/after_an_incident/ and /after/post_mortem_process/), and the whole response.pagerduty.com site now redirects to docs.pagerduty.com. Replace it with the live successors, both fetched 200 today with the checker's fetcher: https://docs.pagerduty.com/ops-guides/incident-response-guide/postmortem-process, which states 'for every major incident (sev-2/1), we need to follow up with a postmortem', has the IC designate the postmortem owner, has the owner create follow-up JIRA tickets and schedule the postmortem meeting, and wants a timeline that 'should include important changes in status/impact'; and https://docs.pagerduty.com/ops-guides/incident-response-guide/after-an-incident, where the customer liaison follows postmortem progress and will 'update our status page with the external message once it is available'. That fixes the gated status-page, follow-up and postmortem-scheduling claims, but note the current text says the meeting 'should be scheduled within 3 calendar days for a sev-1 and 5 business days for a sev-2', so the skill's blanket '(SEV1/2 within 5 business days is common)' overstates SEV-1 and should be reworded to match. The remaining exit criteria and pitfalls - the 30-60 minute monitoring period with normal traffic, SLIs back within SLO, no alerts firing, error budget burn back to normal, documented undo of failover/flag/scale-up mitigations, data integrity reconciliation, channel archiving after postmortem publication, premature-resolution/reopening risk, and mitigations left in place forever - are covered by no listed source and by neither PagerDuty successor even after the fix (the two sre.google chapters fetched 200 contain none of them), so source them from an SLO/monitoring or incident-runbook page or trim them. Keep both sre.google sources: the workbook chapter supports the stage definitions, resolution announcements, releasing responders and the IC declaring completion.",
+  "attestation_sha256": "01d8ed4fc629b44d9306dfe4f10e341829d222a3fda1c8fbf9e72b0ac0c8fac1"
+}

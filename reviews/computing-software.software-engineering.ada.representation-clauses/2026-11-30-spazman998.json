@@ -1,0 +1,86 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.ada.representation-clauses",
+    "version": "2",
+    "sha256": "4c7c2a27c3eb19de2622af637a7473c3a966cd8b48183627616e18deaf69afc7"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-11-30",
+  "sources": [
+    {
+      "url": "https://learn.adacore.com/courses/Ada_For_The_Embedded_C_Developer/",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "7dbb6ce915932bcafa438b0cd97ee2e1d5f6e56b24981bfef25c2b2b6cf1f803"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Control layout with Size, Alignment, record representation clauses (at/range), enumeration representation and bit order.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Scope statement over standard Ada features (Size, Alignment, at/range, enumeration representation, bit order). No listed page states it: the reachable course URL is a table of contents, and the standards page timed out on every fetch attempt (urllib, curl, web fetch tool). An archived snapshot of the standards page shows an index of ARM links, so the ARM clauses should be cited directly."
+    },
+    {
+      "claim": "type Reg is record A : Boolean; N : Natural range 0 .. 15; end record;",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Example record type declaration, standard Ada (ARM material); no listed page states it. The reachable course page is a table of contents (chapter titles only), and https://www.ada-auth.org/standards/ timed out on every fetch attempt, so the Ada Reference Manual could not be read."
+    },
+    {
+      "claim": "for Reg use record\n   A at 0 range 0 .. 0;\n   N at 0 range 1 .. 4;\nend record;",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Record representation clause placing components at bit ranges (ARM 13.5.1 syntax). No listed page states it: the course page is a TOC and the standards page timed out on every fetch attempt. The course's chapter 4 (linked from that TOC, not itself a listed source) shows this exact at/range form (b1 at 0 range 0 .. 0)."
+    },
+    {
+      "claim": "for Reg'Size use 8;\nfor Color use (Red => 1, Green => 2, Blue => 4);",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Size attribute definition clause (ARM 13.3) and enumeration representation clause (ARM 13.4). No listed page states it: the course page is a TOC and the standards page timed out on every fetch attempt. The course's chapter 4 documents the Size aspect (size => 16 in register overlays) but not enumeration representation values."
+    },
+    {
+      "claim": "`pragma Pack` / `Bit_Order` and `Scalar_Storage_Order` (GNAT) select endianness.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Partly GNAT-specific, and GNAT documentation is not among the listed sources. The reachable course page (TOC) says nothing; its chapter 4 describes Pack as optimizing for size (not endianness) and covers the Bit_Order aspect (high_order_first/low_order_first) but not Scalar_Storage_Order or endianness. The standards page timed out on every fetch attempt."
+    },
+    {
+      "claim": "Compiler rejects overlapping or out-of-range components.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Ada legality rule; the only listed source that could cover it is the standards page, which timed out on every fetch attempt, and the reachable course page is a TOC stating nothing. The GNAT Reference Manual (not a listed source) says 'As required by the Ada RM, if a representation clause is not accepted, then it must be rejected as illegal by the compiler.'"
+    },
+    {
+      "claim": "Check with `-gnatR` to print the final layout.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "GNAT compiler switch; no listed source covers it (the course page is a TOC with no switch text; GNAT docs are not listed). The GNAT Reference Manual (not listed) says GNAT provides the option -gnatR to output information on the actual representations chosen, in a format similar to source representation clauses."
+    },
+    {
+      "claim": "Compile with `-gnatR2` and verify bit positions.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "GNAT compiler switch; no listed source covers it (the course page is a TOC; GNAT docs are not listed). GCC's GNAT User's Guide lists -gnatR with numeric variants -gnatR[0|1|2|3|4] that output representation information for declared types, objects and subprograms."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the frontmatter description's scope statement (Size, Alignment, at/range, enumeration representation, bit order), every construct and number in the code example (the record type declaration with range 0 .. 15, the record representation clause placing A at 0 range 0 .. 0 and N at 0 range 1 .. 4, Size use 8, the enumeration mapping Red => 1, Green => 2, Blue => 4), the endianness mechanisms (pragma Pack, Bit_Order, Scalar_Storage_Order), the compiler-rejection behaviour and the two GNAT flags -gnatR and -gnatR2 - covering every command, flag, setting, number and behaviour; of the two listed sources, https://www.ada-auth.org/standards/ timed out on every fetch attempt (urllib, curl and the web fetch tool) so it could not be read or listed and its claims are gated, and the reachable https://learn.adacore.com/courses/Ada_For_The_Embedded_C_Developer/ is a course table of contents whose only relevant text is the chapter titles 'Representation Clauses' and 'Size Aspect and Attribute', so no claim is stated by any page I could fetch.",
+  "verdict": "fail",
+  "suggested_edits": "Neither listed source states any claim: the learn.adacore.com URL is the course table of contents (chapter titles only), and the ada-auth.org standards page timed out on every fetch attempt from this machine (an archived snapshot confirms it is an index of Ada Reference Manual links, not documentation itself). Cite the pages that document the material: the course chapter https://learn.adacore.com/courses/Ada_For_The_Embedded_C_Developer/chapters/04_Embedded.html (Representation Clauses section: record representation clauses with at/range, the Pack aspect, the Bit_Order aspect with high_order_first/low_order_first options; Size Aspect and Attribute section), the Ada Reference Manual clauses 13.3 (Size and Alignment attributes), 13.4 (enumeration representation), 13.5.1 (record representation clauses and their legality rules, which cover overlapping or out-of-range components) and 13.5.3 (Bit_Order) from an ARM copy linked at ada-auth.org, and the GNAT User's Guide / GNAT Reference Manual for -gnatR, -gnatR2 and Scalar_Storage_Order - e.g. the GCC-hosted https://gcc.gnu.org/onlinedocs/gnat_ugn/Alphabetical-List-of-All-Switches.html, which is reachable from this machine and lists -gnatR[0|1|2|3|4] as outputting representation information for declared types, objects and subprograms, and https://docs.adacore.com/gnat_rm-docs/html/gnat_rm/gnat_rm/representation_clauses_and_pragmas.html ('Determining the Representations chosen by GNAT'). Also reconsider 'pragma Pack ... select endianness': the course describes Pack as optimizing for size (not endianness); endianness is selected by Scalar_Storage_Order, with Bit_Order selecting the bit-numbering interpretation used by at/range clauses.",
+  "attestation_sha256": "455bf70a4cfc1e4c82d39e060e02919ef234e80db8822dc78920a6bd3c767909"
+}

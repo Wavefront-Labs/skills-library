@@ -1,0 +1,128 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.game-programming.gameplay-programming.achievements-and-stats-integration",
+    "version": "2",
+    "sha256": "c6d0f4ae53b019c270b0683790f0a6bd810c81222e75df618f16a08e00a3a0ac"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-11-30",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/gaming/gdk/_content/gc/live/features/player-data/achievements/live-achievements-nav",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "03bb36224c9f8cf623d18e9fad1d74997f3bc6d29927391bd71da15f16311101"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Integrate achievements and stats across Steam, Xbox and PlayStation: a platform-neutral achievement layer, offline queuing, progress stats and cert rules.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Scope claim across three platforms. The only fetchable listed source, the Xbox achievements contents page, never states this scope; the Steamworks source 403s every fetcher, and no PlayStation source is listed at all."
+    },
+    {
+      "claim": "stats and achievements are defined in the Steamworks partner site.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Steamworks achievements page returns 403 Forbidden to the checker's wavefront-attest/1 fetcher, to the web fetch tool and to a browser User-Agent, so its text is unreadable here and the claim is gated on a blocked source."
+    },
+    {
+      "claim": "Call\n  `SteamUserStats()->SetAchievement(\"ACH_X\")` then `StoreStats()`; progress popups via\n  `IndicateAchievementProgress`.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "All three Steamworks API names (SetAchievement, StoreStats, IndicateAchievementProgress) are documented only on the blocked partner.steamgames.com domain, which 403s every fetcher; no fetchable listed or unlisted source covers them."
+    },
+    {
+      "claim": "Stats are typed (INT, FLOAT, AVGRATE) and validated server-side\n  against max change.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The INT/FLOAT/AVGRATE stat types and the server-side validation against max change are Steamworks-only details; the only source that could cover them (partner.steamgames.com) 403s every fetcher, so the claim is gated."
+    },
+    {
+      "claim": "In recent SDKs current stats load automatically at init.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SDK-version behaviour of Steam stats loading at init; only the blocked partner.steamgames.com source could cover it (403 to every fetcher), so gated."
+    },
+    {
+      "claim": "**Xbox (GDK):** event-based achievements driven by stats events sent through the Events API, or",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'events api' and 'stats event' have 0 hits on the listed contents page, which says only that the event-based achievements service is 'based on telemetry and user statistics'; even the unlisted eb-vs-tm page (fetched today, 200) describes the model as driven 'by simply sending in-game telemetry events' and never uses the term Events API."
+    },
+    {
+      "claim": "title-managed achievements updated with `XblAchievementsUpdateAchievementAsync` (percentage).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'xblachievementsupdateachievementasync' and 'percentage' have 0 hits on the listed contents page. The unlisted how-to page (fetched today, 200) documents unlocking 'by calling the xblachievementsupdateachievementasync api' and 'set percentcomplete to 100', so the claim looks accurate but needs that page as a source."
+    },
+    {
+      "claim": "**PlayStation:** trophies via the trophy pack; unlock calls are asynchronous.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No PlayStation source is listed: the fetchable Xbox contents page never mentions playstation, trophies or trophy packs, so this claim is covered by no listed source."
+    },
+    {
+      "claim": "Persist unlocked/progress state in the save file too and re-send on startup",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Save-file persistence guidance; no listed source covers it. For Xbox title-managed achievements the unlisted how-to states offline unlock requests are 'queued locally on the user's device' and sent automatically with no game action required, which reduces the need for title-side re-send there."
+    },
+    {
+      "claim": "platform calls fail\n  offline and some platforms rate-limit stat writes (batch, flush on checkpoints, not every frame).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by the listed contents page. The unlisted XblAchievementsUpdateAchievementAsync reference (fetched today, 200) says the API 'will work even when offline on pc and xbox one' with system-posted updates, so the blanket offline-failure claim does not hold for Xbox title-managed achievements, though no listed source contradicts it."
+    },
+    {
+      "claim": "Never unlock from cheat or debug modes in shipping branches; gate the backend on a flag.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cheat/debug-mode gating is practitioner and cert guidance; no listed source states it, and the Steam partner site that might cover cert rules is blocked."
+    },
+    {
+      "claim": "Retroactive unlock: when adding achievements in a patch, evaluate them from save data at load.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Retroactive unlock from save data is patch-design guidance; no listed source states it."
+    },
+    {
+      "claim": "Steam: reset with `ResetAllStats(true)` in a dev build and replay a run.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ResetAllStats is a Steamworks API documented only on the blocked partner.steamgames.com domain (403 to every fetcher); no fetchable source covers it, so gated."
+    },
+    {
+      "claim": "Pull the network mid-session, unlock, reconnect: unlock arrives.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Reconnect test expectation; no listed source covers it. The unlisted title-managed how-to independently describes offline unlock requests being queued locally and automatically sent when connectivity is re-established, supporting the expectation for Xbox."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the frontmatter description's Steam/Xbox/PlayStation scope with offline queuing, every Steam statement (stats and achievements defined in the Steamworks partner site, SteamUserStats()->SetAchievement then StoreStats, IndicateAchievementProgress progress popups, INT/FLOAT/AVGRATE typing validated server-side, current stats loading automatically at init, and the ResetAllStats(true) dev-build reset), both halves of the Xbox bullet (event-based achievements driven by stats events sent through the Events API, and title-managed achievements updated with XblAchievementsUpdateAchievementAsync for percentage), the PlayStation asynchronous trophy unlock, all four Robustness statements (save-file persistence and re-send, platform calls failing offline with rate-limited stat writes, cheat/debug-mode gating, retroactive unlock) and both Verify steps - excluding only the skill's own C++ interface and design prose (the Goal, tracker and id-mapping sentences), which claim nothing about documented platform behaviour, so every command, API name, type, number and behaviour is covered; I fetched both listed sources with the web fetch tool and with the checker's own wavefront-attest/1 fetcher, and partner.steamgames.com/doc/features/achievements returns 403 Forbidden to both fetchers and to a browser User-Agent, so it cannot be listed in sources where it would fail check --refetch and its five claims are gated on that basis, while the Microsoft Learn achievements URL fetches 200 (redirecting to the gdk-2610 services page) and is the only listed source in the attestation, but it is a contents page whose article text never mentions the Events API, stats events, XblAchievementsUpdateAchievementAsync, percentages, offline behaviour, rate limits or PlayStation, which is why every remaining claim is unverifiable.",
+  "verdict": "fail",
+  "attestation_sha256": "c8b23338ebdb955afe9c2e33ffae0f54fa35b7bfb476ed043ca031ad512be304",
+  "suggested_edits": "Nothing is contradicted, but no claim is checkable against a readable listed source, so the review fails on gated and unverifiable material. Replace the Xbox contents-page source with pages that document the claims, all fetched 200 today with the checker's fetcher: the event-based vs title-managed page (https://learn.microsoft.com/en-us/gaming/gdk/docs/services/player-data/achievements/live-achievements-eb-vs-tm?view=gdk-2610) for the event-based model, which it describes as driving user stats and achievements 'by simply sending in-game telemetry events' (it never uses the term Events API, so reword the skill accordingly or cite an events-writing page), and the title-managed how-to (https://learn.microsoft.com/en-us/gaming/gdk/docs/services/player-data/achievements/title-managed/how-to/live-how-to-update-achievements?view=gdk-2610) plus the flat-C API reference (https://learn.microsoft.com/en-us/gaming/gdk/docs/reference/live/xsapi-c/achievements_c/functions/xblachievementsupdateachievementasync?view=gdk-2610) for XblAchievementsUpdateAchievementAsync, which unlocks achievements with percentComplete set to 100, accepts 1-100 as uint32_t progress, and queues offline updates to be posted by the system on reconnection. Two factual points to fix while at it: the how-to states offline unlock requests are queued locally on the device and sent automatically with no game action required, and the API reference says the API 'will work even when offline on pc and xbox one', so the skill's blanket 'platform calls fail offline' overstates the Xbox case and the save-file re-send advice should be framed as a fallback; and the PlayStation bullet needs a PlayStation trophies source, since no listed source mentions PlayStation at all. The Steam claims stay machine-unverifiable either way: partner.steamgames.com returns 403 Forbidden to the checker's wavefront-attest/1 User-Agent, to the web fetch tool and to a browser User-Agent, so evidence quotes from it can never pass check --refetch - keep it as a source for human verification only, or note the limitation in the skill."
+}

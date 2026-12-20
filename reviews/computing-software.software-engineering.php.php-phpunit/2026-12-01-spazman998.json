@@ -1,0 +1,92 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.php.php-phpunit",
+    "version": "2",
+    "sha256": "5c9fd31f60087c38779c0af7bc2111d5afffa5b99cef041b31e3fca749942c45"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://www.php.net/manual/en/",
+      "fetched_at": "2026-12-01T09:30:00Z",
+      "http_status": 200,
+      "content_sha256": "2e4aff09cdc454db380eac64b0ab0b4366b1152f01d4797ffcea27a47ec1b630"
+    },
+    {
+      "url": "https://www.php-fig.org/psr/",
+      "fetched_at": "2026-12-01T09:30:00Z",
+      "http_status": 200,
+      "content_sha256": "2bd051ce64156a758b709bd558f55f66e596d063bc5605372ff892bc9397cfcc"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Write PHPUnit tests with attributes, data providers and exception assertions.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope. 'phpunit' appears in neither listed source: php.net/manual/en/ is the PHP language manual's table of contents (chapter titles only) and php-fig.org/psr/ is the PSR status index (PSR numbers, titles, maintainers); PHPUnit is a third-party tool whose documentation lives at docs.phpunit.de, which is not a listed source."
+    },
+    {
+      "claim": "final class FooTest extends TestCase { public function testX(): void { $this->assertSame(3, add(1,2)); } }",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The test-class skeleton - final class extending PHPUnit's TestCase, void test method, assertSame(3, add(1,2)) with the 3/1/2 numbers - is covered by no listed source: 'testcase', 'assertsame', 'final', 'void' and 'test' occur nowhere in the php.net manual TOC or the PSR index; the only related TOC text is the chapter title 'Classes and Objects'."
+    },
+    {
+      "claim": "add(1,2)); } }`; run `vendor/bin/phpunit`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This bullet's run command, vendor/bin/phpunit (the Composer-installed binary), appears in no listed source: 'phpunit' and 'vendor' occur nowhere on either page, and the php.net TOC's only Composer text is the chapter title 'Introduction to Composer'."
+    },
+    {
+      "claim": "Data providers: `#[DataProvider('cases')]` static method (PHPUnit 10+ attributes replace annotations)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The #[DataProvider('cases')] attribute, the static-method requirement, the PHPUnit 10+ version number and the attributes-replace-annotations migration claim are PHPUnit API and history: 'dataprovider', 'annotations', 'static' and no PHPUnit version appear in either source; the php.net TOC's 'Attributes' entries are chapter titles for PHP's general attribute syntax."
+    },
+    {
+      "claim": "annotations); `expectException(Foo::class)` before the call",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "expectException(Foo::class) and the requirement to call it before the code under test are PHPUnit assertion API: 'expectexception' and '::class' occur in neither the php.net manual TOC nor the PSR index, and neither page discusses tests or assertions."
+    },
+    {
+      "claim": "`phpunit.xml` config: bootstrap `vendor/autoload.php`, `failOnWarning`, `failOnRisky`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "phpunit.xml with its bootstrap, failOnWarning and failOnRisky settings is documented only in PHPUnit's own manual: 'phpunit.xml', 'bootstrap', 'failonwarning' and 'failonrisky' appear in neither listed source; the PSR index mentions autoloading only as the PSR-0/PSR-4 titles 'Autoloading Standard' and never mentions vendor/autoload.php."
+    },
+    {
+      "claim": "Prefer `assertSame` over `assertEquals` (loose)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The preference for assertSame over assertEquals and the loose-comparison rationale are PHPUnit assertion semantics: 'assertsame', 'assertequals' and 'loose' occur in neither the php.net manual TOC nor the PSR index."
+    },
+    {
+      "claim": "Verify: `--coverage-text` with Xdebug or PCOV",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "--coverage-text and the Xdebug/PCOV drivers are PHPUnit CLI and code-coverage features: 'coverage', 'xdebug' and 'pcov' appear in neither listed source; the php.net TOC does not even carry an Xdebug chapter title on this page."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the frontmatter description, the whole first bullet (the final test class extending TestCase, the void test method, the assertSame(3, add(1,2)) numbers, and the vendor/bin/phpunit run command), the data-provider bullet (the #[DataProvider('cases')] attribute, the static-method requirement, the PHPUnit 10+ version number and the attributes-replace-annotations claim), expectException(Foo::class) before the call, the phpunit.xml bullet (bootstrap vendor/autoload.php, failOnWarning, failOnRisky), the assertSame-over-equals preference with its loose rationale, and the Verify line (--coverage-text with Xdebug or PCOV) - covering every command, flag, setting, number and behaviour in the file; I fetched both listed sources and searched their full text for every element.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but nothing can be verified either, so the review fails: both listed sources are topically unrelated index pages. https://www.php.net/manual/en/ is the PHP language manual's table of contents (chapter titles only, no content) and https://www.php-fig.org/psr/ is the PSR status index (PSR numbers, titles and maintainers); between them the words phpunit, TestCase, assertSame, DataProvider, expectException, phpunit.xml, failOnWarning, failOnRisky, coverage, Xdebug, PCOV and vendor/autoload.php occur zero times. Add PHPUnit's own manual to sources - I fetched these with the checker's user agent and they cover the claims: https://docs.phpunit.de/en/10.5/writing-tests-for-phpunit.html (TestCase, assertSame, #[DataProvider], expectException, final test classes), https://docs.phpunit.de/en/10.5/configuration.html (phpunit.xml bootstrap, failOnWarning, failOnRisky) and https://docs.phpunit.de/en/10.5/code-coverage.html (Xdebug and PCOV drivers). If php.net and php-fig are meant to back PHP-language syntax or coding standards, cite deep pages (e.g. https://www.php.net/manual/en/language.oop5.final.php, https://www.php.net/manual/en/language.attributes.php, https://www.php-fig.org/psr/psr-4/) rather than the TOC and index roots, or drop them from sources.",
+  "attestation_sha256": "a64ff80fd0cfcd69a801ab56ece60f52fcbea3ea96f71c240835efba296333ba"
+}

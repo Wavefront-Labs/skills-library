@@ -1,0 +1,141 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.qa-testing-engineering.test-automation.suite-distribution-and-runtime-audit",
+    "version": "2",
+    "sha256": "012b2b043bfa73059978becf2c3bbee3c2537d253719d1339f905040eecce8fe"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://www.istqb.org/certifications/certified-tester-foundation-level",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "e507dc467cfcddca3238597a48636af694244d49a7de8356c858d9fbcda87033"
+    },
+    {
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "5b3a505139d6f48afaa9b90755e0c074d9985b99d8029bf7359f04f735c0359d"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "**Goal:** measure the actual shape of the suite (not the diagram on the wiki), and find where time and flakiness go.",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "evidence_quote": "It's a great visual metaphor telling you to think about different layers of testing. It also tells you how much testing to do on each layer.",
+      "note": "The article is precisely about the suite's shape by layer and where time and flakiness go: end-to-end tests 'are notoriously flaky' and 'run pretty slowly', though it prescribes no measuring procedure or audit table."
+    },
+    {
+      "claim": "Classify tests by layer: directory convention (`tests/unit`, `tests/integration`, `e2e/`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'tests/unit', 'tests/integration' and 'e2e/' have 0 hits in every fetched page; the article groups tests by layer name (unit, integration, contract, UI, end-to-end), never by directory convention."
+    },
+    {
+      "claim": "markers/tags (`@pytest.mark.integration`, JUnit `@Tag`), or project (Playwright projects)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'pytest', 'playwright' and '@tag' have 0 hits ('tag' occurs only inside 'tagname', 'advantage' and 'stages'); the only JUnit text is 'we're writing the unit tests using junit, the de-facto standard testing framework for java' - no marker or project mechanism."
+    },
+    {
+      "claim": "Pull per-test durations and outcomes from JUnit XML across the last N CI runs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'xml' and 'duration' have 0 hits in the article; no listed source describes JUnit XML reports or per-test timing data, and the ISTQB page is a syllabus outline with no such content."
+    },
+    {
+      "claim": "(`pytest --durations=50`, `--junitxml`, Jest `--json`, Playwright JSON reporter)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "pytest, Jest and Playwright flags have 0 hits in every fetched page; the article's tool list names junit, mockito, wiremock, pact, selenium, rest-assured and nightwatch only."
+    },
+    {
+      "claim": "t[layer][0] += 1; t[layer][1] += float(tc.get('time', 0))",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The snippet's assumption that JUnit XML testcase elements carry 'classname' and 'time' attributes is stated by no listed source ('xml' has 0 hits in the article)."
+    },
+    {
+      "claim": "Count and runtime per layer; ice-cream cone if E2E count or time dominates.",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "evidence_quote": "Watch out that you don't end up with a test ice-cream cone that will be a nightmare to maintain and takes way too long to run.",
+      "note": "The article ties the cone to having too many high-level tests - the pyramid wants 'very few high-level tests that test your application from end to end' - and to suites that take 'way too long to run'."
+    },
+    {
+      "claim": "Top 20 slowest tests: sleeps, repeated logins, unneeded UI setup",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'sleep' and 'slowest' have 0 hits and no top-N is given anywhere; the only 'login' is a user.login() call in a code example, and the article attributes e2e slowness to driving the user interface without naming these causes."
+    },
+    {
+      "claim": "unneeded UI setup (use API setup)",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "evidence_quote": "Avoiding a graphical user interface when testing your application can be a good idea to come up with tests that are less flaky than full end-to-end tests",
+      "note": "From the REST API end-to-end test section: testing beneath the GUI is less flaky and comes in handy 'when testing through the web interface of your application is particularly hard'; the word 'setup' is never used, but skipping the UI in favour of the API is the same trade-off."
+    },
+    {
+      "claim": "Flake rate per layer from retry data.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'retry' and 'retries' have 0 hits; the article calls end-to-end tests 'notoriously flaky' and lists flakiness causes, but no source mentions retry data or computing a flake rate."
+    },
+    {
+      "claim": "Redundancy: E2E tests that re-check rules already covered by unit tests (compare test names and requirement tags).",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "evidence_quote": "There's no need to repeat these tests on a higher level.",
+      "note": "Preceded by 'you have lots of lower levels in your test pyramid where you already tested all sorts of edge cases and integrations with other parts of the system'; the Avoid Test Duplication section warns against 'duplicating tests throughout the different layers of the pyramid', but no test-name/requirement-tag comparison method appears."
+    },
+    {
+      "claim": "Wall-clock vs total CPU time: parallelism efficiency.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'parallel' and 'cpu' have 0 hits in every fetched page."
+    },
+    {
+      "claim": "PR pipeline under 10 minutes, E2E under 10% of test count, no test over 60 s without justification.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three numbers appears in any source ('10 minutes', '60' and 'quarter' have 0 hits); the article only says 'a good build pipeline tells you that you messed up as quick as possible' and to put the fast running tests in the earlier stages, with no numeric target."
+    },
+    {
+      "claim": "Push down redundant E2E checks; delete tests with no unique value.",
+      "verdict": "confirmed",
+      "source_url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "evidence_quote": "Push your tests as far down the test pyramid as you can",
+      "note": "One of the article's two rules of thumb; it also states 'I delete high-level tests that are already covered on a lower level (given they don't provide extra value)' and 'you should aim to reduce the number of end-to-end tests to a bare minimum'."
+    },
+    {
+      "claim": "An audit table of count, runtime and flake rate per layer exists, with dated targets, and re-running it a quarter later shows movement.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check instruction; no listed source describes audit tables, dated targets or re-running an audit a quarter later."
+    }
+  ],
+  "coverage": "I took every concrete claim in the skill body - the goal sentence, both Collect bullets split into the directory-convention, marker/project, JUnit-XML durations and pytest/Jest/Playwright flag claims, the code line that reads a testcase's time attribute, all five Analyse bullets (ice-cream cone, slow-test causes and API setup, flake rate from retry data, redundancy, wall-clock vs CPU), the numeric target line, the push-down/delete sentence and the Verify self-check (the frontmatter description restates the same facts and was not counted twice) - and checked each against the two listed sources that could be fetched today with the checker's own fetcher, both HTTP 200; the third listed source, the CTAL-TAE page, returns 404 for every fetcher and is left out of sources, so nothing it might cover is confirmable.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the skill's concrete mechanics outrun its sources: the Fowler article, the only listed source with real content, confirms the pyramid-level behaviours (ice-cream cone, pushing tests down, deleting high-level tests already covered lower, API instead of UI) but says nothing about pytest --durations/--junitxml, Jest --json, the Playwright JSON reporter, JUnit XML testcase attributes, retry-based flake rates, wall-clock vs CPU or the 10-minute/10%/60-second/top-20 numbers, while the two ISTQB pages are certification marketing and syllabus outlines with no tool content. A fix PR should bump version, update the dead CTAL-TAE URL (404 today; the certification now lives at istqb.org/certifications/certified-tester-advanced-level-test-automation-engineering-ctal-tae-v2-0/), and add the pytest, Jest, Playwright reporter and JUnit XML format documentation as sources (or trim those specifics to what the pyramid article supports), and either source or soften the numeric targets (PR pipeline under 10 minutes, E2E under 10% of test count, no test over 60 s, top 20 slowest).",
+  "attestation_sha256": "e1e407f99a33ff815d56dfae1513d257fc3c2d7f486711de73893a7285ec447e"
+}

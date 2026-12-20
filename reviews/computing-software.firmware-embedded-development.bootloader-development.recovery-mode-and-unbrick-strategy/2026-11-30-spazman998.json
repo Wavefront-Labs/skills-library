@@ -1,0 +1,177 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.firmware-embedded-development.bootloader-development.recovery-mode-and-unbrick-strategy",
+    "version": "2",
+    "sha256": "c862b9c82f09edfa11faeb4f412edb7d00a2f2255a41e978520a84d50f15ed48"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-11-30",
+  "sources": [
+    {
+      "url": "https://web.archive.org/web/20250804204839id_/https://www.st.com/resource/en/application_note/an2606-introduction-to-system-memory-boot-mode-on-stm32-mcus-stmicroelectronics.pdf",
+      "fetched_at": "2026-11-30",
+      "http_status": 200,
+      "content_sha256": "24e89604bf0e390cc61a6c7d59352054c03f6f32ecd648da31a6a3c258771368"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Design a bootloader's recovery path so a bad update, corrupted slot or user mistake never permanently bricks the device",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope. The listed URL 403s every fetcher (checker UA x4, Firefox UA, web fetch tool), so it is gated. AN2606 Rev 67 (July 2025), read via a Wayback copy of ST's current slug, covers the strap-pin and DFU elements (Table 2 'Bootloader activation patterns', Pattern 1 'Boot0(pin) = 1 and Boot1(pin) = 0'; DFU supported per family), but 'golden' appears zero times in its 509 pages."
+    },
+    {
+      "claim": "most MCUs have a factory-masked\n   bootloader entered via a boot-pin strap (e.g. STM32's BOOT0 pin, or a\n   hold-button combination)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Vendor ROM bootloader entry, gated: the listed URL 403s every fetcher. AN2606 Rev 67 says the bootloader is 'stored in the internal boot ROM (system memory) of STM32 devices, and programmed during production', activated by 'one of the patterns described in Table 2' (Pattern 1: 'Boot0(pin) = 1 and Boot1(pin) = 0'); 'most MCUs' and the hold-button alternative are the skill's own."
+    },
+    {
+      "claim": "that talks UART/USB/I2C and can reprogram flash\n   regardless of what your own bootloader or application did",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Interfaces and flash reprogramming, gated: the listed URL 403s every fetcher. AN2606 Rev 67 says 'Its main task is to download the application program to the internal flash memory through one of the available serial peripherals (such as USART, CAN, USB, I2C, I3C, SPI, FDCAN)', and section 4.4 documents erase/write commands (mass erase via Read protect then Read unprotect commands)."
+    },
+    {
+      "claim": "This is the\n   ultimate fallback and cannot itself be bricked by firmware",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Ultimate-fallback property, gated: the listed URL 403s every fetcher. AN2606 Rev 67 supports the premise by describing the bootloader as 'stored in the internal boot ROM (system memory) of STM32 devices, and programmed during production', which user firmware cannot overwrite; the wording 'cannot itself be bricked by firmware' is the skill's and appears nowhere in the note."
+    },
+    {
+      "claim": "a known-good, rarely-updated image kept\n   in a protected flash region your normal bootloader always falls back to",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Golden-image fallback. AN2606 Rev 67 (read via the Wayback copy; the listed URL 403s every fetcher) is a vendor-bootloader protocol reference - activation patterns, per-family interfaces, erase/write commands - with no user-bootloader fallback slot or protected-region concept: 'golden' and 'fallback' appear zero times in its 509 pages."
+    },
+    {
+      "claim": "the primary application slot fails validation (bad CRC/signature, repeated\n   failed-boot count exceeded)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Validation trigger. No listed source covers slot validation or failed-boot counting: 'CRC' and 'signature' appear zero times in AN2606 Rev 67's 509 pages, and its flash-state material is limited to patterns where banks 'do not contain valid code'; the bad-CRC/signature and failed-boot-count wording is the skill's own."
+    },
+    {
+      "claim": "Must be written once at manufacture and\n   write-protected afterward",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Write-once golden image. No listed source covers manufacture-time write protection of a recovery image: AN2606 Rev 67 documents only the vendor bootloader's own write-protection commands (e.g. 'Unlock write protection' in the U5 command tables) and option-bit boot configuration, never a write-protected user image."
+    },
+    {
+      "claim": "if it's field-updatable by the same path that\n   can corrupt the primary slot, it's not actually a fallback",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Field-updatable golden image caveat. Design guidance stated by no listed source: AN2606 Rev 67 never discusses update paths for a recovery image or the risk that the fallback shares the corruption path of the primary slot; its update material is the bootloader's own flash programming protocol."
+    },
+    {
+      "claim": "a GPIO strap sampled very early in your bootloader (before\n   jumping anywhere)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "GPIO strap entry. No listed source covers a user bootloader's recovery entry: AN2606 Rev 67 documents only the vendor bootloader's activation patterns (Boot0/Boot pins and option bits such as nBoot0, nSWBoot0, BOOT_ADD0/1), never a GPIO sampled by user firmware before jumping to the application."
+    },
+    {
+      "claim": "a magic value in a non-volatile register set by the\n   application before a deliberate reboot-to-recovery",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Non-volatile-register magic value. AN2606 Rev 67 never covers application-set magic values or reboot-to-recovery; its option-byte material configures boot sources (nBoot0, BOOT_ADDx, BFB2), not deliberate recovery requests from application code, and no other source is listed."
+    },
+    {
+      "claim": "a UART break\n   condition held during boot",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "UART break condition. AN2606 Rev 67 synchronises its USART bootloader on a 0x7F byte ('0x7F received on USARTx', section 4.5 bootloader UART baudrate detection), not on a UART break condition; its only 'break' hits are 'Compatibility break on boot sequence' section titles, and no listed source covers break-held-during-boot entry."
+    },
+    {
+      "claim": "in a register that survives reset but not\npower-on, or in flash/EEPROM",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Counter storage. No listed source covers boot-attempt counting: 'counter' appears zero times in AN2606 Rev 67; its register material is option bytes selecting boot sources plus IWDG watchdog behaviour in section 4.8. A register surviving reset but not power-on is a reference-manual topic, absent from every listed source."
+    },
+    {
+      "claim": "application clears it once it proves itself up (e.g. after N seconds running,\nor after a specific \"I'm healthy\" call)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Health signal. No listed source covers the application-side self-proof: AN2606 Rev 67 documents the vendor bootloader's command set, interface detection and startup timing, but no application health handshake, no N-seconds criterion and no counter-clearing protocol."
+    },
+    {
+      "claim": "If the counter exceeds a threshold\nwithout being cleared, the bootloader falls back to recovery automatically",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Threshold fallback. The trial-boot pattern is stated by no listed source: 'trial' and 'fallback' appear zero times in AN2606 Rev 67; its closest behaviour is bootloader execution continuing when banks 'do not contain valid code' (Table 2 patterns), which is empty-flash fallback, not counted failed boots."
+    },
+    {
+      "claim": "Erasing or corrupting the vendor ROM bootloader's entry condition itself\n  (rare, usually requires actively fighting the hardware strap)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Permanent-brick cause, gated: the listed URL 403s every fetcher. AN2606 Rev 67 documents the entry condition itself (Table 2 'Bootloader activation patterns', e.g. 'Boot0(pin) = 1 and Boot1(pin) = 0') and the ROM bootloader 'programmed during production', but never discusses erasing or corrupting it; the rarity and fighting-the-strap assessment is the skill's own."
+    },
+    {
+      "claim": "Setting irreversible protection (RDP level 2, debug-lockout fuses) before\n  the recovery path is proven working",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "RDP level 2, gated: the listed URL 403s every fetcher. AN2606 Rev 67 section 4.1 states 'When readout protection Level2 is activated, the MCU does not boot on system memory, and bootloader cannot be executed' (commands limited to Get, GetID, GetVersion; STM32F74xxx/75xxx excepted), but never calls RDP irreversible ('irreversible', 'one-way': zero hits) and never mentions debug-lockout fuses."
+    },
+    {
+      "claim": "A recovery image that depends on the same clock/pin configuration the bad\n  application left behind",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Inherited peripheral state. AN2606 Rev 67's closest text is about its own detection phase ('keep the RX pins of unused bootloader interfaces (USART_RX, SPI_MOSI, and CAN_RX, if present) at a known (low or high) level... Leaving these pins floating during the detection phase can result in activation of unused interfaces'), not a user recovery image inheriting the bad application's clock/pin state."
+    },
+    {
+      "claim": "The hardware strap/vendor ROM bootloader entry sequence is documented and was tested on a production (not just dev-kit) board.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify item, gated: the listed URL 403s every fetcher. The entry-sequence half is the blocked note's subject - AN2606 Rev 67 gives per-family bootloader activation patterns in Table 2 (e.g. Pattern 1 'Boot0(pin) = 1 and Boot1(pin) = 0') - while the production-versus-dev-kit testing advice is the skill's and appears nowhere in the note."
+    },
+    {
+      "claim": "A golden/recovery image exists, is write-protected after manufacture, and was verified to boot standalone.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify item, practice. No listed source covers the golden/recovery-image criterion: as with the golden-image claims, 'golden' appears zero times in AN2606 Rev 67, which documents the vendor bootloader only and no user-side recovery image booting standalone."
+    },
+    {
+      "claim": "Boot-attempt counting and automatic fallback were tested by deliberately flashing a broken application image.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify item, practice. No listed source covers boot-attempt counting or deliberate broken-image testing: 'counter' appears zero times in AN2606 Rev 67, whose patterns fall back to the bootloader only when flash is empty or invalid, not after counted failed attempts."
+    },
+    {
+      "claim": "Any irreversible protection (RDP2, debug fuses) is enabled only after the full recovery path was proven on that exact hardware revision.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify item, gated: the listed URL 403s every fetcher. AN2606 Rev 67 ties readout protection Level2 to losing the system-memory bootloader (section 4.1) but never uses 'irreversible' or 'one-way' and never mentions debug fuses; RDP2 irreversibility is a reference-manual statement, so no listed source covers the claim as worded."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the frontmatter description, the three layered-recovery behaviours (factory-masked vendor ROM bootloader entered via a boot-pin strap with the STM32 BOOT0 and hold-button examples, talks UART/USB/I2C, reprograms flash regardless of prior firmware, cannot itself be bricked by firmware; the golden image with its protected flash region, validation trigger, write-once-then-protect rule and field-updatable caveat; the forced-recovery entry via GPIO strap, non-volatile-register magic value and UART break), the whole boot-counting paragraph (register surviving reset but not power-on or flash/EEPROM, application clears it after N seconds or an I'm-healthy call, threshold fallback), all three permanent-brick bullets and all four Verify items; the skill contains no commands or flags, so these behaviours, settings and the BOOT0/RDP2 specifics are its entire concrete material. I fetched the only listed source with the checker's own wavefront-attest/1 fetcher and it returned 403 Forbidden on each of four attempts, and also 403 to a Firefox browser user agent (bot-protection HTML) and to the web fetch tool, so it cannot be listed in sources, where it would fail check --refetch; the Wayback Machine holds no snapshot of the exact cited URL (CDX returns none for it, while ST's pre-2023 slug was archived 2021-09-20 and the current slug 2025-08-04), so I read the same application note via the Wayback snapshot of ST's current AN2606 slug - AN2606 Rev 67, July 2025, 509 pages - fetched 200 application/pdf with the attest user agent and listed in sources, text-extracted and searched in full to state in each note what the note does and does not document; since no readable URL is a listed source, the eight claims whose substance AN2606 covers are gated and the remaining thirteen are unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but no claim is checkable against a readable listed source, so the review fails on gated and unverifiable material. Fix the source URL first: the cited slug an2606-stm32-microcontroller-system-memory-boot-mode-an2606-stmicroelectronics.pdf duplicates the an2606- segment and matches neither ST's pre-2023 slug (an2606-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf, Wayback-archived 2021-09-20) nor the current slug (an2606-introduction-to-system-memory-boot-mode-on-stm32-mcus-stmicroelectronics.pdf, Wayback-archived 2025-08-04 serving AN2606 Rev 67, July 2025), and the Wayback Machine holds no snapshot of the exact cited URL, so it looks malformed; replace it with the current slug. Second, note that www.st.com returns 403 Forbidden to the checker's wavefront-attest/1 user agent (stable across four retries) and equally to a Firefox browser user agent and the web fetch tool, so even a corrected st.com URL keeps every evidence quote out of check --refetch and leaves these claims machine-unverifiable - the same limitation recorded for cisco.com sources. On content, AN2606 Rev 67 supports the first recovery layer's STM32 substance (bootloader 'stored in the internal boot ROM (system memory) of STM32 devices, and programmed during production'; activation patterns like 'Boot0(pin) = 1 and Boot1(pin) = 0'; 'Its main task is to download the application program to the internal flash memory through one of the available serial peripherals (such as USART, CAN, USB, I2C, I3C, SPI, FDCAN)') and section 4.1 supports the RDP warning ('When readout protection Level2 is activated, the MCU does not boot on system memory, and bootloader cannot be executed'), but the note never calls RDP level 2 irreversible ('irreversible', 'one-way': zero hits in 509 pages; that is reference-manual material, and debug-lockout fuses are never mentioned) and has a family exception (STM32F74xxx/75xxx devices 'can boot also on system memory' under Level2 with commands limited to Get, GetID and GetVersion). The golden-image, boot-counter and forced-recovery-entry sections are design guidance no listed source covers - a fix PR should either add sources (STM32 reference manuals for RDP2 irreversibility and backup registers that survive reset but not power-on, plus vendor boot-pin documentation for the non-STM32 'most MCUs' claim) or keep those sections explicitly framed as practice rather than documented behaviour.",
+  "attestation_sha256": "2438f9c84e06a88e9f8a1652c9082d304db2565319d59bf607e8ffb52e377398"
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.r.r-renv-lockfile",
+    "version": "2",
+    "sha256": "8ad5a7b049bccc535b74ed624a9db4b1125b14f3e202afb4a99a548fcfd367c8"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://cran.r-project.org/manuals.html",
+      "fetched_at": "2026-12-01T04:09:04Z",
+      "http_status": 200,
+      "content_sha256": "6b1aa7af7ddef432d7ed543fb602cc624c0406e67689d3858f39a640bb788c22"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Pin package versions per project with renv and rebuild them from renv.lock.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope claim. The word renv appears nowhere on the fetched page, which is the CRAN manuals catalogue, so version pinning and renv.lock are unevidenced."
+    },
+    {
+      "claim": "`renv::init()` creates a project library, `renv.lock` and `.Rprofile`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page lists the R core manuals only and names no renv function, project library, renv.lock or .Rprofile."
+    },
+    {
+      "claim": "`renv::snapshot()` records installed versions; `renv::restore()` reinstalls them",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither renv::snapshot() nor renv::restore() appears on the page; the only function the manuals catalogue names is help.start()."
+    },
+    {
+      "claim": "Commit `renv.lock`, `.Rprofile`, `renv/activate.R` and `renv/settings.json`; ignore `renv/library`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page contains no renv file layout (no renv/activate.R, renv/settings.json or renv/library) and no guidance on which renv files to commit or ignore."
+    },
+    {
+      "claim": "`renv::status()` shows drift; `renv::update()` upgrades; `renv::install(\"pkg@1.2.3\")` pins a version.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "renv::status(), renv::update() and the pkg@1.2.3 version-pinning install syntax appear nowhere on the fetched page."
+    },
+    {
+      "claim": "Record the R version in docs; `sessionInfo()` in reports.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "sessionInfo() is not on the page; the only function named is help.start(), and the manuals catalogue gives no reporting guidance."
+    },
+    {
+      "claim": "Verify: `renv::restore()` in a clean checkout and run tests.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verification procedure; no listed source describes restoring a renv project in a clean checkout."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill: the frontmatter description (pin package versions, rebuild from renv.lock), the init/snapshot/restore line (project library, renv.lock, .Rprofile, recorded versions, reinstall), the commit-and-ignore file list (renv.lock, .Rprofile, renv/activate.R, renv/settings.json, renv/library), the status/update/install line including the pkg@1.2.3 version syntax, the R-version/sessionInfo() reporting line, and the whole Verify line, so every command, file name and behaviour in the file is covered; I fetched the only real listed source (the skill's second sources entry is an empty string, so it names no URL) with both the checker's wavefront-attest/1 fetcher and the web fetch tool, and it is the CRAN manuals catalogue listing An Introduction to R, R Data Import/Export, R Installation and Administration, Writing R Extensions, the R language definition, R Internals and the R Reference Index, which names only help.start() and mentions no renv function, lockfile or workflow, leaving every claim unevidenced.",
+  "verdict": "fail",
+  "suggested_edits": "Fix the sources list: its second entry is an empty string, and the one real URL, the CRAN manuals catalogue, never mentions renv, renv.lock, .Rprofile or sessionInfo(). Replace or supplement it with the renv documentation at https://rstudio.github.io/renv/ (fetched 200 with the checker's wavefront-attest/1 UA and documents renv::init, renv::snapshot, renv::restore, renv.lock and .Rprofile) and the CRAN package page https://cran.r-project.org/package=renv, and for the sessionInfo() claim cite a manual page such as An Introduction to R instead of the manuals index; with the sources unchanged every claim in the skill stays unverifiable.",
+  "attestation_sha256": "b2ddcff87abfe340bf6ce07ea063bec9b770561e4445d507718d504cb65a003e"
+}

@@ -1,0 +1,128 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.erlang.proper-properties",
+    "version": "2",
+    "sha256": "e8c1a8870bb561a2921d5c0790b1c404e8bcc583a99fcd822d39a716924fee4f"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://github.com/proper-testing/proper",
+      "fetched_at": "2026-12-01",
+      "http_status": 200,
+      "content_sha256": "cc75453b930ae5779479934a36f0fa553cdf50b52269063a425fc05950792128"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "**Goal:** test invariants over generated inputs.",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/proper-testing/proper",
+      "evidence_quote": "plus certain properties (regarding the program's behaviour and the input-output relation) which are expected to hold for every valid input",
+      "note": "The Introduction also gives the generated-input side of the goal: a property-based testing tool 'should randomly produce progressively more complex valid inputs, then apply those inputs to the program while monitoring its execution'."
+    },
+    {
+      "claim": "-include_lib(\"proper/include/proper.hrl\").",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/proper-testing/proper",
+      "evidence_quote": "add the following include line to all source files that contain properties: - include_lib ( \" proper/include/proper.hrl \" ).",
+      "note": "The Quickstart gives this exact include line; the spacing around tokens in the quote is how the code block renders to a plain-text fetcher after tag stripping."
+    },
+    {
+      "claim": "?FORALL(L, list(integer()), lists:reverse(lists:reverse(L)) =:= L).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'?forall' and 'integer()' have 0 hits in the fetched page; the Introduction states properties only as natural-language examples ('the program should accept any list of integers...') and documents no property macros or generator syntax."
+    },
+    {
+      "claim": "prop_sort_sorted() ->\n    ?FORALL(L, non_empty(list(range(0, 100))),",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'non_empty' and 'range(' appear nowhere in the fetched README and no example property is shown in Erlang at all, so the non_empty/list/range generators and the 0/100 range are unsourced."
+    },
+    {
+      "claim": "- Generators: `integer()`, `binary()`, `list(T)`, `oneof([...])`, `frequency([{W, G}])`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'integer()', 'binary()', 'oneof' and 'frequency' have 0 hits; the README never lists PropEr's built-in generators, only saying types 'can be used instead of generators written in proper's own type system as input data specifications'."
+    },
+    {
+      "claim": "`?LET(X, G, Expr)`, `?SUCHTHAT(X, G, Cond)`, `?SIZED`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README names ?LET only in the EUnit-clash note ('both systems define a ?let macro') and mentions ?SUCHTHATMAYBE only in the QuickCheck-incompatibilities list; the ?LET(X, G, Expr) / ?SUCHTHAT(X, G, Cond) / ?SIZED generator forms are documented nowhere on the page."
+    },
+    {
+      "claim": "- Run: `rebar3 proper` (plugin `rebar3_proper`);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'rebar3', 'rebar3_proper' and 'plugin' have 0 hits; the only 'rebar' strings in the fetched page are file-tree entries (rebar.cmd, rebar.config), and the Quickstart builds and runs PropEr via git clone, make, brew and ERL_LIBS instead."
+    },
+    {
+      "claim": "number of tests set with a flag or option (name unconfirmed here, e.g. `-n`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'numtests', '-n' and any number-of-tests option have 0 hits in the fetched README; the only quickcheck option it documents is {to_file, user} for EUnit output, so even the hedged flag claim is unsourced."
+    },
+    {
+      "claim": "or `proper:quickcheck(prop_reverse())` in the shell",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/proper-testing/proper",
+      "evidence_quote": "for each property, run: proper : quickcheck ( your_module : some_property ()).",
+      "note": "The Quickstart shows the same call form proper:quickcheck(your_module:some_property()) after putting PropEr on the library path and compiling the property modules; the page never literally says 'in the shell', but that path/compile/quickcheck sequence is the shell workflow."
+    },
+    {
+      "claim": "On failure PropEr shrinks to a minimal counter-example",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'shrink', 'counterexample' and 'counter-example' have 0 hits in the fetched page; shrinking is not mentioned anywhere in the README."
+    },
+    {
+      "claim": "keep failing seeds as unit tests",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'seed' has 0 hits; the only 'unit tests' text is about running PropEr's own test suite ('a make test to run its unit tests'), not about keeping failing seeds."
+    },
+    {
+      "claim": "Too many `?SUCHTHAT` rejections make generation fail",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The only ?SUCHTHAT-related text is the incompatibility line '?SUCHTHATMAYBE behaves differently in PropEr'; nothing in the fetched page describes rejections, generation failure or constructive generation."
+    },
+    {
+      "claim": "Properties must be deterministic apart from the generated input.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'deterministic' has 0 hits; the README says PropEr's focus is on testing the behaviour of pure functions but never states a determinism requirement for properties."
+    },
+    {
+      "claim": "Break the property deliberately and read the shrunk counter-example.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check instruction; the shrinking of counter-examples it relies on is covered by no listed source."
+    }
+  ],
+  "coverage": "I took every concrete claim in the skill body: the include_lib line, both ?FORALL properties with their generators (list(integer()) and non_empty(list(range(0, 100)))), the full generator list (integer(), binary(), list(T), oneof, frequency, ?LET, ?SUCHTHAT, ?SIZED), every run statement (rebar3 proper with the rebar3_proper plugin, the hedged -n number-of-tests flag, and proper:quickcheck(prop_reverse()) in the shell), the shrinking and failing-seeds behaviours, both Gotchas (?SUCHTHAT rejections failing generation, determinism apart from the generated input) and the self-check line, plus the goal sentence; the frontmatter description restates the same facts and was not counted twice; all claims were checked against the single listed source, fetched today with the checker's own fetcher (HTTP 200), and the README's Introduction and Quickstart confirm only the goal, the include line and the quickcheck call form.",
+  "verdict": "fail",
+  "suggested_edits": "The single listed source is the repo README, which is an introduction plus quickstart: it evidences only the include line, the proper:quickcheck(Property) call form and the general idea of properties over randomly generated inputs, while every generator, macro form, rebar3 statement, flag, shrinking and gotcha claim is unsourced. A fix PR should bump version and add the sources the README itself points to - the tutorials, testing tips and API documentation on PropEr's home page (proper-testing.github.io) for ?FORALL, the built-in generators (integer(), binary(), list(), oneof, frequency, ?LET, ?SUCHTHAT, ?SIZED), shrinking and counterexamples - plus the separate rebar3_proper plugin's documentation for the 'rebar3 proper' command and its number-of-tests option (which would also let the skill drop the 'name unconfirmed here' hedge on -n), or trim the skill body to only what those pages state.",
+  "attestation_sha256": "c6636242194ca5aff6c70b43d21c09109f42b950c2d0f4e65f5ba71b7f5cc3e8"
+}

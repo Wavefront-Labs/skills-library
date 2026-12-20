@@ -1,0 +1,163 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.splunk.splunk-saml-and-ldap-authentication",
+    "version": "2",
+    "sha256": "1a8d55855e546c4bd2921c2dd150ce52cd17f7e965d1d52f4c972c2ddcca6817"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "qwen3-coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [],
+  "claims": [
+    {
+      "claim": "Configure Splunk Enterprise SAML (Entra ID, Okta) and LDAP authentication with role mapping, local admin fallback and the scripted-auth needs for scheduled searches",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Frontmatter scope. All three listed docs.splunk.com URLs return 403 Forbidden to the checker's wavefront-attest/1 fetcher, to browser and curl User-Agents and to the web fetch tool, so nothing is machine-verifiable. The readable archived copy of HowSAMLSSOworks (2025-07-26 snapshot, rendering 'Configure single sign-on with SAML') and of SetupuserauthenticationwithLDAP (2024-12-03 snapshot) cover the SAML/LDAP/role-mapping core, but no readable copy covers local admin fallback or scripted-auth needs for scheduled searches."
+    },
+    {
+      "claim": "ACS `https://<sh>:8000/saml/acs`, entity ID matching Splunk's",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ACS URL. The listed ConfigureSSOAzureAD URL is blocked (403) and the Wayback Machine holds no capture of that slug under any version or year - the current page for this content is ConfigureSSOAzureADandADFS, whose 2025-07-16 snapshot says 'for azure ad, you might need to append /saml/acs to the end of the reply url in the azure application setup page', and the archived SAML page documents an entity id field ('entity id: an identifier for this instance thst is unique across all entities on the idp'). The full 'https://<sh>:8000/saml/acs' URL form is written on no readable page."
+    },
+    {
+      "claim": "send a group/role claim (`http://schemas.microsoft.com/ws/2008/06/identity/claims/groups`\n   or a custom `role` attribute) plus `realName` and `mail`",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Attribute claims. The archived HowSAMLSSOworks page states 'the idp must be able to provide the role , realname , and mail attributes in an assertion that it sends to the splunk platform', and the ConfigureSSOAzureADandADFS snapshot covers group claims ('for azure ad you might need to change the groupmembershipclaims from \"null\" to \" securitygroup \"'), but the exact Microsoft claim URI http://schemas.microsoft.com/ws/2008/06/identity/claims/groups appears on no readable copy."
+    },
+    {
+      "claim": "Settings > Authentication methods > SAML; upload IdP metadata; set attribute query",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Configuration path. The archived HowSAMLSSOworks page gives the path ('from the system bar, click settings > authentication methods . under external , click saml') and attribute-query support ('there is native support for idps that have support for attribute query requests (aqr)'); the metadata upload is documented on the ConfigureSSOAzureADandADFS snapshot ('download or browse and select your metadata file, or copy and paste your metadata directly into the text window'). All three live pages are 403-blocked."
+    },
+    {
+      "claim": "authType = SAML\nauthSettings = saml_idp",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "authentication.conf stanza keys. Neither readable archived copy contains authType or authSettings in a SAML context; the SAML page only points elsewhere ('if you prefer, and only if you use splunk enterprise, you can configure saml sso using configuration files. see configure saml sso using configuration files'), a page not listed in sources."
+    },
+    {
+      "claim": "entityId = splunk-prod\nidpSSOUrl = https://login.microsoftonline.com/<TENANT_ID>/saml2",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Stanza values. The SAML page documents the fields generically ('single sign-on (sso) url' and 'entity id') but the entityId/idpSSOUrl conf key names, the splunk-prod value and the login.microsoftonline.com/<TENANT_ID>/saml2 URL pattern appear on no readable copy; they belong to the unlisted configuration-files page."
+    },
+    {
+      "claim": "signAuthnRequest = true\nsignedAssertion = true",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Request/response signing. The ConfigureSSOAzureADandADFS snapshot documents the behaviour ('sign authrequest. select this option. sign saml response. select this option.') but not these authentication.conf key names; the listed ConfigureSSOAzureAD slug is blocked and never archived."
+    },
+    {
+      "claim": "[roleMap_SAML]\nadmin = <ADMIN_GROUP_ID>\ness_analyst = <SOC_GROUP_ID>",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Role mapping stanza. The mapping behaviour is documented - the archived SAML page says 'map saml groups to splunk roles. see map saml groups to splunk enterprise roles for instructions' and the ConfigureSSOAzureADandADFS snapshot says 'you must map the roles to the group id, or universally unique identifier (uuid), and not the group name' - but the [roleMap_SAML] stanza name and keys belong to the unlisted configuration-files page."
+    },
+    {
+      "claim": "identical config on all members (deploy via deployer) and the IdP must\n   accept each member's ACS or the load balancer URL as one SP",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Search head cluster. No readable copy mentions deploying identical SAML config via the deployer or the IdP accepting each member's ACS; the closest statements are 'replicate certificates... when configuring saml on a search head cluster, you must use the same certificate for each search head' (ConfigureSSOAzureADandADFS snapshot) and a 'configuring saml in a search head cluster' TOC entry whose page is not listed in sources."
+    },
+    {
+      "claim": "Splunk cannot query the IdP for a user's roles when the user is offline; scheduled searches owned\nby SAML users fail role resolution",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Scheduled-search role resolution. No readable copy states offline role resolution failure; the nearest sentence on the archived SAML page is a different mechanism: 'when you configure a search head to use saml as an authentication scheme and then later restart the search head, then you must re-enter your saml credentials to access saved searches after the restart'."
+    },
+    {
+      "claim": "unless you configure **scripted authentication** (Entra/Okta\nscripts shipped with Splunk) or attribute query, or reassign searches to a service/nobody owner",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Remedies. The attribute-query remedy is real ('there is native support for idps that have support for attribute query requests (aqr)' on the archived SAML page) and the LDAP overview mentions scripted authentication as a scheme, but no readable copy says Entra/Okta scripts ship with Splunk or that searches should be reassigned to a service/nobody owner."
+    },
+    {
+      "claim": "Settings > Authentication methods > LDAP: LDAPS (port 636), bind DN service account, user base DN,",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "LDAP setup fields. The readable archived SetupuserauthenticationwithLDAP page is an overview ('configure one or more ldap strategies, typically one strategy per ldap server. map ldap groups to one or more splunk roles'); it has no port 636, LDAPS, bind DN or user base DN text anywhere - those fields live on the unlisted configure-ldap-with-splunk-web and configuration-files pages."
+    },
+    {
+      "claim": "`groupMemberAttribute = member`, nested groups need `nestedGroups = 1` (AD)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "LDAP group settings. Neither groupMemberAttribute nor nestedGroups appears on any readable copy of the listed sources; these authentication.conf keys belong to the unlisted LDAP configuration reference pages."
+    },
+    {
+      "claim": "Map groups to roles. Use LDAP only when SAML is unavailable; it adds a hard dependency on DCs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Mixed claim. The role-mapping half is documented ('map ldap groups to one or more splunk roles' on the archived LDAP page), but 'use LDAP only when SAML is unavailable' and the hard dependency on domain controllers are author judgement absent from every readable copy."
+    },
+    {
+      "claim": "Keep one local `admin` account with a vaulted password",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Local admin fallback practice. No readable copy recommends keeping a local admin account or vaulting its password; the ConfigureSSOAzureADandADFS snapshot only documents a lockout escape hatch ('an error in configuring saml can result in users being locked out of splunk cloud platform. use the following link to access the local login using native authentication if you are locked out')."
+    },
+    {
+      "claim": "`https://<sh>:8000/en-US/account/login?loginType=splunk` when the IdP is down",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Local login URL. The ConfigureSSOAzureADandADFS snapshot documents this URL pattern ('users can also log into their local splunk account by navigating directly to splunkweb:port/en-us/account/login?logintype=splunk' and 'to access the login page once saml is enabled, append the full login url ( /account/login ) with logintype=splunk'), but the listed ConfigureSSOAzureAD slug is blocked and never archived."
+    },
+    {
+      "claim": "Clock skew over a few minutes breaks assertion validation.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Clock skew gotcha. Neither 'clock' nor 'skew' occurs on any readable copy of the listed sources."
+    },
+    {
+      "claim": "Entra sends group object IDs, not names; map IDs, or configure group name claims.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Group-ID gotcha. The ConfigureSSOAzureADandADFS snapshot states it ('you must map the roles to the group id, or universally unique identifier (uuid), and not the group name, since groups can share the same name') and the group-name-claims remedy matches 'for azure ad you might need to change the groupmembershipclaims from \"null\" to \" securitygroup \"', but the listed ConfigureSSOAzureAD slug is blocked and never archived."
+    },
+    {
+      "claim": "Users with no mapped role get a login loop; check `splunkd.log` component `SAMLAuthProvider`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Login-loop gotcha. No readable copy mentions a login loop for unmapped roles, splunkd.log or a SAMLAuthProvider component; the only loop text is a different issue on the ConfigureSSOAzureADandADFS snapshot ('you might experience a problem where the splunk platform continuously re-authenticates into the idp if the splunk web session timeout and the idp vendor session timeout differ')."
+    },
+    {
+      "claim": "Log in as a test user in each mapped group and confirm `| rest /services/authentication/current-context`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify step. The rest endpoint /services/authentication/current-context appears on no readable copy of the listed sources."
+    }
+  ],
+  "coverage": "I chose every concrete claim in the skill - the frontmatter description; the SAML app setup (ACS URL, entity ID, the Microsoft groups claim URI, custom role attribute, realName and mail); the Splunk-side SAML path (Settings > Authentication methods, metadata upload, attribute query); every authentication.conf key and value shown (authType, authSettings, entityId, idpSSOUrl, signAuthnRequest, signedAssertion, the [roleMap_SAML] group mappings); the search-head-cluster deployer behaviour; the scheduled-searches role-resolution failure and its three remedies; every LDAP setting (LDAPS port 636, bind DN, user and group base DN, groupMemberAttribute, nestedGroups); the LDAP-vs-SAML recommendation; the local admin fallback and its loginType=splunk URL; all three gotchas (clock skew, Entra group object IDs, login loop with splunkd.log SAMLAuthProvider); and the rest current-context verify step - so every command, flag, setting, number, URL and behaviour is covered. I fetched all three listed sources with the web fetch tool and with the checker's own wavefront-attest/1 fetcher: docs.splunk.com returns 403 Forbidden to both and to browser, curl and default-python User-Agents on repeated attempts, so no listed URL can stay in sources, where check --refetch would fail on the 403, and the sources array is empty for that reason. I then read the pages through the Wayback Machine: the HowSAMLSSOworks URL (2025-07-26 snapshot, rendering the 'Configure single sign-on with SAML' topic) and the SetupuserauthenticationwithLDAP URL (2024-12-03 snapshot; its 2025-11-03 capture is a 301 redirect to help.splunk.com, which also 403s) have readable full-text copies, while the ConfigureSSOAzureAD slug has no Wayback capture under any version or year - it appears to be a stale slug for the current ConfigureSSOAzureADandADFS page, whose 2025-07-16 snapshot I read as well. Claims whose substance those readable copies state are marked gated (blocked source), and claims stated on no readable copy - the authentication.conf stanza keys and values, the deployer-based search-head-cluster config, the offline scheduled-search role resolution and its Entra/Okta-scripts and service/nobody remedies, the LDAP port/bind DN/base DN/groupMemberAttribute/nestedGroups settings, the LDAP-only-when-SAML-unavailable recommendation, the vaulted local admin, clock skew, the unmapped-role login loop with splunkd.log SAMLAuthProvider, and the rest current-context endpoint - are marked unverifiable.",
+  "verdict": "fail",
+  "attestation_sha256": "0817c6fd5a3e3704b2d4144f99236d09bf81d52319cf0e1704fb9c75c1272d04",
+  "suggested_edits": "Nothing is contradicted, but no claim is machine-verifiable: docs.splunk.com returns 403 Forbidden to the checker's wavefront-attest/1 User-Agent, to browser and curl User-Agents and to the web fetch tool, and the docs have also migrated (the latest SetupuserauthenticationwithLDAP URL is a 301 to help.splunk.com, which 403s too), so any docs.splunk.com or help.splunk.com URL will leave every evidence quote out of check --refetch; the sources are therefore recorded as blocked/gated rather than fetchable. First, fix the stale slug: ConfigureSSOAzureAD has no Wayback capture under any version or year - the current page for that content is https://docs.splunk.com/Documentation/Splunk/latest/Security/ConfigureSSOAzureADandADFS, whose snapshot covers the /saml/acs reply-URL suffix, the group ID/UUID mapping rule, the groupMembershipClaims 'securitygroup' setting, sign authrequest/sign saml response, metadata upload and the logintype=splunk local login URL. Second, split or cite pages for what the three listed pages do not cover even in readable copies: the authentication.conf stanzas (authType, authSettings, [saml_idp] entityId/idpSSOUrl/signAuthnRequest/signedAssertion, [roleMap_SAML]) live on the 'configure SAML SSO using configuration files' page; search-head-cluster deployer config on 'configuring SAML in a search head cluster'; the LDAPS 636/bind DN/base DN/groupMemberAttribute/nestedGroups fields on the LDAP-with-Splunk-Web, LDAP-configuration-files or LDAP-prerequisites pages; scheduled-search role resolution on the authentication-extensions/scripted-auth pages. Third, soften or cite external sources for the practice statements no doc states: keep a vaulted local admin, use LDAP only when SAML is unavailable, clock-skew assertion failures, the unmapped-role login loop with splunkd.log component SAMLAuthProvider, and the | rest /services/authentication/current-context verify command. Because Splunk's own docs are unfetchable by the checker, this skill may never be machine-verifiable against them; a maintainer spot-check against the archived copies is the only route to promotion."
+}
