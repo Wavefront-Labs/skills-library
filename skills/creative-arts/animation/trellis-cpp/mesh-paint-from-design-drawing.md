@@ -479,6 +479,22 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
     over the hem band). In a side view spread the pieces in depth until none can cross. This is right only from the drawn angle itself.
   - Result: six reviewers preferred the pieces to a drawn head on the 3D body 6:0 in four pairs (standing, two walk frames, arms out), with the
     three control pairs right. A check that names parts by position must use the piece's place on the body, not the depth its layer was pushed to.
+- Eighteenth round (20 Dec), the same pieces as a flat 2D puppet, with the 3D clip used only for joint positions.
+  - Once a view is all drawn pieces, the mesh is no longer needed to show them. Fit a rigid motion to each bone's own mesh points per clip frame (points
+    well clear of the joints), take a joint as the mean of what the bones meeting there say, project the joints to the picture, and move each piece in
+    2D: turn about its root joint, stretch along the bone so it still ends at the next joint. Fists, shoes and heads are never stretched.
+  - Cost here: 2.5 s a frame in numpy and OpenCV against minutes per clip through Blender, and no dependence on the exact camera angle.
+  - Bending one drawing smoothly between two bones (a blend of the two motions) folds over itself at a sharp joint: a knee at 90 degrees came out
+    speckled and torn. Cut the piece straight across at the joint instead; give the upper half a round, outlined end as wide as the piece there and
+    let the lower half turn about that disc's centre, in front. Keep the smooth bend for small angles only, and even a neck tore the hood's far edge.
+  - A leg cut at a hem shows its square top as soon as it swings. Round the top about the hip, hide the leg past a line that rides on the torso bone
+    along the hem, and ink any trouser edge the swing can uncover.
+  - Report every piece whose bone gets much shorter in the picture than at rest (below .6 here): a flat drawing cannot turn towards the camera, that
+    pose needs a drawing of its own.
+  - Tested blind against the pieces on the mesh, same poses, six reviewers: raised arms at 45 degrees 6:0 for the puppet (a fist torn on the mesh was
+    whole), two walk frames undecided, two pairs lost 0:6. Named faults: a cord hidden by an arm drawn over the body, a doubled line where an inked
+    clip edge ran beside the hem outline, a round knee end as wide as a baggy thigh. Write the switch rule before the vote; here the puppet had to
+    lose no pair, so it was not adopted that day.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
