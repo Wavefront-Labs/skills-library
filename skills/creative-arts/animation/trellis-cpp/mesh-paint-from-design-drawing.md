@@ -464,6 +464,21 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
     pairs it gave 6:0 (old model against new), 6:0 (clean against lines shaken by 2 px) and 6 of 6 SAME (one picture twice). A redraw of hood,
     folds and hair won 6:0 where the yes/no vote had said 4 and 4. Keep those three control pairs in every set, and ask again when letter and reason disagree.
   - Its limit: a fix of a few pixels at the feet got 13 SAME of 18 on a 1000 px figure (5 for the new one, none for the old). Show such a change as a crop.
+- Seventeenth round (20 Dec), a side view as a cut-out puppet.
+  - In a side view the rest pose hides the far arm and far leg, and the near arm lies on the torso. Draw every piece below the chin as strokes and
+    put the same drawing on the far limb's points: at rest it sits exactly behind the near one.
+  - One drawing of a straight arm creases where the elbow bends: the card folds on the inside and the outline is lost. Split the arm into upper arm,
+    forearm and fist. The upper arm ends in an outlined round end past the elbow; the forearm starts with a round cap of fill only and lies in front.
+  - Let each piece follow only the mesh points of its own bone, 3 cm clear of the joint, or its round end wobbles with the skinned elbow. Take its
+    depth from the whole limb all the same: with depth from its own points the two pieces sat 30 px apart at the elbow once the arm turned.
+  - Keep the fist as its own stiff piece behind the cuff and never let it tilt out of the picture plane: a fist is a ball, its drawing must not go
+    edge-on. Do not let the forearm swing with the hand, or the cuff tears.
+  - Run the legs up under the top garment with a round end and put an outlined hips shape between them. Legs laid over the body left a square corner
+    at the hip whenever the body leaned.
+  - A card that lies on the surface is as deep at its silhouette edge as the middle of the body, so two near layers cross there (a leg top showed
+    over the hem band). In a side view spread the pieces in depth until none can cross. This is right only from the drawn angle itself.
+  - Result: six reviewers preferred the pieces to a drawn head on the 3D body 6:0 in four pairs (standing, two walk frames, arms out), with the
+    three control pairs right. A check that names parts by position must use the piece's place on the body, not the depth its layer was pushed to.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
