@@ -1,0 +1,200 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cloud-infrastructure-engineering.cloud-architecture.ipv6-adoption",
+    "version": "2",
+    "sha256": "1b2f55b602bd674a5dbb87540e18f0b5cdd25d1f1b6eb9ed2bd1b86f7f648580"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-migrate-ipv6.html",
+      "fetched_at": "2026-12-02T00:59:37Z",
+      "http_status": 200,
+      "content_sha256": "b9e8e4ff090eed0621c9107d1a65ca6302572f640a65e99c30547b909edf3d6c"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/ip-services/ipv6-overview",
+      "fetched_at": "2026-12-02T00:59:37Z",
+      "http_status": 200,
+      "content_sha256": "58481548edea49baba86cc90e49f87fe433e018736d6d21b1526397a83a78699"
+    },
+    {
+      "url": "https://cloud.google.com/vpc/docs/subnets#ipv6-ranges",
+      "fetched_at": "2026-12-02T00:59:37Z",
+      "http_status": 200,
+      "content_sha256": "0501a34987ae01ad5097f4c99bd10c463a1ff57bbd484fb2b4da565d7fe25af6"
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc6146",
+      "fetched_at": "2026-12-02T00:59:37Z",
+      "http_status": 200,
+      "content_sha256": "b63258c2a8139885fdaf89d8adf3144708ffc92c82b4872f6be73eaae60e3b65"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "AWS charges per public IPv4 per hour since Feb 2024",
+      "verdict": "unverifiable",
+      "note": "The listed AWS source is a landing TOC page whose entire text contains no pricing statement; Azure's pricing paragraph only says IPv6 resources and bandwidth are 'charged at the same rates as IPv4', and no listed source mentions an AWS per-hour public IPv4 charge or a February 2024 date.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "RFC 1918 space runs out in large estates",
+      "verdict": "unverifiable",
+      "note": "No listed source discusses private address space running out: Azure mentions only 'the exhaustion of public IPv4 addresses', and the GCP page uses RFC 1918 merely as the label for private IPv4 ranges.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "mobile/consumer clients are increasingly IPv6",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/azure/virtual-network/ip-services/ipv6-overview",
+      "evidence_quote": "Even long established ISP and mobile networks are being transformed to IPv6.",
+      "note": "The Azure page frames this as ISP and mobile networks being transformed to IPv6 and new mobility/IoT networks being built on IPv6, which is the consumer-side trend the claim asserts."
+    },
+    {
+      "claim": "resources get IPv4 + IPv6",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-migrate-ipv6.html",
+      "evidence_quote": "your resources can communicate over IPv4, or IPv6, or both"
+    },
+    {
+      "claim": "AWS supports IPv6-only subnets and instances on Nitro",
+      "verdict": "unverifiable",
+      "note": "The listed AWS page only implies IPv6-only subnets exist ('There is no migration path from IPv4-only subnets to IPv6-only subnets') and never states which instances can use them; the GCP page documents IPv6-only subnets but for GCP, not AWS, so the Nitro detail is uncovered.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "reach IPv4-only\n  destinations via **NAT64 + DNS64**",
+      "verdict": "confirmed",
+      "source_url": "https://datatracker.ietf.org/doc/html/rfc6146",
+      "evidence_quote": "Together with DNS64 [ RFC6147 ], these two mechanisms allow an IPv6-only client to initiate communications to an IPv4-only server."
+    },
+    {
+      "claim": "(NAT gateway with DNS64 on the Route 53 Resolver)",
+      "verdict": "unverifiable",
+      "note": "The listed AWS page is a TOC landing page and mentions no NAT gateway, DNS64 or Route 53 Resolver; AWS documents this on its NAT gateway NAT64/DNS64 page, which is not among the skill's sources.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Get provider-assigned /56 per VPC (AWS) or BYOIP IPv6",
+      "verdict": "unverifiable",
+      "note": "No listed source states the AWS /56-per-VPC allocation - the AWS page has no CIDR sizes at all; GCP confirms bring-your-own IPv6 ('If you use BYOIP, you can use your own IPv6 GUAs') but assigns /48 per VPC and /64 per subnet, so the /56 number stays unchecked.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "plan /64 per subnet (subnet size fixed)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/azure/virtual-network/ip-services/ipv6-overview",
+      "evidence_quote": "The subnets for IPv6 must be exactly /64 in size.",
+      "note": "GCP likewise assigns a /64 per IPv6 subnet for both internal and external access types ('a /64 range of external GUAs is automatically assigned by Google Cloud')."
+    },
+    {
+      "claim": "`::/0` to internet gateway for public, egress-only IGW for outbound-only",
+      "verdict": "unverifiable",
+      "note": "No listed source covers IPv6 route-table entries, internet gateways or egress-only internet gateways: the AWS page is a landing page with no routing content, and the Azure and GCP pages describe neither ::/0 routes nor egress-only gateways.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Security groups/NSGs/firewall rules need explicit IPv6 entries",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/azure/virtual-network/ip-services/ipv6-overview",
+      "evidence_quote": "Protect your resources with IPv6 rules for Network Security Groups.",
+      "note": "Azure covers NSGs; AWS security groups are not covered by any listed page."
+    },
+    {
+      "claim": "IPv4 rules do not cover IPv6",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/azure/virtual-network/ip-services/ipv6-overview",
+      "evidence_quote": "it isn't currently possible to combine an IPv4 subnet with an IPv6 subnet in the same rule when specifying IP prefixes",
+      "note": "The Azure page states NSG rules for IPv4 and IPv6 are separate - prefixes from both families cannot be combined in one rule - so IPv4 rules alone do not govern IPv6 traffic."
+    },
+    {
+      "claim": "some managed services, endpoints, VPN types are IPv4-only",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/azure/virtual-network/ip-services/ipv6-overview",
+      "evidence_quote": "The Azure platforms, such as Azure Container Instances and Azure Container Apps, don't support IPv6 communication for containers",
+      "note": "The same Azure page also lists 'Azure Virtual WAN currently supports IPv4 traffic only' (the VPN-type case) and 'Azure Firewall doesn't currently support IPv6'."
+    },
+    {
+      "claim": "no IPv4 literals, parse/log IPv6 addresses, socket binding to `::`",
+      "verdict": "unverifiable",
+      "note": "Application-level guidance; no listed source discusses IPv4 literals, IPv6 parsing/logging or binding sockets to ::.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Start with load balancers and new workloads",
+      "verdict": "unverifiable",
+      "note": "Rollout advice; the sources document IPv6 load balancers but none recommends starting an IPv6 rollout with load balancers and new workloads.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "dual-stack load balancers/CDN in front of IPv4 backends",
+      "verdict": "unverifiable",
+      "note": "Azure documents Standard IPv6 public load balancers, but no listed source describes the ingress-only pattern of dual-stack load balancers/CDN fronting IPv4-only backends; Azure in fact requires an IPv4 configuration on each NIC ('IPv6-only Virtual Machines or Virtual Machines Scale Sets aren't supported').",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "IPv6 addresses are globally routable",
+      "verdict": "contradicted",
+      "source_url": "https://cloud.google.com/vpc/docs/subnets#ipv6-ranges",
+      "evidence_quote": "Internal IPv6 subnet ranges aren't publicly routable and can't be reached from the Internet.",
+      "note": "True for AWS's provider-assigned GUAs and for GCP external IPv6 ('External IPv6 addresses ... are also routable on the internet'), but GCP internal IPv6 ranges are ULA space that is not publicly routable, so the unqualified claim is contradicted by a listed source; scope it to GUA ranges."
+    },
+    {
+      "claim": "\"private\" means no inbound route (egress-only IGW)",
+      "verdict": "unverifiable",
+      "note": "Egress-only internet gateways appear nowhere in the listed sources; GCP's internal ULA ranges are in fact non-routable space, so this AWS-specific meaning of 'private' needs an AWS egress-only-gateway source.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Logging pipelines and WAF rules with IPv4-only regexes",
+      "verdict": "unverifiable",
+      "note": "No listed source mentions logging pipelines, WAF rules or regex handling of addresses.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Overlooking IPv6 in firewall rules creates an open path",
+      "verdict": "unverifiable",
+      "note": "No listed source states a default-open posture for IPv6; Azure says the opposite for its platform ('IPv6 connectivity to the Internet is only established when you explicitly request it').",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Inbound IPv6 blocked except via intended ingress (scan)",
+      "verdict": "unverifiable",
+      "note": "Verification checklist action, not a documented behaviour; no listed source covers scanning for inbound IPv6.",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Public IPv4 count and cost trending down",
+      "verdict": "unverifiable",
+      "note": "Verification checklist action; no listed source covers measuring public IPv4 count or cost, and the per-hour pricing claim it depends on is itself unverifiable against these sources.",
+      "source_url": "",
+      "evidence_quote": ""
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every line that asserts a behaviour, number, setting or provider capability: the three why-now drivers (AWS per-hour public IPv4 charge since Feb 2024, RFC 1918 exhaustion, mobile/consumer IPv6 trend), all three options bullets (dual-stack resources, IPv6-only subnets on Nitro, NAT64/DNS64 via NAT gateway and Route 53 Resolver, dual-stack LB/CDN ingress), all six steps (/56 per VPC and BYOIP, fixed /64 subnets, ::/0 and egress-only-IGW routes, explicit IPv6 firewall entries, IPv4-only managed services, app-level literal/logging/socket changes, load-balancer-first rollout), all three gotchas (global routability, IPv4-only regexes, open-path firewall risk) and both verify lines; the file contains no commands, flags or named settings, and 'easiest migration path' is opinion rather than a factual claim.",
+  "verdict": "fail",
+  "suggested_edits": "The dominant problem is the AWS source: docs.aws.amazon.com/vpc/latest/userguide/vpc-migrate-ipv6.html is now a TOC landing page whose text contains no NAT64/DNS64, Route 53 Resolver, /56, /64, BYOIP, egress-only internet gateway, security-group or pricing content, so every AWS-specific claim fails checks. Cite the pages that actually state them: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html (NAT gateway with DNS64 on the Route 53 Resolver, IPv6-only resources), https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html (egress-only IGW), https://aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights/ (public IPv4 charged per hour from February 1, 2024), plus an AWS VPC IP-addressing page for the /56-per-VPC and /64-per-subnet sizes and an EC2 page for the Nitro requirement of IPv6-only instances. Second, reword the gotcha 'IPv6 addresses are globally routable' to scope it to provider-assigned GUA space (AWS, GCP external, Azure) because the skill's own GCP source states 'Internal IPv6 subnet ranges aren't publicly routable'. Third, split the BYOIP half of step 1 from the /56 claim - the GCP page confirms bring-your-own IPv6. The Azure and GCP sources already cover dual-stack, /64 subnets, NSG IPv6 rules, IPv4-only services and the NAT64/DNS64 mechanism, so those lines verify as-is.",
+  "attestation_sha256": "333de08172056f458006e10c0515dce9cf45f4cad83b213b5c3ec54fc259ae0f"
+}

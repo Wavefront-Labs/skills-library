@@ -1,0 +1,156 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.cisco-networking.model-driven-telemetry-gnmi",
+    "version": 2,
+    "sha256": "56c514a80d328506fdb8602c58b40fc639a2332a832550c4e2b01f4afdc4a348"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://github.com/openconfig/reference/blob/master/rpc/gnmi/gnmi-specification.md",
+      "fetched_at": "2026-12-01T22:20:00Z",
+      "http_status": 200,
+      "content_sha256": "1f624d9158ab0bd971c2e06363fd4dbe6c8dbe9fa27de5beb316c06a4521cc91"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "MDT pushes YANG-modelled data on a period or on change, instead of SNMP polling.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Cisco 17.12 MDT chapter that would state MDT's push-vs-poll behaviour is blocked: HTTP 403 to the attest fetcher and a browser UA, 404 via curl and the web fetch tool. The gNMI spec corroborates periodic (SAMPLE) and on-change push modes but never mentions MDT or SNMP polling."
+    },
+    {
+      "claim": "## Configured dial-out (device -> collector, gRPC)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Device-initiated dial-out over gRPC is documented only by the blocked Cisco chapter (403/404 to every fetcher used); the gNMI spec covers client-initiated subscriptions only, never device-initiated dial-out."
+    },
+    {
+      "claim": "netconf-yang                                   ! YANG infra must be running",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco CLI prerequisite; 'netconf-yang' appears zero times in the fetched gNMI specification page, and the only source that could cover it (the Cisco chapter) is blocked."
+    },
+    {
+      "claim": "telemetry ietf subscription 101\n encoding encode-kvgpb",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco dial-out subscription syntax; 'ietf subscription' and 'encode-kvgpb' appear zero times in the fetched gNMI spec page, and the covering Cisco chapter is blocked (403/404)."
+    },
+    {
+      "claim": " filter xpath /process-cpu-ios-xe-oper:cpu-usage/cpu-utilization/five-seconds\n source-address 10.255.0.7",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The example xpath uses the process-cpu-ios-xe-oper model; 'five-seconds' and 'process-cpu' appear zero times in the gNMI spec page, and the Cisco chapter documenting filter xpath and source-address is blocked."
+    },
+    {
+      "claim": " stream yang-push\n update-policy periodic 3000                    ! centiseconds: 30 s",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'yang-push' appears zero times in the gNMI spec page; whether 'update-policy periodic 3000' is centiseconds (30 s) or milliseconds is exactly the numeric detail the blocked Cisco chapter must confirm, and the gNMI spec's sample_interval is in nanoseconds."
+    },
+    {
+      "claim": " receiver ip address 10.99.0.70 57500 protocol grpc-tcp",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco dial-out receiver syntax; 'grpc-tcp' appears zero times in the fetched gNMI spec page and the covering Cisco chapter is blocked (403/404)."
+    },
+    {
+      "claim": "`update-policy on-change` only for xpaths that support it (interface oper-status, for example).",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco-specific on-change support per xpath; the blocked Cisco chapter is the only source that could cover it. The gNMI spec imposes no per-path restriction (any syntactically valid path must be allowed) and only implies counters suit SAMPLE under TARGET_DEFINED, so nothing readable confirms or contradicts it."
+    },
+    {
+      "claim": "## gNMI dial-in (collector subscribes)",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/openconfig/reference/blob/master/rpc/gnmi/gnmi-specification.md",
+      "evidence_quote": "Subscribe - defined in Section 3.5 and used to control subscriptions to data on the target by the client.",
+      "note": "The spec's Subscribe RPC is 'used to control subscriptions to data on the target by the client' and its client 'may act as a collector for streamed data' - the collector-subscribes direction; the spec does not use Cisco's 'dial-in' term for this client-initiated direction."
+    },
+    {
+      "claim": "gnxi\ngnxi server\ngnxi secure-server\ngnxi secure-trustpoint GNMI-TP\ngnxi secure-port 9339",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "All five gnxi commands and the 9339 secure port appear zero times in the gNMI spec page ('gnxi' count 0); the Cisco gNMI/gnxi documentation that would cover them is the blocked 17.12 chapter."
+    },
+    {
+      "claim": "Test: `gnmic -a 10.255.0.7:9339 -u netadmin -p <PW> --skip-verify subscribe --path \"/interfaces/interface/state/counters\" --sample-interval 30s`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'gnmic' appears zero times in the fetched gNMI spec, which documents no client CLI, no port 9339 and no --skip-verify/--sample-interval flags (its sample_interval is an unsigned 64-bit integer in nanoseconds); the only other listed source, the Cisco chapter, is blocked (403/404), so no listed source could be read covering this command."
+    },
+    {
+      "claim": "[[inputs.cisco_telemetry_mdt]]\n  transport = \"grpc\"\n  service_address = \":57500\"\n[[outputs.influxdb_v2]]\n  urls = [\"http://influx:8086\"]",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'telegraf' and 'influx' appear zero times in the fetched gNMI spec page; the Telegraf cisco_telemetry_mdt plugin and InfluxDB documentation are not listed sources and the Cisco chapter is blocked, so no listed source covers the collector config."
+    },
+    {
+      "claim": "`show platform software yang-management process`",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco CLI; 'yang-management' appears zero times in the gNMI spec page and the covering Cisco documentation is blocked (403/404 to every fetcher used)."
+    },
+    {
+      "claim": "Explore with YANG Suite or `show platform software yang-management process` / pyang on",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "YANG Suite and pyang appear zero times in the gNMI spec page; the YangModels repository is not a listed source and the embedded Cisco command's source is blocked, so no listed source covers the exploration guidance."
+    },
+    {
+      "claim": "Cisco's YANG models (github.com/YangModels/yang). Prefer Cisco-IOS-XE-*-oper models.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The gNMI spec page uses only abstract path examples (/a/b/c/d) and mentions no YangModels repository or Cisco-IOS-XE-*-oper models; the Cisco chapter's xpath examples are the plausible covering source but are blocked (403/404)."
+    },
+    {
+      "claim": "show telemetry ietf subscription 101 detail     ! State Valid",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco verify command with expected 'State Valid' output; 'show telemetry' appears zero times in the gNMI spec page and the covering Cisco chapter is blocked."
+    },
+    {
+      "claim": "show telemetry receiver all                      ! Connected",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco verify command with expected 'Connected' receiver state; only the blocked Cisco chapter (403/404) could cover it."
+    },
+    {
+      "claim": "- [ ] Subscription Valid, receiver Connected, data arriving at the configured interval in the TSDB.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check criterion mixing Cisco show-command outcomes (source blocked) with collector-side behaviour (no listed source); the gNMI spec page states no expected subscription or receiver states."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every concrete statement: the MDT behaviour sentence, every dial-out config line (subscription 101, encode-kvgpb, xpath filter, source-address, yang-push, periodic 3000/30 s, receiver 57500 grpc-tcp), the on-change caveat, the gNMI dial-in heading, all five gnxi commands including secure-port 9339, the full gnmic test command, the entire Telegraf TOML block, the xpath-picking guidance, both verify commands and the self-check line - every command, flag, number, example address and port in the file is claimed.",
+  "verdict": "fail",
+  "suggested_edits": "The Cisco source is dead to automated fetchers (403 to the attest fetcher and browser UAs, 404 to curl and the web fetch tool), gating every dial-out, gnxi and verify claim: replace it with a reachable Cisco page for the 17.12 MDT chapter so those commands and the centiseconds unit of 'update-policy periodic 3000' can be checked. Add gnmic CLI documentation and Telegraf's cisco_telemetry_mdt plugin page as sources so the test command and the ':57500' collector config are covered, and cite YangModels/YANG Suite pages for the xpath-picking guidance. With only the gNMI spec readable, the single confirmable claim is the dial-in direction.",
+  "attestation_sha256": "2ef9533f71d0dacfc3e9ae488eccc96a7c63a76e04a9e4625e0a47598b42898e"
+}

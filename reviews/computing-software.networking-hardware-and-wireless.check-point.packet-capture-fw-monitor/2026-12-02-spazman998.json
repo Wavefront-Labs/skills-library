@@ -1,0 +1,169 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.networking-hardware-and-wireless.check-point.packet-capture-fw-monitor",
+    "version": "2",
+    "sha256": "dc61b9dc7761b10be277ad6d40048b3d0f2dbac4eb6ca639505c21aad58576eb"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://sc1.checkpoint.com/documents/R81.20/WebAdminGuides/EN/CP_R81.20_CLI_ReferenceGuide/Default.htm",
+      "fetched_at": "2026-12-02T03:02:47Z",
+      "http_status": 200,
+      "content_sha256": "3d58d8b388f3a5f08c2a4504b58c2b00c22180962193468ff718689dcd1c11b5"
+    },
+    {
+      "url": "https://support.checkpoint.com/results/sk/sk98348",
+      "fetched_at": "2026-12-02T03:02:47Z",
+      "http_status": 202,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "fw monitor -e \"accept src=10.1.10.55 or dst=10.1.10.55;\" -o /var/tmp/mon.cap",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the -e expression and -o output-file syntax could not be checked."
+    },
+    {
+      "claim": "fw monitor -F \"10.1.10.55,0,203.0.113.9,443,6\" -o /var/tmp/mon.cap",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the -F five-field simple-mode filter syntax could not be checked."
+    },
+    {
+      "claim": "fw monitor -e \"accept host(10.1.10.55) and port(443);\" -m iIoO",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the -m iIoO capture-mask usage could not be checked."
+    },
+    {
+      "claim": "fw monitor -p all -e \"accept host(10.1.10.55);\"      # pre-inbound positions",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so whether -p all captures pre-inbound positions could not be checked."
+    },
+    {
+      "claim": "fw ctl chain                                          # list inspection chain modules",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so whether fw ctl chain lists the inspection chain modules could not be checked."
+    },
+    {
+      "claim": "Positions: **i** pre-inbound (before the firewall), **I** post-inbound (after the policy), **o** pre-outbound, **O** post-outbound.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the i/I/o/O inspection-position meanings could not be checked."
+    },
+    {
+      "claim": "A packet visible at `i` but never at `I` was dropped by the firewall",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the packet-at-i-but-not-I drop diagnosis could not be checked."
+    },
+    {
+      "claim": "seen at `I` and `o` but not at `O` means a drop at output (e.g. IPS)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the drop-at-output diagnosis for I/o without O could not be checked."
+    },
+    {
+      "claim": "translation (NAT) shows as different addresses between `I`/`o`.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the NAT address-translation behaviour could not be checked."
+    },
+    {
+      "claim": "`-o file` saves a pcap readable by Wireshark",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the -o pcap and Wireshark readability claim could not be checked."
+    },
+    {
+      "claim": "fw monitor adds the position in the interface name \"i/I/o/O\" in the capture",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the position-in-interface-name behaviour could not be checked."
+    },
+    {
+      "claim": "Wireshark can show with the CheckPoint dissector",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the CheckPoint Wireshark dissector claim could not be checked."
+    },
+    {
+      "claim": "accelerated connections are mostly invisible to `fw monitor` after the first packets",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the SecureXL invisibility of accelerated connections could not be checked."
+    },
+    {
+      "claim": "`fwaccel off` in a maintenance window and `fwaccel on` afterwards (this hurts performance)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the fwaccel off/on guidance could not be checked."
+    },
+    {
+      "claim": "newer builds can capture accelerated flows with `-F` (confirm on your version)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so whether -F captures accelerated flows on newer builds could not be checked."
+    },
+    {
+      "claim": "unfiltered monitor on a busy gateway may crash the session or stall management",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the unfiltered-capture crash/stall warning could not be checked."
+    },
+    {
+      "claim": "tcpdump is also valid for the NIC level (`tcpdump -nni eth1 host x`), but sees only before/after the firewall, not inside",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the tcpdump NIC-level scope limitation could not be checked."
+    },
+    {
+      "claim": "confirm SYN at `i` and `I` for allowed traffic",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the SYN-at-i-and-I verification advice could not be checked."
+    },
+    {
+      "claim": "a SYN present only at `i` means the policy or anti-spoofing dropped it, so follow with `fw ctl zdebug + drop`",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources are unreadable to automated fetchers: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte JavaScript shell with an empty body (HTTP 200) and sk98348 returns HTTP 202 with a zero-byte body to web_fetch and attest.py's urllib alike, so the fw ctl zdebug + drop follow-up advice could not be checked."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every line that asserts a command, flag, number or behaviour: the four fw monitor invocations with their -e expressions, -F five-field filter, -o output files, -m iIoO mask and -p all, the fw ctl chain line, the four inspection-position definitions plus the three drop/NAT diagnosis rules, the -o pcap/Wireshark and CheckPoint-dissector claims, the SecureXL invisibility, fwaccel off/on and -F-on-accelerated-flows guidance, the unfiltered-capture warning, the tcpdump -nni NIC-level limitation, and both Verify claims including fw ctl zdebug + drop, so every command, flag, IP, port and protocol number in the file is inside a claim; both listed sources were fetched with the web fetch tool and attest.py's fetcher but neither serves any text (the CLI guide root is an empty JavaScript shell, sk98348 returns 202 with a zero-byte body), so every claim is gated.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing could be confirmed or contradicted because neither listed source serves readable text to an automated fetcher: the R81.20 CLI Reference Guide Default.htm is a 1,336-byte MadCap JavaScript shell with an empty body whose content loads dynamically, the R81.20 guide exposes no static topic pages at the path pattern that works for R81 (Topics-CLIG/FWG/fw-monitor.htm returns 404 under R81.20 but serves the full fw monitor reference statically under R81, including -m i/I/o/O, -e, -F, -o, -p, Wireshark output, SecureXL and fw ctl chain), and support.checkpoint.com/results/sk/sk98348 returns HTTP 202 with a zero-byte body to both attest.py's urllib fetcher and the web fetch tool because Support Center articles render client-side and are session-gated. Fix the sources: cite a statically served HTML topic page for the documented version (the R81.20 CLI Reference Guide PDF at .../CP_R81.20_CLI_ReferenceGuide.pdf does download, but attest.py cannot quote from PDF bytes, so prefer the R81 Topics-CLIG/FWG/fw-monitor.htm URL pattern or an equivalent static page) and replace sk98348 with a statically readable mirror or re-review from a client that can render the Support Center article; note that even the readable R81 fw-monitor page contains no fwaccel or zdebug text, so the SecureXL/fwaccel guidance and the fw ctl zdebug + drop follow-up will need their own sources; then re-run docs-check to confirm the fw monitor syntax, the i/I/o/O position meanings and the drop-diagnosis rules.",
+  "attestation_sha256": "0d86ab1fa38573b1279f538f7347f6060106094575d3d79984e2f2ca0ea5e7db"
+}

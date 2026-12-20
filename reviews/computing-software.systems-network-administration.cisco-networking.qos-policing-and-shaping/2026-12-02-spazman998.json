@@ -1,0 +1,184 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.cisco-networking.qos-policing-and-shaping",
+    "version": "2",
+    "sha256": "11f5a4bc748c8afa77dcac66d39d2826296c1d0389b2a370a87f18eda672a483"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [],
+  "claims": [
+    {
+      "claim": "| Excess traffic | dropped or re-marked immediately | buffered and sent later |",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch) says policing means 'excess traffic is dropped (or remarked)' and 'Drops (or remarks) excess packets over the committed rates. Does not buffer', while 'traffic shaping retains excess packets in a queue and then schedules the excess for later transmission'."
+    },
+    {
+      "claim": "| Direction | ingress or egress | egress only |",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'Shaping is an egress queuing mechanism. Policing can be applied inbound or outbound', 'Only policing can be applied to inbound traffic on an interface'; its table gives shaping direction Outbound and policing 'Inbound or outbound, platform-dependent'."
+    },
+    {
+      "claim": "| Effect on TCP | drops cause retransmits, sawtooth throughput | smooth, adds delay |",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): policing output 'appears as a saw-tooth with crests and troughs', 'throttled TCP window sizes'; shaping gives a 'smoothed packet output rate', 'Typically avoids retransmissions due to dropped packets', 'Can introduce delay due to queuing'."
+    },
+    {
+      "claim": "| Typical use | provider enforcing CIR, rate-limiting a class, scavenger caps | customer conforming to provider CIR |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source's readable text frames who typically uses policing vs shaping: 19645 (read via web_fetch) never uses provider/customer/carrier/contracted-rate wording, and the xe-16 book root is a table-of-contents shell with no technical text."
+    },
+    {
+      "claim": "Token bucket terms: **CIR** (committed rate, bits/s), **Bc** (committed burst, bits per Tc\ninterval), **Be** (excess burst). Tc = Bc / CIR.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'CIR: Committed information rate. The average traffic rate that the shaper or policer enforces', 'Bc: Committed burst. The amount of traffic allowed to be sent during one timing interval', 'Excess Burst (Be)', and 'A shaper uses the next formula: Tc = Bc/CIR (in seconds)'."
+    },
+    {
+      "claim": "Leave Bc defaults unless you know why; too-small\nbursts hurt TCP.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'Overly aggressive burst sizes can lead to excess packet drops and throttle the overall output rate, particularly with TCP-based flows', covering too-small bursts hurting TCP; it never says to leave Bc at defaults."
+    },
+    {
+      "claim": "policy-map POLICE-GUEST\n class class-default\n  police cir 20000000 conform-action transmit exceed-action drop\ninterface Vlan90\n service-policy input POLICE-GUEST",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch) shows 'police 8000 1000 conform-action transmit exceed-action drop' (legacy syntax, no cir keyword) and 'Only policing can be applied to inbound traffic on an interface'; service-policy input is not shown literally, and police cir syntax sits in the xe-16 book whose root is a TOC shell."
+    },
+    {
+      "claim": "Two-colour (conform/exceed) or three-colour (`police cir X pir Y conform-action transmit\nexceed-action set-dscp-transmit af12 violate-action drop`) for marking down instead of dropping.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch) covers two-colour policing (police 8000 1000 conform-action transmit exceed-action drop) and marking down ('the packet is discarded or marked down (in the case of a policer)'); pir, violate-action and set-dscp-transmit never appear - the xe-16 book root is a TOC shell."
+    },
+    {
+      "claim": "A 1 Gb/s Ethernet handoff with a 100 Mb/s contracted rate: shape to the CIR",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch) never mentions a 1 Gb/s handoff, contracted or sub-rate circuit, but shapes to a configured bps rate ('shape average 3300000 103000 0') and defines CIR as 'The average traffic rate that the shaper or policer enforces'."
+    },
+    {
+      "claim": "so congestion (and\nqueuing decisions) happen on your router, not in the provider's policer.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'The traffic-limiting feature reduces the output rate and (presumably) creates congestion, as seen by queuing excess packets' (hierarchical policy on logical interfaces); the provider's policer is never mentioned."
+    },
+    {
+      "claim": "shape average 95000000          ! a bit under the CIR to absorb L2 overhead differences",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch) shows 'shape average 3300000 103000 0' in a parent policy with a nested child service-policy; it says nothing about shaping under the CIR or absorbing L2 overhead (the xe-16 book root TOC lists an 'Ethernet Overhead Accounting' chapter but states nothing)."
+    },
+    {
+      "claim": "service-policy WAN-OUT          ! nested child queuing policy (LLQ/CBWFQ)\ninterface GigabitEthernet0/0/0\n service-policy output SHAPE-100M",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch) places 'service-policy child' in the parent class-default after 'shape average 3300000 103000 0', names 'Class Based Weighted Fair Queuing (CBWFQ) and Low Latency Queuing (LLQ)', and its show output has 'Service-policy output: parent'."
+    },
+    {
+      "claim": "Shaper rates on IOS count Layer 3 + Layer 2 header bytes depending on platform; the provider may\npolice on a different basis.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source's readable text says shaper rates count Layer 3 + Layer 2 header bytes: 19645 (read via web_fetch) has no L2-overhead wording, and the xe-16 book root is a TOC shell whose chapter titles ('Ethernet Overhead Accounting', 'MQC Traffic Shaping Overhead Accounting for ATM') point to unlisted chapter pages."
+    },
+    {
+      "claim": "95% of CIR is a common safe margin; tune with testing.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source's readable text mentions a percentage-of-CIR margin: 19645 (read via web_fetch) never mentions 95% or shaping percentages; the xe-16 book root is a TOC shell that lists a 'QoS Percentage-Based Shaping' chapter but states nothing."
+    },
+    {
+      "claim": "show policy-map interface Gi0/0/0 output",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch) verifies with 'show policy-map interface <interface>' (sample 'Router#show policy-map interface gigabitEthernet 0/0/2'); the trailing output keyword is not in its command form - the direction appears in the display as 'Service-policy output: parent'."
+    },
+    {
+      "claim": "! shaping: target/byte limit, queue depth, \"shape (average) cir\", child class drops",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'Use show policy-map interface <interface> to verify ... shaping rate, queue depth'; sample output has 'shape (average) cir 3300000, bc 103000, be 0 target shape rate 3300000' and '(queue depth/total drops/no-buffer drops)'; queue limits are shown in packets, not a byte limit."
+    },
+    {
+      "claim": "! policing: conformed/exceeded packets and bps",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'Use show policy-map interface <interface> to verify ... policer conform/exceed/violate counters', with bps rates in the sample output ('5 minute offered rate 0000 bps, drop rate 0000 bps')."
+    },
+    {
+      "claim": "- Shaping only on egress; to limit inbound downloads, shape egress on the far side or police\n  ingress (TCP backs off on drops).",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'Shaping is an egress queuing mechanism', 'Only policing can be applied to inbound traffic on an interface', and policing drops mean 'throttled TCP window sizes'; shaping egress on the far side for inbound downloads is not stated."
+    },
+    {
+      "claim": "- Policers on voice are dangerous: one burst exceeding Bc drops RTP. Use LLQ instead.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'rates given to the Voice over IP (VoIP) and IP classes cannot be guaranteed since the police feature overrides the guarantees made by the priority feature'; the priority command is 'typically reserved for real-time, latency-sensitive traffic such as voice'; RTP never appears."
+    },
+    {
+      "claim": "- A shaper on a Port-channel or subinterface may not be supported on every platform.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'Logical interfaces, such as sub-interfaces and tunnel interfaces, require a hierarchical policy with the traffic-limiting feature at the parent level and queuing at lower levels'; Port-channel is never mentioned and no platform-support caveat is stated."
+    },
+    {
+      "claim": "- [ ] iperf3 at above-CIR rate shows output limited to the shape rate with queuing (not drops) at the router.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source mentions iperf3 or any throughput test; the underlying behaviour (shaping 'retains excess packets in a queue', 'Less likely to drop excess packets since excess packets are buffered') is in 19645's web_fetch-readable text, but the test method appears in no source."
+    },
+    {
+      "claim": "- [ ] Provider-side drop counters (if visible) stop increasing.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source's readable text mentions provider-side drop counters: 19645 (read via web_fetch) documents only local show policy-map interface drop counters, and the xe-16 book root is a TOC shell."
+    },
+    {
+      "claim": "- [ ] Policed class conform/exceed counters match the expected rate.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cisco 19645 (403 to attest.py's urllib fetcher, 3/3 attempts and to a browser UA; read via web_fetch): 'Use show policy-map interface <interface> to verify ... policer conform/exceed/violate counters'; matching the expected rate is the skill's test expectation, not source text."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: all four comparison-table rows (excess traffic, direction, TCP effect, typical use), the token-bucket definitions with the Tc = Bc / CIR formula, the Bc-defaults advice, the whole policing config block (police cir with conform/exceed actions and service-policy input), the two/three-colour sentence with its police cir X pir Y command, both sub-rate circuit sentences, the shape average 95000000 line with its under-CIR comment, the nested child queuing policy and service-policy output lines, the L2/L3 byte-counting and 95%-of-CIR sentences, all three read-counter lines, all three gotchas and all three verify bullets. Both listed URLs were fetched and read with web_fetch (HTTP 200 each), but both return HTTP 403 to attest.py's urllib fetcher (3/3 attempts, and to a browser UA), so neither can remain in sources[] because check --refetch fails on any URL whose fetch raises; every claim is therefore gated (a blocked source covers it, with what web_fetch read in the note) or unverifiable (no listed source covers it).",
+  "verdict": "fail",
+  "suggested_edits": "Both listed sources return HTTP 403 to attest.py's fetcher, so no claim could be cited or confirmed and the attestation cannot pass refetch; before promotion replace them with pages the attest fetcher can read (deep chapter URLs of the xe-16 book may be blocked the same way as the root) or accept a human spot-check. Content-wise, per web_fetch of the current pages, 19645 (Rev 6.0, 21-Jul-2026) supports the core: policing drops/remarks excess immediately while shaping buffers and smooths; policing can be ingress or egress while shaping is egress-only; Tc = Bc/CIR; overly aggressive burst sizes throttle TCP-based flows; show policy-map interface shows the shaping rate, queue depth, 'shape (average) cir' and policer conform/exceed/violate counters; a child queuing policy nests under shape average with CBWFQ/LLQ; a parent policer overrides priority guarantees for voice. The 'police cir' keyword form, pir / three-colour syntax and set-dscp-transmit / violate-action appear in neither page's readable text (the xe-16 book root is a TOC shell), and neither page covers the provider-vs-customer typical-use row, the 1 Gb/s / 100 Mb/s sub-rate handoff numbers, L2 overhead accounting in shaper rates, the 95%-of-CIR margin, Port-channel shaper support, iperf3 testing or provider-side drop counters, so re-source or drop those.",
+  "attestation_sha256": "af6bae25630c9871024f99f7907167892bb96222e9a89e251a2282d451f4a971"
+}

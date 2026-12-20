@@ -1,0 +1,86 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.data-science-and-analytics.pandas-numpy.cohort-retention-analysis",
+    "version": "2",
+    "sha256": "8ade5041162307bad7c5006a792e5c06200df2d2179be486a860fdf794b9e4ae"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://pandas.pydata.org/docs/user_guide/reshaping.html",
+      "fetched_at": "2026-12-02T01:09:10Z",
+      "http_status": 200,
+      "content_sha256": "7331a47a435501a0cf4e17622e61dcd8c8378a38a64a9d71fd8b6b086097bc16"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "ev[\"cohort\"] = ev.groupby(\"user\")[\"ts\"].transform(\"min\").dt.to_period(\"M\")",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The guide's sections are pivot, stack/unstack, melt, get_dummies, explode, crosstab, cut and factorize; 'groupby' and 'to_period' never appear and 'transform' occurs only for cut/melt/explode, so the per-user minimum via transform(\"min\") and the monthly to_period(\"M\") conversion are both uncovered."
+    },
+    {
+      "claim": "ev[\"period\"] = (ev[\"ts\"].dt.to_period(\"M\") - ev[\"cohort\"]).apply(lambda d: d.n)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers Period arithmetic: 'to_period' and 'period' do not occur anywhere in the guide, so subtracting two monthly periods and reading the offset's .n cannot be checked."
+    },
+    {
+      "claim": "t = ev.groupby([\"cohort\",\"period\"])[\"user\"].nunique()",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The words 'groupby' and 'nunique' appear nowhere on the reshaping guide, so counting distinct users per (cohort, period) cell is unsupported by the listed source."
+    },
+    {
+      "claim": "nunique().unstack(fill_value=0)",
+      "verdict": "confirmed",
+      "source_url": "https://pandas.pydata.org/docs/user_guide/reshaping.html",
+      "evidence_quote": "The missing value can be filled with a specific value with the fill_value argument.",
+      "note": "Confirmed for the unstack(fill_value=0) tail: the guide also states 'Unstacking can result in missing values if subgroups do not have the same set of labels' and that unstack() 'by default unstacks the last level' of the row index (the 'period' level here) to the column axis; the nunique() it is chained on is claimed separately above."
+    },
+    {
+      "claim": "ret = t.div(t[0], axis=0)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "DataFrame.div and its axis=0 alignment are absent from the guide ('div' occurs only inside words such as 'individual'), so row-wise division by the period-0 column is unsupported."
+    },
+    {
+      "claim": "Incomplete current periods look like drop-offs; mask them.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Product-analytics practice about incomplete in-flight periods; the guide has no cohort, retention or partial-period content."
+    },
+    {
+      "claim": "Define \"active\" clearly; sign-up date and first-event date differ.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Definitional analytics advice; no listed source discusses activity definitions or the sign-up-date versus first-event-date distinction."
+    },
+    {
+      "claim": "Period 0 retention is 100% for every cohort.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own self-check: arithmetically it follows from dividing every row by its t[0] (period-0 counts are nonzero by construction), but no listed source states it."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every line that asserts a command, flag, setting, number or behaviour: all four code lines of the cohort block (groupby().transform(\"min\") with .dt.to_period(\"M\"), period subtraction via .apply(lambda d: d.n), groupby([\"cohort\",\"period\"]) with nunique() and unstack(fill_value=0), and t.div(t[0], axis=0)), both gotcha bullets and the verify line - every API call, argument (\"M\", \"min\", fill_value=0, t[0], axis=0) and number (period 0, 100%) in the file is claimed, with the code lines claimed at line or fragment granularity because they have few whitespace-separated tokens; the frontmatter description only summarises the same four code lines.",
+  "verdict": "fail",
+  "suggested_edits": "The single listed source verifies only the final pivot step, so 7 of 8 claims are unverifiable rather than wrong. Add https://pandas.pydata.org/docs/user_guide/groupby.html for SeriesGroupBy.transform('min') and nunique(), https://pandas.pydata.org/docs/user_guide/timeseries.html for dt.to_period('M') and period subtraction/offset .n, and https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.div.html for t.div(t[0], axis=0); the reshaping guide then covers unstack(fill_value=0). The two gotchas and the verify line are product-analytics practice that no pandas page states - cite a cohort-analysis methodology source or present them as the author's judgement rather than sourced claims.",
+  "attestation_sha256": "a70dc41953640a787a977eb53cf46e80869ec83e24a74c628b3b89604b011495"
+}

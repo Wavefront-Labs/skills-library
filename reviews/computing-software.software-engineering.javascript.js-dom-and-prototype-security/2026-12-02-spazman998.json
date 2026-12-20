@@ -1,0 +1,127 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.javascript.js-dom-and-prototype-security",
+    "version": 2,
+    "sha256": "2eb391a89769e0905f02aab636c0a3688db7f487826d695a11a94f4d00cb83d3"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://tc39.es/ecma262/",
+      "fetched_at": "2026-12-02T04:47:03Z",
+      "http_status": 200,
+      "content_sha256": "466862a0aa3de913ef688a136f87957f7fa42e5c61b59cd10e8be758aaa5d7a0"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+      "fetched_at": "2026-12-02T04:47:07Z",
+      "http_status": 200,
+      "content_sha256": "75d19c1783a82fa66ecb237a4733bccabb8b769d43b6efddff85d6d720a4389a"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Dangerous sinks: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: innerHTML, outerHTML, insertAdjacentHTML and document.write appear nowhere in either fetched page; the MDN JavaScript landing page mentions eval only as 'dynamic script creation (via eval)' without calling it a dangerous sink, and the ECMAScript spec only defines its semantics."
+    },
+    {
+      "claim": "string `setTimeout`, `location = userValue` (`javascript:` URLs), `href`/`src` from user data",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: 'setTimeout', 'javascript:' and 'location' sinks appear in neither fetched page (checked in the raw HTML the attest fetcher re-fetches); string-argument setTimeout and javascript: URLs are HTML/host behaviours, outside both the ECMAScript spec and the MDN language landing page."
+    },
+    {
+      "claim": "Use `textContent`, `setAttribute` with validated URLs (allow `http:`/`https:` only)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: 'textContent' and 'setAttribute' appear in neither fetched page; safe-sink guidance lives on the DOM/HTML API pages the MDN JavaScript landing page only links to, and the ECMAScript spec does not define DOM APIs."
+    },
+    {
+      "claim": "or sanitise HTML with DOMPurify",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: 'DOMPurify' appears in neither fetched page; the MDN landing page is a language overview with no sanitisation content, and DOMPurify is a third-party library for which the skill lists no source."
+    },
+    {
+      "claim": "`Element.setHTML()` with the Sanitizer API is emerging; check support",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: 'setHTML' and 'Sanitizer' appear in neither fetched page; the Sanitizer API is a WHATWG/HTML-DOM topic that neither the ECMAScript spec nor the MDN JavaScript landing page covers."
+    },
+    {
+      "claim": "Sources: `location.hash/search`, `document.referrer`, `postMessage` (always verify `event.origin`), storage",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: the MDN landing page lists postMessage only under agent communication ('Sharing memory and coordinating access with SharedArrayBuffer, Atomics, and postMessage()') with no event.origin guidance, and the spec mentions postMessage only as an example of a host synchronizing event; document.referrer, location.hash and storage as taint sources are not covered."
+    },
+    {
+      "claim": "CSP: `Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-...'` blocks inline script injection",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: 'Content-Security-Policy', 'default-src', 'script-src' and 'nonce' appear in neither fetched page; CSP is an HTTP/browser mechanism whose documentation neither listed source reproduces."
+    },
+    {
+      "claim": "inline script injection; avoid `'unsafe-inline'`/`'unsafe-eval'`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: 'unsafe-inline' and 'unsafe-eval' appear in neither fetched page; they are CSP source expressions documented in the CSP specification, which the skill does not list as a source."
+    },
+    {
+      "claim": "Add `require-trusted-types-for 'script'` to enforce Trusted Types where supported",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: 'require-trusted-types-for' and 'Trusted Types' appear in neither fetched page; Trusted Types is a browser mechanism defined by a W3C document, absent from both the ECMAScript spec and the MDN JavaScript landing page."
+    },
+    {
+      "claim": "unsafe recursive merge/`set(path)` with keys `__proto__`, `constructor`, `prototype` mutates `Object.prototype`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this as a security behaviour: the spec covers __proto__ only as the legacy Object.prototype.__proto__ accessor (a [[Prototype]] getter/setter) and never describes key-injection merges mutating Object.prototype; 'prototype pollution' appears in neither fetched page."
+    },
+    {
+      "claim": "Defend: skip those keys, use `Object.create(null)` or `Map`, `Object.hasOwn`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: the ECMAScript spec defines Object.create, Map and Object.hasOwn as built-ins but never recommends them as defences against polluted keys, and the MDN landing page only lists them as reference topics; the defensive guidance is in neither source."
+    },
+    {
+      "claim": "freeze `Object.prototype` in hardened environments, upgrade lodash/others",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: freezing Object.prototype as hardening and upgrading lodash appear in neither fetched page; lodash is a third-party library with no presence in the ECMAScript spec or on the MDN JavaScript landing page."
+    },
+    {
+      "claim": "Cookies: `HttpOnly; Secure; SameSite`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers this: 'HttpOnly', 'Secure' and 'SameSite' appear in neither fetched page; cookie attributes are an HTTP topic (documented on MDN's Set-Cookie page) covered by neither the ECMAScript spec nor the JavaScript language landing page."
+    }
+  ],
+  "coverage": "Every concrete statement in the skill body was taken as a claim - the six dangerous sinks, the string setTimeout / location / href-src sink line, the safe-sink alternatives with the http:/https:-only rule and DOMPurify, the Element.setHTML/Sanitizer status, the four taint sources with the event.origin rule, the CSP header line with its nonce and the unsafe-inline/unsafe-eval warning, the require-trusted-types-for directive, the prototype-pollution keys and every named defence, and the cookie attribute line (quoted in full; the bullet has only four words) - because the skill states no commands, numbers or defaults.",
+  "verdict": "fail",
+  "attestation_sha256": "28b1792038f8f93f2df760fedc31c2c8fe8dd559d4f86caa00251eee6d3ce530",
+  "suggested_edits": "The two listed sources cannot support any claim in this skill: https://tc39.es/ecma262/ is the ECMAScript language specification, whose text never mentions innerHTML, setTimeout, CSP, Trusted Types, cookies or prototype pollution, and https://developer.mozilla.org/en-US/docs/Web/JavaScript is a language landing/overview page that only links to the security material. Replace the sources with the pages that carry the facts - MDN's Element.innerHTML and Element.textContent pages and the Sanitizer API / setHTML page, the DOMPurify documentation, the W3C Content Security Policy Level 3 recommendation or MDN's script-src and require-trusted-types-for pages, the W3C Trusted Types document, MDN's Set-Cookie page for HttpOnly/Secure/SameSite, MDN's window.postMessage page for event.origin, and OWASP's DOM-based XSS prevention and prototype pollution prevention cheat sheets - then re-review; also verify the still-emerging Element.setHTML/Sanitizer API support, which the skill itself flags as needing a check."
+}

@@ -1,0 +1,169 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.windows-server.app-control-wdac-policies",
+    "version": "2",
+    "sha256": "4679d55f05649c05018dd39733bf0d2e9ca5cdd6740112e0d6b6f28b46462a61"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/appcontrol-design-guide",
+      "fetched_at": "2026-12-02T06:04:28Z",
+      "http_status": 200,
+      "content_sha256": "db1bd948295e31dd07cb86b31171d040fdf0f61579d5cfa1f7300ceb1b33758f"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/appcontrol-deployment-guide",
+      "fetched_at": "2026-12-02T06:04:28Z",
+      "http_status": 200,
+      "content_sha256": "5a696bfcb9f2435ddce26c6e6d181fd880bc530caecb33ba35e6d20e82289321"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Kernel-enforced allow-listing (stronger than AppLocker; applies to drivers and admins).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'kernel', 'applocker' and 'driver' appear zero times in both fetched pages: the design guide is a planning landing page and the deployment guide never compares App Control with AppLocker or describes enforcement scope, so no listed source covers the comparison."
+    },
+    {
+      "claim": "Templates are in `%windir%\\schemas\\CodeIntegrity\\ExamplePolicies`:\n`DefaultWindows_Audit.xml` (Windows + WHQL + Store), `AllowMicrosoft.xml`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'examplepolicies', 'defaultwindows', 'allowmicrosoft' and 'whql' appear zero times in both fetched pages, which have no example-policy or template section, so the template path and both file names are covered by no listed source."
+    },
+    {
+      "claim": "Copy-Item \"$env:windir\\schemas\\CodeIntegrity\\ExamplePolicies\\DefaultWindows_Audit.xml\" $p\n# add rules for installed software by scanning a reference server",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Copy-Item of the example template: 'examplepolicies' appears zero times in both fetched pages and neither documents copying a template policy or scanning a reference server, so no listed source covers this command."
+    },
+    {
+      "claim": "New-CIPolicy -Level Publisher -Fallback Hash -ScanPath \"$env:ProgramFiles\" -UserPEs -FilePath \"$env:TEMP\\Apps.xml\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'new-cipolicy' appears zero times in both fetched pages, and 'publisher', 'fallback', 'scanpath' and 'userpes' never appear either, so no listed source covers the cmdlet or any of its five flags."
+    },
+    {
+      "claim": "Merge-CIPolicy -PolicyPaths $p,\"$env:TEMP\\Apps.xml\" -OutputFilePath \"$env:TEMP\\Merged.xml\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'merge-cipolicy' and '-policypaths' appear zero times in both fetched pages, so the merge step and its flags are covered by no listed source."
+    },
+    {
+      "claim": "Set-RuleOption -FilePath \"$env:TEMP\\Merged.xml\" -Option 3          # 3 = Audit Mode",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'set-ruleoption' and 'option 3' appear zero times in both fetched pages; the deployment guide does say policy changes 'should be deployed in audit mode before proceeding to enforcement', which supports the audit-first approach but not the Set-RuleOption command or the option 3 mapping."
+    },
+    {
+      "claim": "Set-CIPolicyIdInfo -FilePath \"$env:TEMP\\Merged.xml\" -PolicyName 'Server Base' -ResetPolicyID",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'set-cipolicyidinfo' and 'resetpolicyid' appear zero times in both fetched pages, so the policy rename and -ResetPolicyID flag are covered by no listed source."
+    },
+    {
+      "claim": "ConvertFrom-CIPolicy -XmlFilePath \"$env:TEMP\\Merged.xml\" -BinaryFilePath \"$env:TEMP\\policy.cip\"",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/appcontrol-deployment-guide",
+      "evidence_quote": "Binary file will be written to your desktop ConvertFrom-CIPolicy -XmlFilePath $AppControlPolicyXMLFile -BinaryFilePath $env:USERPROFILE\\Desktop\\$PolicyBinary",
+      "note": "The deployment guide's conversion example uses the same cmdlet with the same -XmlFilePath and -BinaryFilePath parameter names."
+    },
+    {
+      "claim": "CiTool --update-policy \"$env:TEMP\\policy.cip\"     # Server 2025 / Win11 22H2+, no reboot",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'citool', '--update-policy' and '22h2' appear zero times in both fetched pages; 'server 2025' occurs only in the articles' applies-to banner, untied to CiTool or to an update without reboot, so no listed source covers this claim."
+    },
+    {
+      "claim": "# older: copy <PolicyId>.cip to %windir%\\System32\\CodeIntegrity\\CiPolicies\\Active and reboot",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'cipolicies' and 'codeintegrity' appear zero times in both fetched pages; the deployment guide's code does name the binary $PolicyID+\".cip\" for the multiple policy format, which supports the <PolicyId>.cip naming, but neither page states the CiPolicies\\Active destination or the reboot."
+    },
+    {
+      "claim": "`CiTool --list-policies` shows the policy Is Currently Enforced = true.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'citool' and '--list-policies' appear zero times in both fetched pages and neither documents CiTool output, so the command and the 'Is Currently Enforced = true' wording are covered by no listed source."
+    },
+    {
+      "claim": "Or GPO (Device Guard > Deploy App Control), Intune, or Configuration Manager.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/appcontrol-deployment-guide",
+      "evidence_quote": "Deploy using a Mobile Device Management (MDM) solution , such as Microsoft Intune Deploy using Microsoft Configuration Manager Deploy via script deploy via group policy",
+      "note": "The deployment guide lists Intune (via MDM), Configuration Manager and group policy as deployment options; the exact GPO node name 'Device Guard > Deploy App Control' is not stated on the page."
+    },
+    {
+      "claim": "Event log `Microsoft-Windows-CodeIntegrity/Operational` event 3076 (would have been\nblocked), MSI/script events 8028 in `AppLocker/MSI and Script`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'3076', '8028', 'codeintegrity' and 'msi and script' appear zero times in both fetched pages, which document no App Control event IDs or event logs."
+    },
+    {
+      "claim": "New-CIPolicy -Audit -Level Publisher -Fallback Hash -FilePath \"$env:TEMP\\FromAudit.xml\" -UserPEs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'new-cipolicy' and the '-audit' flag appear zero times in both fetched pages, so building supplemental rules from audit events with these flags is covered by no listed source."
+    },
+    {
+      "claim": "Remove option 3, add option 9 (Advanced Boot Options menu) and 10 (Boot Audit on\nFailure) for recovery, redeploy.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'option 9', 'option 10', 'advanced boot options' and 'boot audit' appear zero times in both fetched pages, so the numbered recovery options and their meanings are covered by no listed source."
+    },
+    {
+      "claim": "Enforced blocks log event 3077.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'3077' appears zero times in both fetched pages, which document no App Control event IDs."
+    },
+    {
+      "claim": "a signed\n  policy cannot be removed without the signing cert and a reboot dance",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither page states that a signed policy needs its signing certificate to be removed; the deployment guide's only signed-policy text is the memory-integrity reboot issue when activating new signed base policies, which does not cover removal."
+    },
+    {
+      "claim": "Use supplemental policies per application team instead of editing the base.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The deployment guide mentions supplemental policies only in passing, as unaffected by the memory-integrity issue; neither page advises per-application-team supplemental policies instead of editing the base policy."
+    },
+    {
+      "claim": "Managed installer (ConfigMgr) and ISG options reduce rule churn on admin-heavy servers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'managed installer' and 'intelligent security graph' appear zero times in both fetched pages, so the managed-installer and ISG options are covered by no listed source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every command, flag, setting, number and behaviour: the kernel-enforcement/AppLocker comparison; the ExamplePolicies template path with DefaultWindows_Audit.xml and AllowMicrosoft.xml; every command line (Copy-Item, New-CIPolicy with Publisher/Hash/ScanPath/UserPEs/FilePath, Merge-CIPolicy, Set-RuleOption -Option 3, Set-CIPolicyIdInfo with -ResetPolicyID, ConvertFrom-CIPolicy, CiTool --update-policy, CiTool --list-policies and New-CIPolicy -Audit); the <PolicyId>.cip copy-to-CiPolicies\\Active-and-reboot fallback; the GPO/Intune/Configuration-Manager channels; event IDs 3076, 8028 and 3077 with their log names; options 9 and 10; the signed-policy-removal, supplemental-policies and managed-installer/ISG statements; and the 'Is Currently Enforced = true' check - only the $p variable assignment and the 'full business cycle' and 'no unexpected 3077' process advice assert nothing checkable and were left out. Both listed URLs were fetched with the web fetch tool and with attest.py's urllib fetcher: the design guide is a table-of-contents landing page (planning advice and links only) and the deployment guide covers XML-to-binary conversion, policy-format naming, audit-mode-first guidance and the deployment channels, so only the ConvertFrom-CIPolicy flags and the deployment channels are confirmed and every other command, option, event ID and path is unverifiable against the listed sources.",
+  "verdict": "fail",
+  "attestation_sha256": "480927765255bf7fffb859275e5841d0869697644194dd855e6fcd9ecd15bd25",
+  "suggested_edits": "Nothing is contradicted, but the two listed pages cannot support a docs-check of this skill: the design guide is a table-of-contents landing page and the deployment guide covers only XML-to-binary conversion, policy-format naming, audit-mode-first guidance and the deployment channels. Add the deep pages that document the rest, all probed fetchable with attest.py's fetcher during this review: https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/select-types-of-rules-to-create for the rule-option table ('3 Enabled:Audit Mode', '9 Enabled:Advanced Boot Options Menu', '10 Enabled:Boot Audit On Failure'); https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations for event 3076 ('it indicates that the file would have been blocked if the policy was enforced'), 3077 ('the main App Control block event for enforced policies'), 8028 and the 'Microsoft-Windows-CodeIntegrity/Operational' and 'AppLocker - MSI and Script' log names; https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/deploy-appcontrol-policies-with-script for CiTool --update-policy, the inbox CiTool on 'Windows 11 22H2 and Windows Server 2025', the {guid}.cip naming and the System32\\CodeIntegrity\\CiPolicies\\Active destination with refreshpolicy.exe for older systems; and the ConfigCI cmdlet pages https://learn.microsoft.com/en-us/powershell/module/configci/new-cipolicy, .../merge-cipolicy, .../set-ruleoption, .../set-cipolicyidinfo and .../convertfrom-cipolicy for the command flags. Still uncovered by any page I could fetch: the %windir%\\schemas\\CodeIntegrity\\ExamplePolicies templates and the Windows+WHQL+Store/AllowMicrosoft composition, the kernel-enforced-versus-AppLocker scope statement, the signed-policy removal requirement, the managed-installer and ISG options and the exact 'Is Currently Enforced' wording of CiTool --list-policies - cite Microsoft pages for those or soften the wording; also soften 'no reboot', since the script-deployment page pairs CiTool with a reboot caveat for new signed base policies on memory-integrity systems."
+}

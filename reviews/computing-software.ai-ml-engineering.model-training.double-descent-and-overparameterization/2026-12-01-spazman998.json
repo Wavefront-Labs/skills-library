@@ -1,0 +1,191 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.ai-ml-engineering.model-training.double-descent-and-overparameterization",
+    "version": "2",
+    "sha256": "204c325e2577e7603d6e0f769aad5f80892d1586d0905432daf26aa18a21994d"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://arxiv.org/abs/1912.02292",
+      "fetched_at": "2026-12-01T23:35:27Z",
+      "http_status": 200,
+      "content_sha256": "6bf8747c0e8f8adfcef2386ab1f7d4e6f770ac26bc8e8d54c805476142061353"
+    },
+    {
+      "url": "https://openai.com/index/deep-double-descent/",
+      "fetched_at": "2026-12-01T23:35:27Z",
+      "http_status": 200,
+      "content_sha256": "89766bf89875dff4d533cea7c09807123b9573d67fefba4519f2960b814ebcaf"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Classical bias-variance says test error is U-shaped in model complexity.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The source that states the classical U-shaped curve, Belkin et al. (PNAS), is blocked: HTTP 403 to both the attest fetcher and the web fetch tool. The readable pages only allude to it — 'neither classical statisticians’ conventional wisdom that too large models are worse nor the modern ml paradigm that bigger models are better uphold' (OpenAI)."
+    },
+    {
+      "claim": "error falls, rises to a peak around the **interpolation threshold**",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "the test error initially decreases, increases, and, just as the model is able to fit the train set, undergoes a second descent."
+    },
+    {
+      "claim": "(where the model can just fit the training set exactly, including noise)",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "the peak in test error occurs around the interpolation threshold, when the models are just barely large enough to fit the train set.",
+      "note": "Also on the page: 'there is effectively only one model that fits the train data, and forcing it to fit even slightly noisy or misspecified labels will destroy its global structure' — fitting the train set exactly includes its noise."
+    },
+    {
+      "claim": "then falls again as the model grows further",
+      "verdict": "confirmed",
+      "source_url": "https://arxiv.org/abs/1912.02292",
+      "evidence_quote": "we show that a variety of modern deep learning tasks exhibit a \"double-descent\" phenomenon where, as we increase model size, performance first gets worse and then gets better."
+    },
+    {
+      "claim": "(Belkin et al. 2019; Nakkiran et al. 2019)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Nakkiran et al. 2019 matches the readable pages (OpenAI byline 'authors preetum nakkiran, gal kaplun, yamini bansal, tristan yang, boaz barak', dated 'december 5, 2019'; arXiv 'by preetum nakkiran and 5 other authors'); Belkin et al. 2019 is the blocked PNAS paper (403), so that half of the citation cannot be checked."
+    },
+    {
+      "claim": "**Model-wise**: vary width/parameters at fixed data and epochs.",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "for a given number of optimization steps (fixed y-coordinate), test and train error exhibit model-size double descent.",
+      "note": "The page varies model size at fixed optimization steps (quote) and its model-wise charts run at fixed train-sample counts ('graph of cross-entropy test loss based on model size for 4k train samples and 18k train samples'); it never uses the word 'width'."
+    },
+    {
+      "claim": "Peak near where parameters ~ effective number of training examples.",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "in the chart above, the peak in test error occurs around the interpolation threshold, when the models are just barely large enough to fit the train set.",
+      "note": "The page phrases the peak location as models 'just barely large enough to fit the train set'; the parameters~examples equation is the skill's phrasing. The arXiv abstract defines a related measure ('we call the effective model complexity') without equating the peak to parameter counts."
+    },
+    {
+      "claim": "test error falls, rises, then falls again with longer training for mid-sized models",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "as training proceeds, test and train error decreases, increases, and decreases again; we call this phenomenon epoch-wise double descent.",
+      "note": "Stated for 'a given model size (fixed x-coordinate)'; the page adds 'in general, the peak of test error appears systematically when models are just barely able to fit the train set' but never uses the term 'mid-sized'."
+    },
+    {
+      "claim": "Early stopping at the first minimum may not be optimal.",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "there is a regime where training longer reverses overfitting."
+    },
+    {
+      "claim": "near the threshold, *more data can hurt* temporarily",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "for intermediate model sizes (red arrows), these two effects combine, and we see that training on 4.5x more samples actually hurts test performance.",
+      "note": "Also on the page: 'surprisingly, we show these phenomena can lead to a regime where more data hurts, and training a deep network on a larger train set actually performs worse'."
+    },
+    {
+      "claim": "because it shifts the threshold to larger models.",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "however, since more samples require larger models to fit, increasing the number of samples also shifts the interpolation threshold (and peak in test error) to the right."
+    },
+    {
+      "claim": "At the threshold there is essentially one way to fit all points, and it uses extreme weights to fit noise.",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "there is effectively only one model that fits the train data, and forcing it to fit even slightly noisy or misspecified labels will destroy its global structure.",
+      "note": "The 'extreme weights' wording is on neither readable page; the mechanism — a unique interpolator forced onto noisy labels — is the page's stated intuition, and the Belkin paper that discusses interpolating functions is blocked."
+    },
+    {
+      "claim": "Larger models have many interpolating solutions",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "in the over-parameterized regime, there are many models that fit the train set and there exist such good models."
+    },
+    {
+      "claim": "gradient descent's implicit bias picks smooth (low norm) ones",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "moreover, the implicit bias of stochastic gradient descent (sgd) leads it to such good models, for reasons we don’t yet understand.",
+      "note": "The page says the implicit bias of SGD 'leads it to such good models'; 'smooth (low norm)' is the skill's gloss, not the page's wording."
+    },
+    {
+      "claim": "**Label noise** amplifies the peak strongly. Clean labels shrink it.",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "the double descent phenomena is most prominent in settings with added label noise; without it, the peak is smaller and easy to miss."
+    },
+    {
+      "claim": "**Regularisation** (weight decay, tuned properly), data augmentation and optimal early stopping can largely remove the peak.",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "this effect is often avoided through careful regularization.",
+      "note": "The page supports the regularisation and early-stopping components ('when not using early stopping or regularization'; 'this effect is often avoided through careful regularization') but never mentions weight decay or data augmentation — 'weight decay' and 'augment' appear nowhere in the fetched text. The weight-decay/ridge detail is in the blocked Belkin paper."
+    },
+    {
+      "claim": "Optimal ridge regularisation removes double descent in linear models.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Belkin et al. (PNAS), the listed source for the ridge/linear-model result, is blocked (HTTP 403 to both fetchers). Neither readable page mentions ridge or linear models; the OpenAI page says only that the effect 'is often avoided through careful regularization'."
+    },
+    {
+      "claim": "a rising validation loss in the middle of training may recover",
+      "verdict": "confirmed",
+      "source_url": "https://openai.com/index/deep-double-descent/",
+      "evidence_quote": "there is a regime where training longer reverses overfitting.",
+      "note": "The source measures test/train error over epochs, not validation loss; the observable behaviour (a mid-training rise that later recovers) is the same."
+    },
+    {
+      "claim": "cosine decay often smooths it",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'cosine', 'learning rate' and 'schedule' appear nowhere in the fetched OpenAI or arXiv text; no listed source covers learning-rate schedules smoothing epoch-wise double descent."
+    },
+    {
+      "claim": "Large pretrained models plus fine-tuning sit far right of the threshold",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'pretrain' and 'transfer' appear nowhere in the fetched OpenAI text and fine-tuning is never mentioned; the page describes the over-parameterized regime ('there are many models that fit the train set and there exist such good models') but never ties large pretrained models or fine-tuning to it."
+    },
+    {
+      "claim": "Random features regression: fit `Ridge(alpha=1e-8)` on `n` samples with `p` random ReLU features",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The only listed source that could cover a random-features double-descent experiment is the blocked PNAS paper; 'ridge', 'random', 'relu' and 'fourier' appear nowhere in the fetched OpenAI text, and the arXiv abstract page describes no random-features experiment."
+    },
+    {
+      "claim": "sweep `p` from 0.1n to 10n; test error spikes at p ~ n and falls after.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 0.1n-10n sweep and the p ~ n spike appear in no readable source; the plausible covering source (Belkin et al., PNAS) is blocked."
+    },
+    {
+      "claim": "Add `alpha` to see the peak vanish.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Ridge-regularisation behaviour; the covering source (Belkin et al., PNAS) is blocked, and the readable pages say only 'this effect is often avoided through careful regularization'."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every concrete statement: the classical-U-shape sentence, the double-descent/interpolation-threshold definition with its noise parenthetical and the Belkin/Nakkiran citations, all three forms (the model-wise definition, the parameters~examples peak, the epoch-wise fall-rise-fall with the early-stopping caveat, the sample-wise more-data-hurts and threshold-shift mechanisms), the one-interpolator and SGD-implicit-bias mechanisms, the label-noise, regularisation/weight-decay/data-augmentation/early-stopping and ridge bullets, the rising-validation-loss, cosine-decay and pretrained-models behaviours, and every command and number in the reproduce recipe (Ridge(alpha=1e-8), the 0.1n-10n sweep, the p~n spike, adding alpha). Purely advisory sentences (sweep widely on a log scale, keep checkpoints, the much-bigger-model recommendation, the most-production-tuning and no-license-to-skip-regularisation opinions) are recommendations rather than checkable facts and were not listed. Every command, flag and number in the file is claimed.",
+  "verdict": "fail",
+  "suggested_edits": "Replace or supplement the blocked PNAS source (HTTP 403 to both the attest fetcher and the web fetch tool) with a reachable copy of Belkin et al. 2019 — e.g. its arXiv version — so the classical-U-shape, optimal-ridge/linear-model and random-features-reproduce claims can be checked; they are gated purely because pnas.org blocks automated fetchers. Drop or source 'cosine decay often smooths it' (no listed source mentions learning-rate schedules) and 'Large pretrained models plus fine-tuning sit far right of the threshold' (no listed source mentions pretrained models or fine-tuning). Weight decay and data augmentation, named among the peak-removal remedies, appear on neither readable page — source them or trim the list to regularisation and early stopping, which the OpenAI page does state.",
+  "attestation_sha256": "036578f6def3ada45a9cff106031102062522b15c61aa66505b80c0cb9c2e9e1"
+}
