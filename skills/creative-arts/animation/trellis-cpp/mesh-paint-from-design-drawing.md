@@ -452,6 +452,18 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   - The yes/no TV vote is too rough for small changes: one byte-identical picture got 5, 4 and 6 of 6 in three rounds. On motion sheets it also
     scores how much the figure moves (a rocked flat drawing, known good, got 4 of 6). Rest a motion pass on the steady count of each part.
   - Two of six reviewers answered after one sheet of six. Check every reply for all its lines, and ask the same reviewer to go on.
+- Sixteenth round (20 Dec), hems of cut-out legs and a ruler for small changes.
+  - A leg cut from the rest render carried a white sliver of the shoe along its lower edge and no hem line. At rest it looked finished; no reviewer
+    named it in three rounds. Give each leg its own closed outline, fill and hem stroke, and assert that no light pixel is left near the cut.
+  - Add the small depth offset that stacks the pieces after the pose is applied, in camera space. Added before it, the offset turns with the limb:
+    on a shin tilted away it pushed the sock about 50 px up, out of the trouser leg.
+  - Turn a cut-out shoe about the middle of its cuff, not the ankle joint (.03 in front of it here), and let the sock above the ankle follow the trouser.
+    Trouser pieces must not follow foot points, or the hem tears when the foot pitches.
+  - A hem seen on a leg that tips away is squashed to a hairline. Ink it again where trouser colour and a light part lie within 3 px of each other.
+  - Side by side beats yes or no. Two pictures in one image, LEFT, RIGHT or SAME plus the difference named, mirrored for half of six reviewers. On known
+    pairs it gave 6:0 (old model against new), 6:0 (clean against lines shaken by 2 px) and 6 of 6 SAME (one picture twice). A redraw of hood,
+    folds and hair won 6:0 where the yes/no vote had said 4 and 4. Keep those three control pairs in every set, and ask again when letter and reason disagree.
+  - Its limit: a fix of a few pixels at the feet got 13 SAME of 18 on a 1000 px figure (5 for the new one, none for the old). Show such a change as a crop.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
