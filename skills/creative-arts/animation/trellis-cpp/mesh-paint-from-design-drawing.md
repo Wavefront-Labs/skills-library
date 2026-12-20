@@ -495,6 +495,12 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
     whole), two walk frames undecided, two pairs lost 0:6. Named faults: a cord hidden by an arm drawn over the body, a doubled line where an inked
     clip edge ran beside the hem outline, a round knee end as wide as a baggy thigh. Write the switch rule before the vote; here the puppet had to
     lose no pair, so it was not adopted that day.
+  - Retest after four fixes, same pairs, new reviewers. What worked: the head as its own stiff piece over the body, the body running on 30 px under
+    it (no smooth neck bend at all); the cord as a last piece over the arms; the knee pivot half way towards the front edge with a round end shrunk
+    to fit, so the knee folds at the back; the clip edge inked only where nothing is drawn under it yet. The side talking pose went from 0:6 to 5:1.
+  - What did not: both walk frames at 45 degrees still lost 1:5, at the waist beside the hem and at the far shoulder. Those pieces had been cut tight
+    out of a render for the mesh; the side view's pieces had been drawn to overlap (legs up under the top, a hips shape, round arm ends). A flat
+    puppet needs pieces drawn to overlap. Clip lines and automatic round ends do not make up for pieces cut edge to edge.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
