@@ -426,7 +426,19 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
     splayed outward. The front drawing's shoe, narrowed 4 per cent on the near foot, replaced shoes built as strokes over the model.
   - The share-of-drawn-pixels table read 100 per cent in all 16 frames, yet reviewers named a knee folded into a lump with no bottom line, and
     two shoes stacked into a doubled outline as the feet pass. The table catches a part that switches source, not a bad fold or a tangle.
-  - Open: cut each leg at the knee, and draw a toe-down shoe so the lifted foot is not a copy of the standing one.
+- Fourteenth round (20 Dec), the knee and the crossing feet at 45 degrees. No pass to report: the motion set broke its own validity rule
+  (two of six saw the hair change on a rocked flat drawing, where nothing is redrawn). As directions only: trousers steady 6 and 5 of 6 (4 and
+  4 before), shoes 5 and 4 (5 and 3), TV 5 and 4 (4 and 3). Standing at 45 got 4 of 6, and so did the byte-identical picture that got 5 of 6
+  in the thirteenth round. Read a single 5 of 6 as "at the bar", and repeat the passing picture in the next set.
+  - A bent knee folds a flat leg over itself, and the fold has no line. Cutting the leg at the knee was not needed: ink only those stretches
+    of the leg's edge that have no dark line within 3 px, set 3 px inside the edge, where the drawn lines sit. Limit it to the trouser legs.
+  - Two feet wearing one drawing stack into a doubled outline as they pass. First measure where each foot points: on this model the far foot
+    was 82 degrees from the camera axis (side-on) and the near one 8 (toe-on). The far foot needed a side-view shoe, drawn as about 20 strokes in
+    the front shoe's design. A toe-down shoe chosen by foot pitch would not have shown in the stacked frames, where the pitch was under 25.
+  - If a drawn shoe points another way than the model's foot, turn the foot's rotation by the same angle before applying it (R' = Y R Y^T).
+    Otherwise the heel lift happens along the view direction and the drawing does not show it.
+  - Make the top of a shoe's cuff an arc. A square corner pokes out behind the trouser hem when the foot tilts.
+  - Open: crossing shoes still tangle where their laces meet. Hiding the far shoe makes the figure one-legged. Not tried: a shadow tone on it.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
