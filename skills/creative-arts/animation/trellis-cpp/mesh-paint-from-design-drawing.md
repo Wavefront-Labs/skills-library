@@ -438,7 +438,20 @@ reviewer: first draft NO; after the fix round YES WITH FIXES as a base to redraw
   - If a drawn shoe points another way than the model's foot, turn the foot's rotation by the same angle before applying it (R' = Y R Y^T).
     Otherwise the heel lift happens along the view direction and the drawing does not show it.
   - Make the top of a shoe's cuff an arc. A square corner pokes out behind the trouser hem when the foot tilts.
-  - Open: crossing shoes still tangle where their laces meet. Hiding the far shoe makes the figure one-legged. Not tried: a shadow tone on it.
+  - Crossing shoes still tangled where their laces meet. Hiding the far shoe makes the figure one-legged. See the next round.
+- Fifteenth round (20 Dec), the 45 degree pieces drawn as richly as the front. The walk passed for the first time, in a valid set: TV 5 and 6
+  of 6, shoes steady 5 and 6, trousers 5 and 5, all other parts 6, walking 6 of 6 on both halves. Standing got 4, then 5 of 6.
+  - The turned view had lost what the design has: the hood's edge and roll, garment folds, hair strands, hair tips. Draw them on the pieces as
+    strokes, over the rest render. Hair strands need a tapered stroke, thin at the crown and full width where they meet the fringe's edge.
+  - Redraw a tangled shoe as clean strokes that keep its size and toe direction, and shade the far one slightly. Factors of about .87 on white
+    read as shadow; .80 with a blue cast read as a lilac shoe. A tone on the far trouser leg leaves a seam where the leg meets the body piece.
+  - To draw a shape for a posed picture, draw on that picture and move the points back to the rest drawing with the card's own grid points
+    (their rest and posed positions): a straight fit plus the mean residual of the 60 nearest. It lands within a few pixels.
+  - Reviewers called the arms stiff tubes. Fuller sleeves, about a quarter wider at the forearm, were then called swollen and scored 4 against 5
+    for the version before, shown in the same set. They were taken out. A complaint names the place, not the size of the fix.
+  - The yes/no TV vote is too rough for small changes: one byte-identical picture got 5, 4 and 6 of 6 in three rounds. On motion sheets it also
+    scores how much the figure moves (a rocked flat drawing, known good, got 4 of 6). Rest a motion pass on the steady count of each part.
+  - Two of six reviewers answered after one sheet of six. Check every reply for all its lines, and ask the same reviewer to go on.
 
 ## Verify
 Overlay the front render on the drawing matte (IoU, band widths), view all four angles at full size, and run the score
