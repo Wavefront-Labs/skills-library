@@ -169,10 +169,11 @@ for i, v in enumerate(D):
     if v > 6 and v > 4 * near + 1 and min(abs(t - c) for c in cuts) > .05: print(f"jump at {t:.2f} s: {v:.0f}, its neighbours {near:.1f}")
 ```
 
-Look at each one it prints. Whip pans, flashes and in-shot cuts are expected (60 of them in this clip); anything else is a bug.
+Look at each one it prints. Whip pans, flashes and in-shot cuts are expected (54 of them in this clip); anything else is a bug.
 
-It cannot see two objects passing through each other. Stills, the jump list and strips at 2 pictures a second all missed five
-such shots here; strips of the finished file at 5 a second showed them. The usual causes, worth checking in the shot code first:
+It cannot see two objects passing through each other. Stills and the jump list missed all five such shots here. Strips of the
+finished file at 2 pictures a second showed one of them; it took strips at 5 a second to show the other four. The usual causes,
+worth checking in the shot code first:
 
 - **A reveal by a door or lid.** The character must start in a real space behind it (walls, ceiling, light), not in front of
   the closed door. Look at the first ten frames of every such shot.
