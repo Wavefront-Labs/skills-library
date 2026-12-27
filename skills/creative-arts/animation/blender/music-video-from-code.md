@@ -188,15 +188,19 @@ worth checking in the shot code first:
   Doubling the samples instead reached only 0.54.
 - Run two processes with `--part 0/2` and `--part 1/2` at low priority. Shots go to them in turn, so slow ones spread out.
 - `view_transform = "Standard"` keeps flat cartoon colours as picked; the default view greys them.
-- Join with `ffmpeg -framerate 30 -i frames/%05d.png -i mix.wav -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264
-  -crf 17 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 256k -movflags +faststart`.
+- Join with `ffmpeg -framerate 30 -i frames/%05d.png -i song.wav -vf scale=out_color_matrix=bt709:out_range=tv
+  -af asetpts=N/SR/TB,apad -t 87.8 -c:v libx264 -crf 17 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709
+  -color_trc bt709 -c:a aac -b:a 256k -movflags +faststart`. The `-af` part starts the song at exactly zero and lets the
+  picture run on after it ends.
 
-## 6. Sound effects on the same clock
+## 6. Sound: the song alone, unless effects are asked for
 
-Keep one list of `(seconds, sound, loudness, left-right)` beside the shot list and build the effects track from it. Keep
-them under the music: in this clip the middle half sat 5 to 15 dB below the song at their moment, and only the few that are the
-joke itself went over it. Export two mixes: song plus effects, and effects alone for posting under the platform's own licensed
-copy of the song.
+A music video carries the song and nothing else. This clip first went out with cartoon effects that nobody had asked for, and
+the client had them taken off. Hand over one file with the song untouched, and prove it: subtract the original song from the
+finished file's sound; what is left should be 30 dB or more below the song.
+
+If the client does ask for effects, keep one list of `(seconds, sound, loudness, left-right)` beside the shot list and build
+the track from it. Keep them 5 to 15 dB under the song at their moment; only the few that are the joke itself may go over it.
 
 ## Rights
 
