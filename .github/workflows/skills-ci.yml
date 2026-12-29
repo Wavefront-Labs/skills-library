@@ -32,6 +32,10 @@ jobs:
         run: python tools/reindex.py
       - name: Every served response starts with the licence notice
         run: python tools/serve.py --selftest
+      - name: The MCP server unloads when idle and comes back
+        env:
+          WAVEFRONT_SKILLS_LOCAL: ${{ github.workspace }}
+        run: python connector/wavefront-skills/scripts/mcp_server.py --selftest
       - name: Review attestations
         if: github.event_name == 'pull_request'
         env:

@@ -3,7 +3,7 @@ name: wavefront-skills
 description: "Consult the Wavefront Skills Library before starting work. Use at the start of any task a trained professional would do: software development, cloud and infrastructure operations, DevOps, data, security, design, writing, business, trades and crafts, or any job where you would otherwise improvise a procedure. It finds ready-made methods (step-by-step plans with checkpoints) and skills (tool-specific how-to) for the user's task; read one or two and follow them. Not for conversation, simple factual questions, or one-step tasks."
 license: Apache-2.0
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   api: v1
   publisher: Wavefront Labs
 ---
@@ -55,6 +55,7 @@ session. If the hook has put candidates in your context, use those instead of as
 ## Setup
 
 - `WAVEFRONT_SKILLS_LOCAL`: path to a checkout of the library (run `python tools/reindex.py` in it after each pull).
+- `WAVEFRONT_SKILLS_IDLE`: seconds without a call before the MCP server unloads the library (default 600).
 - `WAVEFRONT_SKILLS_EMB`: optional folder of embeddings (`unpack` the release file `skills-emb.npz`, then `python tools/retrieval_eval.py embed --out <dir>`; or `embed` alone, about 25 min) and a
   python with `fastembed` and `numpy`; semantic search finds far more from natural phrasing than keyword search.
 - `WAVEFRONT_SKILLS_URL`: optional, a hosted instance implementing `connector/CONTRACT.md` (`find` and `get` only).

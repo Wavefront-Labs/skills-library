@@ -8,8 +8,12 @@ Environment: WAVEFRONT_SKILLS_LOCAL = path to a library checkout (required); WAV
 semantic search (needs fastembed + numpy in the python that runs this). Tools: library_route, library_card,
 library_get, library_expand, library_browse, library_report. The tool descriptions are the agent's whole manual,
 so they stay short.
+
+The library and its search model take about 0.9 GB, and every open agent session runs its own server. So the tool calls
+run in a child process (this script with --worker), started by the first call and closed after WAVEFRONT_SKILLS_IDLE
+seconds without one (default 600); the next call starts it again, about 3 seconds. `--selftest` checks that cycle.
 """
-import json, os, sys
+import json, os, subprocess, sys, threading, time
 
 LOCAL = os.environ.get("WAVEFRONT_SKILLS_LOCAL", "")
 sys.path.insert(0, os.path.join(LOCAL, "tools"))
@@ -49,7 +53,51 @@ def call(lib, name, a):
     raise KeyError(name)
 
 
-def main():
+IDLE = float(os.environ.get("WAVEFRONT_SKILLS_IDLE", "600"))
+_lock, _worker, _timer = threading.Lock(), None, None
+
+
+def stop_worker():
+    global _worker
+    with _lock:
+        if _worker:
+            _worker.kill()                                 # holding the lock means no call is running
+            _worker.communicate()
+            _worker = None
+
+
+def forward(line):
+    """One tools/call, answered by the worker. Exiting is what gives the memory back: unloading in place kept half."""
+    global _worker, _timer
+    with _lock:
+        if _timer:
+            _timer.cancel()
+        if _worker is None or _worker.poll() is not None:
+            _worker = subprocess.Popen([sys.executable, "-X", "utf8", os.path.abspath(__file__), "--worker"], stdin=subprocess.PIPE,
+                                       stdout=subprocess.PIPE, encoding="utf-8", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        _worker.stdin.write(line + "\n")
+        _worker.stdin.flush()
+        out = _worker.stdout.readline()
+        _timer = threading.Timer(IDLE, stop_worker)
+        _timer.daemon = True
+        _timer.start()
+    if not out:
+        raise RuntimeError("the library process stopped; is WAVEFRONT_SKILLS_LOCAL a checkout with skills.index.jsonl built?")
+    return out
+
+
+def selftest():
+    global IDLE
+    IDLE = 1
+    ask = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "library_browse", "arguments": {}}})
+    for _ in range(2):                                     # the second round proves it comes back after unloading
+        assert not json.loads(forward(ask))["result"].get("isError") and _worker.poll() is None
+        time.sleep(3)
+        assert _worker is None, "still loaded after the idle time"
+    print("selftest ok")
+
+
+def main(worker=False):
     lib = None
     for line in sys.stdin:
         line = line.strip()
@@ -65,9 +113,11 @@ def main():
         try:
             if method == "initialize":
                 res = {"protocolVersion": (msg.get("params") or {}).get("protocolVersion", "2025-06-18"), "capabilities": {"tools": {}},
-                       "serverInfo": {"name": "wavefront-skills", "version": "0.3.0"}}
+                       "serverInfo": {"name": "wavefront-skills", "version": "0.3.1"}}
             elif method == "tools/list":
                 res = {"tools": TOOLS}
+            elif method == "tools/call" and not worker:
+                sys.stdout.write(forward(line)); sys.stdout.flush(); continue
             elif method == "tools/call":
                 if lib is None:
                     import librarian
@@ -90,4 +140,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    selftest() if "--selftest" in sys.argv else main("--worker" in sys.argv)
