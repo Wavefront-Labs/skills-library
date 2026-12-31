@@ -1,0 +1,126 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.database-administration.time-series-databases.tsdb-compression-ratios",
+    "version": "2",
+    "sha256": "9970ee95f3b03b4692ca4b047e11468a34577e5825ce5c06191ef4983ea3f606"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://prometheus.io/docs/prometheus/latest/storage/",
+      "fetched_at": "2026-12-31T23:04:54Z",
+      "http_status": 200,
+      "content_sha256": "73a165d32a4c8d4d81cc5142c956ef663ae73033d4cc5902623b63c2aa7ad3f3"
+    },
+    {
+      "url": "https://docs.timescale.com/",
+      "fetched_at": "2026-12-31T23:04:54Z",
+      "http_status": 200,
+      "content_sha256": "11dc0b330df95b744d7b18959162357e0e9f8a2470b1a7e119a10e24de3cc6cf"
+    },
+    {
+      "url": "https://docs.influxdata.com/influxdb/v2/",
+      "fetched_at": "2026-12-31T23:04:54Z",
+      "http_status": 200,
+      "content_sha256": "b6a2eea619090ae74141f370de7ec3c39707704e4e010350b698804ee5d8f907"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Gorilla-style delta-of-delta timestamps and XOR floats give 1 to 2 bytes per sample in Prometheus and VictoriaMetrics",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The only covered fragment is the Prometheus average, pulled out as its own claim below; the mechanism and the second engine are stated by no listed source: gorilla, delta, xor and victoriametrics are zero-hit in the Prometheus storage page text, and VictoriaMetrics appears zero times in all three fetched pages."
+    },
+    {
+      "claim": "1 to 2 bytes per sample in Prometheus",
+      "verdict": "confirmed",
+      "source_url": "https://prometheus.io/docs/prometheus/latest/storage/",
+      "evidence_quote": "Prometheus stores an average of only 1-2 bytes per sample.",
+      "note": "Stated in the storage page's disk-space section and immediately followed by the rough capacity formula 'needed_disk_space = retention_time_seconds * ingested_samples_per_second * bytes_per_sample'; the page never names the Gorilla/delta-of-delta/XOR encoding that produces the average."
+    },
+    {
+      "claim": "often under 1 byte on regular data",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source gives any sub-byte-per-sample figure or ties compression quality to regular sampling intervals; the Prometheus page's only per-sample number is the 1-2 bytes average, and 'regular' appears on it only in 'regular block files'."
+    },
+    {
+      "claim": "TimescaleDB native compression: commonly 90 percent size reduction (10x) on metrics, workload dependent; segmentby choice dominates",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed Timescale URL is now a 301 redirect to www.tigerdata.com/docs (Timescale rebranded to TigerData), whose only storage figure is the Columnstore marketing line 'Transparent columnar compression that reduces storage by up to 95%.' - an upper bound, not the 'commonly 90 percent (10x)' typical figure; '90', '10x', 'segmentby', 'native compression', 'size reduction' and 'metrics' as a compression context are zero-hit, so no listed page states the typical ratio, the workload dependence or the segmentby dominance."
+    },
+    {
+      "claim": "InfluxDB 2 TSM: roughly 2 to 4 bytes per point",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The InfluxDB v2 docs root is a TOC landing page: 'tsm' appears only as the 'InfluxDB Cloud (TSM)' version-switcher label and influxd inspect *-tsm CLI link labels, while 'compression' and 'bytes per point' are zero-hit, so no sentence on it states any per-point size."
+    },
+    {
+      "claim": "InfluxDB 3 Parquet with zstd varies widely",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers InfluxDB 3: 'parquet' and 'zstd' are zero-hit on the fetched v2 landing page, whose only InfluxDB 3 text is release announcements, so neither the Parquet-with-zstd storage layout nor its variability is stated."
+    },
+    {
+      "claim": "ClickHouse: codecs `DoubleDelta`, `Gorilla`, `T64` with `ZSTD` give 5 to 20x on numeric series",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No ClickHouse page is listed in sources, and 'clickhouse', 'codec', 'doubledelta', 't64' and 'zstd' are zero-hit across all three fetched pages, so neither the codec names nor the 5 to 20x range is stated by any listed source."
+    },
+    {
+      "claim": "Random floats and high-entropy values compress poorly; regular intervals compress well",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses value entropy or interval regularity ('entropy' is zero-hit on the Prometheus page); its nearest statement is that 'reducing the number of series is likely more effective, due to compression of samples within a series', which is about series count, not entropy or regularity."
+    },
+    {
+      "claim": "Measure: load a sample day, compare uncompressed (`pg_total_relation_size`, `du`) to compressed",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "pg_total_relation_size and du as a standalone word are zero-hit across all three fetched pages; the Timescale docs root links into a compression area but states no before/after measurement method."
+    },
+    {
+      "claim": "Vendor ratios use clean, regular data; irregular timestamps and noisy sensors often compress at half the advertised ratio",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses vendor-benchmark data conditions, irregular timestamps, noisy sensors or any half-advertised-ratio rule; this caveat is the skill's own judgement."
+    },
+    {
+      "claim": "A one-day sample reports your own bytes per sample",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own verification method: no listed source prescribes a one-day sample or a self-measured bytes-per-sample report."
+    },
+    {
+      "claim": "Capacity plan uses the measured number, not the vendor claim",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The nearest fact is the Prometheus page's rough formula 'needed_disk_space = retention_time_seconds * ingested_samples_per_second * bytes_per_sample' for planning a server's capacity, but no listed source contrasts measured numbers with vendor claims."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every engine, number, codec name and method: the Gorilla/delta-of-delta/XOR mechanism sentence with its 1-2 bytes-per-sample figure (the covered Prometheus average pulled out as its own claim so the one supported fact is visible), the under-1-byte parenthetical, the TimescaleDB 90-percent/10x/segmentby bullet, the InfluxDB 2 bytes-per-point and InfluxDB 3 Parquet/zstd clauses, the ClickHouse DoubleDelta/Gorilla/T64/ZSTD 5-to-20x bullet, the entropy/regular-intervals behaviour, the pg_total_relation_size/du measurement method, the half-advertised-ratio gotcha and both Verify expectations - excluding only the title and the intent-only Goal line; all three listed URLs were fetched with both the web fetch tool and the attest fetcher (docs.timescale.com/ resolves by 301 to www.tigerdata.com/docs), and word-boundary term searches on the fetched page text decided every unverifiable verdict.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, and the one number the Prometheus source does state (1-2 bytes per sample) matches the skill, but every other ratio, engine and codec claim is stated by no listed source. Fixes: (1) Timescale - the listed docs root is now a 301 to www.tigerdata.com/docs (Timescale rebranded to TigerData) and its only figure is the Columnstore marketing line 'Transparent columnar compression that reduces storage by up to 95%.', so either restate the claim as 'up to 95%' or cite a compression page; the deep page https://docs.timescale.com/use-timescale/latest/compression/ (probed fetchable during this review) says compression is superseded by Hypercore and states no 90%/10x figure, and segmentby/segment_by is zero-hit on both it and https://docs.timescale.com/use-timescale/latest/hypercore/ (probed fetchable, where 'segmenting and ordering columnstore data' is only a link label), so the 'segmentby choice dominates' clause needs an older TimescaleDB reference or should be dropped. (2) ClickHouse - not represented in sources at all; cite https://clickhouse.com/docs/reference/statements/create/table/codec (probed fetchable) which documents a DoubleDelta codec that 'calculates delta of deltas', a Gorilla codec that 'implements the algorithm used in gorilla tsdb' with 'optimal compression rates ... for monotonic sequences with a constant stride, such as time series data', plus T64 and ZSTD, or https://clickhouse.com/docs/en/sql-reference/statements/create/table (probed fetchable) which shows per-column CODEC(...) syntax and 'by default, clickhouse compresses data with zstd(3)'; the 5-20x range is stated by no probed page - https://clickhouse.com/blog/optimize-clickhouse-codecs-compression-schema (probed fetchable) measures per-column ratios of 1.76x to 185x using system.columns, so present 5-20x as experience or cite a benchmark. (3) InfluxDB - the v2 landing page is a TOC; cite https://docs.influxdata.com/influxdb/v2/reference/internals/storage-engine/ (probed fetchable) which says 'tsm files store compressed series data in a columnar format' and that the engine stores only deltas between values in a series, and https://docs.influxdata.com/influxdb3/core/ (probed fetchable) which lists 'parquet file persistence' but mentions no zstd - the '2 to 4 bytes per point' figure appears in no probed InfluxData page. (4) VictoriaMetrics - covered by no source; https://docs.victoriametrics.com/ (probed fetchable) states no compression figures, so cite VM storage documentation or drop the engine from the 1-2 bytes claim. (5) The Gorilla/delta-of-delta/XOR mechanism, the under-1-byte parenthetical, the entropy/regularity behaviour, the half-advertised-ratio gotcha and the measured-not-vendor capacity rule are the skill's own analysis - reframe them as such or source them (the Prometheus storage page supports only the 1-2 bytes average and its needed_disk_space = retention_time_seconds * ingested_samples_per_second * bytes_per_sample formula, which the Verify section could cite).",
+  "attestation_sha256": "e6b6ab42656f43163d1e141fda5146237c41607287cef656db0ab7386753d879"
+}
