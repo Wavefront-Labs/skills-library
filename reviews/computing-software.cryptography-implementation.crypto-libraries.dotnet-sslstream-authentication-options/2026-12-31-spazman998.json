@@ -1,0 +1,187 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cryptography-implementation.crypto-libraries.dotnet-sslstream-authentication-options",
+    "version": "2",
+    "sha256": "f8966a1875ad62bccd575aa98608e6d737a040d04321509826a5fa634a4f077c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream",
+      "fetched_at": "2026-12-31T23:35:13Z",
+      "http_status": 200,
+      "content_sha256": "d83a4934f46b4ae91fc35606a3d10a4601b747297391cddd658367a2bbad0842"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslclientauthenticationoptions",
+      "fetched_at": "2026-12-31T23:35:14Z",
+      "http_status": 200,
+      "content_sha256": "811f0653ec0286d63235b5fa6df7b856ff3088cb3e698f7bd7ef4d3a356b90bc"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/framework/network-programming/tls",
+      "fetched_at": "2026-12-31T23:35:14Z",
+      "http_status": 200,
+      "content_sha256": "dfdf942c4cad24b75bc9a54a15512afeb6e2993b8ae8c0c23e2bb3712664dac5"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "using var tcp = new TcpClient();\nawait tcp.ConnectAsync(\"api.internal\", 443);",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream",
+      "evidence_quote": "Typically, the SslStream class is used with the TcpClient and TcpListener classes.",
+      "note": "The remarks also say 'The GetStream method provides a NetworkStream suitable for use with the SslStream class'; the host name and port 443 are example values not stated by any source."
+    },
+    {
+      "claim": "using var ssl = new SslStream(tcp.GetStream(), leaveInnerStreamOpen: false);",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream",
+      "evidence_quote": "When you supply this underlying stream, you have the option to specify whether closing the SslStream also closes the underlying stream."
+    },
+    {
+      "claim": "await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslclientauthenticationoptions",
+      "evidence_quote": "This property bag is used as argument for AuthenticateAsClientAsync and, in .NET 5 and later versions, for AuthenticateAsClient"
+    },
+    {
+      "claim": "TargetHost = \"api.internal\",                                    // SNI + hostname validation",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslclientauthenticationoptions",
+      "evidence_quote": "The name is used for server certificate validation and can be a DNS name or an IP address.",
+      "note": "Confirms the hostname-validation half; no listed source states that TargetHost is also sent as the TLS SNI extension."
+    },
+    {
+      "claim": "EnabledSslProtocols = SslProtocols.None,                        // let the OS choose (recommended)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/framework/network-programming/tls",
+      "evidence_quote": "Avoiding those overloads lets the OS decide on the TLS version.",
+      "note": "The same page adds 'Otherwise, pass SslProtocols.None' for SslStream and that SslStream 'defaults to the OS choosing the best security protocol and version'; the identical bare setting is repeated in the skill's server block."
+    },
+    {
+      "claim": "CertificateRevocationCheckMode = X509RevocationMode.Online,\n    ApplicationProtocols = new() { SslApplicationProtocol.Http2, SslApplicationProtocol.Http11 },",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslclientauthenticationoptions",
+      "evidence_quote": "Gets or sets the certificate revocation mode for certificate validation.",
+      "note": "The same page documents ApplicationProtocols as 'Gets or sets a list of ALPN protocols'; the Online enum value and the Http2/Http11 ALPN values are not described on any listed page."
+    },
+    {
+      "claim": "ClientCertificates = new X509CertificateCollection { clientCert },   // mTLS",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslclientauthenticationoptions",
+      "evidence_quote": "A collection of certificates to be considered for the client's authentication to the server.",
+      "note": "The SslStream page adds 'If the server requires client authentication, the client must specify one or more certificates for authentication' - the mTLS behaviour."
+    },
+    {
+      "claim": "CertificateChainPolicy = new X509ChainPolicy {                  // .NET 7+: custom root without callbacks",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslclientauthenticationoptions",
+      "evidence_quote": "Gets or sets an optional customized policy for remote certificate validation.",
+      "note": "Confirms the customized-policy purpose; no listed source states the .NET 7 introduction or the 'without callbacks' mechanism."
+    },
+    {
+      "claim": "TrustMode = X509ChainTrustMode.CustomRootTrust,\n        CustomTrustStore = { corpRoot },\n        RevocationMode = X509RevocationMode.NoCheck,",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "TrustMode, CustomTrustStore and RevocationMode are X509ChainPolicy members from System.Security.Cryptography.X509Certificates; none of the three listed pages mentions them or X509ChainTrustMode.CustomRootTrust."
+    },
+    {
+      "claim": "Console.WriteLine($\"{ssl.SslProtocol} {ssl.NegotiatedCipherSuite} {ssl.NegotiatedApplicationProtocol}\");",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream",
+      "evidence_quote": "Gets the cipher suite that was negotiated for this connection.",
+      "note": "The page also documents SslProtocol ('Gets a value that indicates the security protocol used to authenticate this connection') and NegotiatedApplicationProtocol ('The negotiated application protocol in TLS handshake')."
+    },
+    {
+      "claim": "var ctx = SslStreamCertificateContext.Create(serverCert, intermediates, offline: false);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SslStreamCertificateContext and its Create method are not on any of the three listed pages (the class has its own API page, unlisted)."
+    },
+    {
+      "claim": "await ssl.AuthenticateAsServerAsync(new SslServerAuthenticationOptions {",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream",
+      "evidence_quote": "The authentication process uses information specified in the sslServerAuthenticationOptions property bag.",
+      "note": "The page lists this overload as 'Authenticates the server and optionally the client in a client-server connection as an asynchronous operation'."
+    },
+    {
+      "claim": "ServerCertificateContext = ctx,              // sends the full chain, enables OCSP stapling where supported",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SslServerAuthenticationOptions and its ServerCertificateContext property are not among the listed sources; neither the full-chain sending nor OCSP stapling is stated by any listed page."
+    },
+    {
+      "claim": "ClientCertificateRequired = true,\n    RemoteCertificateValidationCallback = ValidateClient,",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream",
+      "evidence_quote": "If the server requires client authentication, the client must specify one or more certificates for authentication.",
+      "note": "The SslStream remarks also cover the callback half ('The server can also control validation by supplying a RemoteCertificateValidationCallback delegate'), and the page's server example passes clientCertificateRequired: false to AuthenticateAsServer."
+    },
+    {
+      "claim": "RemoteCertificateValidationCallback = ValidateClient,\n    EnabledSslProtocols = SslProtocols.None,",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/framework/network-programming/tls",
+      "evidence_quote": "using .NET Framework 4.7 and later versions, defaults to the OS choosing the best security protocol and version.",
+      "note": "The page also recommends not using SslStream overloads that take an explicit SslProtocols parameter ('for TCP sockets networking'); the client-side line makes the same claim."
+    },
+    {
+      "claim": "`ServerCertificateSelectionCallback` picks certificates per SNI name.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ServerCertificateSelectionCallback appears on none of the listed pages, and none of them mentions SNI at all."
+    },
+    {
+      "claim": "Windows uses SChannel, Linux uses OpenSSL, macOS uses Apple Security/Network framework",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Only the Windows half has partial support and in a .NET Framework context: the TLS page says 'Since .NET Framework is dependent on Schannel on Windows, the operating system dictates which versions can be negotiated and which version will be used'; no listed source mentions OpenSSL or Apple's frameworks."
+    },
+    {
+      "claim": "cipher suite control via\n  `CipherSuitesPolicy` works on Linux/macOS only (Windows uses OS policy).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The SslClientAuthenticationOptions page documents CipherSuitesPolicy only as 'Specifies the cipher suites allowed for TLS. When set to null, the operating system default is used' - no platform restriction is stated by any listed source."
+    },
+    {
+      "claim": "EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13` hard-codes versions and blocks future ones; prefer\n  `None` and control versions at the OS.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/framework/network-programming/tls",
+      "evidence_quote": "It automatically takes advantage of new TLS protocols added in the future.",
+      "note": "That is the benefit of letting the OS choose the version; the page also says 'explicitly setting a lower TLS version prevents a TLS 1.3 connection' and recommends 'Do not specify the TLS version explicitly', which covers the prefer-None half."
+    },
+    {
+      "claim": "Negotiated protocol and ALPN logged on first connection.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream",
+      "evidence_quote": "Gets a value that indicates the security protocol used to authenticate this connection.",
+      "note": "Covers the negotiated protocol via the SslProtocol property; the ALPN half is the page's NegotiatedApplicationProtocol ('The negotiated application protocol in TLS handshake'); logging on the first connection is the skill's own test design."
+    },
+    {
+      "claim": "Untrusted or wrong-host server certificate fails authentication.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream",
+      "evidence_quote": "The server name must match the name on the server certificate.",
+      "note": "From the page's client example; its remarks add that failed authentication makes the SslStream no longer useable (AuthenticationException), and the example callback rejects unauthenticated servers."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every setting, flag and behavioural assertion in the two code blocks and the prose - both connection lines (TcpClient/ConnectAsync, SslStream with leaveInnerStreamOpen), every SslClientAuthenticationOptions property set (TargetHost, EnabledSslProtocols, CertificateRevocationCheckMode, ApplicationProtocols, ClientCertificates, CertificateChainPolicy and its TrustMode/CustomTrustStore/RevocationMode block), the negotiated protocol/cipher/ALPN readout line, the SslStreamCertificateContext.Create call, every SslServerAuthenticationOptions property set (ServerCertificateContext, ClientCertificateRequired, RemoteCertificateValidationCallback, EnabledSslProtocols), the ServerCertificateSelectionCallback sentence, both platform-note bullets (OS crypto libraries, CipherSuitesPolicy platform support, Tls12|Tls13 hard-coding) and both verify bullets; the host name 'api.internal' and port 443 are example values inside claimed connection lines; all three listed URLs were fetched and read in full before verdicts were set.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted and the client core is well sourced (hostname validation, OS-chosen protocols, revocation mode, ALPN list, client certificates, customized chain policy, negotiated readout, client-cert requirement), but the server side and the platform notes are not covered by the three listed sources. Fixes: (1) add https://learn.microsoft.com/en-us/dotnet/core/extensions/sslstream-best-practices (probed during this review) - it covers most gaps: 'CipherSuitesPolicy is not supported on Windows and attempts to instantiate it will cause NotSupportedException to be thrown', 'it is recommended to defer to the operating system settings by using None value (this is the default)', an X509ChainPolicy custom-trust example with TrustMode = X509ChainTrustMode.CustomRootTrust and CustomTrustStore, and 'To send these intermediates, create a SslStreamCertificateContext with the Create method and pass the intermediate certificates in the additionalCertificates parameter'; it says nothing about OCSP stapling, so soften that comment or source it separately. (2) add https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslserverauthenticationoptions and https://learn.microsoft.com/en-us/dotnet/api/system.net.security.servercertificateselectioncallback (both probed): the latter documents the callback's hostName as 'The host name requested by the client. If the client doesn't use the host_name TLS extension, the hostName is an empty string', covering per-SNI selection. (3) add https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslclientauthenticationoptions.targethost (probed): 'the client doesn't send the host name in the Server Name Indication extension' when TargetHost is null or empty - the SNI half of the TargetHost comment. (4) no fetched page states the .NET 7 introduction of CertificateChainPolicy - cite the property's Applies-to/moniker list or the .NET 7 release notes. (5) consider noting that ClientCertificateRequired is only a request - the SslServerAuthenticationOptions page says 'if no certificate is provided, the server still accepts the connection request', so mTLS enforcement needs the validation callback to reject null certificates. (6) no fetched Microsoft Learn page documents which OS crypto libraries (SChannel/OpenSSL/Apple) modern .NET uses per platform - cite the dotnet/runtime source or drop that half of the bullet.",
+  "attestation_sha256": "a0ff06ddb723961ff4c1a62ac8dd06b3d4073593592a6dd5e2843f04f6a057ec"
+}
