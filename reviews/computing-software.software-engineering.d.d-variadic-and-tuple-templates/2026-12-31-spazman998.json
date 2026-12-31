@@ -1,0 +1,138 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.d.d-variadic-and-tuple-templates",
+    "version": "2",
+    "sha256": "e99cc69974e735452467dccd4caf751b9a32da834a5738bc920b2bc1498028bf"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://dlang.org/spec/spec.html",
+      "fetched_at": "2026-12-31T21:26:36Z",
+      "http_status": 200,
+      "content_sha256": "81fd247cb4412e867f635d3268170f4581b64803bff772cdd36477e27a93d729"
+    },
+    {
+      "url": "https://dlang.org/phobos/index.html",
+      "fetched_at": "2026-12-31T21:26:36Z",
+      "http_status": 200,
+      "content_sha256": "9f3a492fcddf0afd0ab898464cb881163148c503b796371bad6a2843f11e5ec5"
+    },
+    {
+      "url": "https://dub.pm/",
+      "fetched_at": "2026-12-31T21:26:36Z",
+      "http_status": 200,
+      "content_sha256": "4fc315deec768de6f1e512a4b49a3a5bc316514c35a1c7a919125935133ef5b9"
+    },
+    {
+      "url": "https://ddili.org/ders/d.en/index.html",
+      "fetched_at": "2026-12-31T21:26:36Z",
+      "http_status": 200,
+      "content_sha256": "d807fd5a278ed9a4d2ba27c5a2b30ce8e9ef7013554363d626fdc9db68b2e0e2"
+    },
+    {
+      "url": "https://dlang.org/articles.html",
+      "fetched_at": "2026-12-31T21:26:36Z",
+      "http_status": 200,
+      "content_sha256": "c2f054e90862b6298aa9b7c0deed870cdc8fa73f1cb82d14da1447d4c4c3b3a3"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "`void log(Args...)(Args args) { foreach (a; args) write(a, \" \"); writeln(); }` : `args` is an expression tuple",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'expression tuple' appears zero times in all five fetched pages; the spec URL is only a table of contents, and the articles index's Variadic Templates blurb says nothing about args, so the example's core assertion is covered by no listed source."
+    },
+    {
+      "claim": "`Args.length`, `args[0]`, `args[1 .. $]` are compile-time operations.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'args.length', 'args[0]' and 'slicing' appear zero times in all five fetched pages; no listed page documents any compile-time operation on a variadic argument list."
+    },
+    {
+      "claim": "`std.meta.AliasSeq!(int, string, 3)` makes a sequence of types/values/symbols",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'aliasseq' appears on a listed page only inside the ddili chapter title 'Tuples tuple Tuple AliasSeq .tupleof foreach', never described; the articles blurb 'a compile-time sequence is a sequence of compile-time entities - types, symbols (names) and values' never names AliasSeq, and the Phobos index says only that std.meta constructs and manipulates template argument lists (aka type lists)."
+    },
+    {
+      "claim": "`staticMap!(F, seq)`, `Filter!(pred, seq)`, `staticIndexOf`, `Reverse`, `NoDuplicates`, `allSatisfy`, `anySatisfy`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'staticmap', 'staticindexof', 'noduplicates', 'allsatisfy' and 'anysatisfy' appear zero times in all five fetched pages; the Phobos index is module-level and names no std.meta symbol, so none of these templates is covered by a listed source."
+    },
+    {
+      "claim": "Runtime tuple: `std.typecons.Tuple!(int, \"id\", string, \"name\")`, access `.id`, `t[0]`, `.expand`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Phobos index describes std.typecons only as 'construct new, useful general purpose types'; 'tuple' appears on a listed page only in the ddili Tuples chapter title, and '.id', 't[0]' and 't.expand' appear zero times, so nothing about Tuple is covered."
+    },
+    {
+      "claim": "D has no structured-binding syntax; use `t.expand` or index.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'structured binding' and 't.expand' appear zero times in all five fetched pages, and no listed source compares D with languages that have structured bindings."
+    },
+    {
+      "claim": "`tuple(1, \"a\")` factory; `forward!args` from `std.functional` perfect-forwards with ref-ness (`auto ref` params).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'tuple(' appears zero times in all five fetched pages; 'forward' occurs only inside 'ForwardRange' in the ddili chapter list, the Phobos index describes std.functional only as 'functions that manipulate other functions', and 'auto ref' occurs only in the ddili 'Lvalues and Rvalues' chapter title, so neither the factory nor the forwarding behaviour is covered."
+    },
+    {
+      "claim": "Unroll: `static foreach (i, T; Args) { ... }`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The ddili chapter list contains a 'static foreach' title, but 'unroll' appears zero times in all five fetched pages and no listed page states that static foreach iterates a template parameter sequence with an index and a type."
+    },
+    {
+      "claim": "A `T...` can be a trailing parameter only.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'trailing' appears zero times in all five fetched pages; the spec URL is a table of contents, and the ddili 'Variable Number of Parameters' chapter title states no rule about where a T... parameter may appear."
+    },
+    {
+      "claim": "A tuple declared as a variable (`auto x = tuple(...)`) vs a raw sequence differ; expression tuples cannot be stored in arrays.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page distinguishes a std.typecons.Tuple variable from a raw sequence or says anything about putting expression tuples in arrays; 'expression tuple' appears zero times in all five fetched pages."
+    },
+    {
+      "claim": "- Sequences auto-flatten when nested.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'flatten' and 'flat' appear zero times in all five fetched pages, and no listed page describes what happens when sequences are nested."
+    },
+    {
+      "claim": "Verify: `static assert(is(staticMap!(Unqual, const int, immutable long) == AliasSeq!(int, long)));`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'staticmap' and 'unqual' appear zero times in all five fetched pages, so the Verify self-check is covered by no listed source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every code construct, named symbol, module and behaviour - the log(Args...) example with args as an expression tuple and Args.length/args[0]/args[1 .. $] as compile-time operations, AliasSeq!(int, string, 3) as a sequence of types/values/symbols, the staticMap/Filter/staticIndexOf/Reverse/NoDuplicates/allSatisfy/anySatisfy list, std.typecons.Tuple!(int, \"id\", string, \"name\") with .id/t[0]/.expand access and the no-structured-binding statement, the tuple(1, \"a\") factory and forward!args from std.functional, static foreach (i, T; Args) unrolling, the T... trailing-only rule, the Tuple-variable vs raw-sequence gotcha with expression tuples not storable in arrays, sequence auto-flattening, and the final staticMap!/Unqual static assert, leaving out only the Goal line, which asserts nothing checkable; all five listed URLs were fetched with the web fetch tool and with attest.py's urllib fetcher, and they are a spec table of contents, a Phobos module index, the DUB package-manager landing page, a book chapter list and an article index that between them state none of the skill's claims, so every claim is unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but all five listed sources are top-level pages - the spec table of contents, the Phobos module index, the DUB landing page, the ddili chapter list and the dlang.org articles index - and none of them states any claim in the skill, so the docs-check cannot be satisfied as sourced. Replace them with the deep pages that document these features, all probed fetchable with attest.py's fetcher during this review: https://dlang.org/spec/template.html, which states 'if the last template parameter in the TemplateParameterList is declared as a TemplateSequenceParameter, it is a match with zero or more trailing template arguments' (the T... trailing-only rule), that an AliasSeq 'is a compile-time sequence of any mix of types, values or symbols, or none', that 'indexes must be known at compile-time' and 'slicing produces a new sequence with a subset of the elements', and that 'sequences can 'unroll' code for each element using a foreach statement'; https://dlang.org/spec/version.html for static foreach itself; https://dlang.org/phobos/std_meta.html, which documents AliasSeq ('creates a sequence of zero or more aliases', 'in previous versions of Phobos, this was known as TypeTuple'), staticMap, Filter, staticIndexOf, Reverse, NoDuplicates, allSatisfy and anySatisfy; https://dlang.org/phobos/std_typecons.html for Tuple, the tuple() factory, named-field access and .expand; https://ddili.org/ders/d.en/tuples.html and https://ddili.org/ders/d.en/static_foreach.html for tutorial coverage; and https://dlang.org/articles/ctarguments.html plus https://dlang.org/articles/variadic-function-templates.html for the two articles the index page only links to. Two claims also look factually outdated: 'forward!args from std.functional' - forward was moved to core.lifetime in D 2.085.0 (the changelog at https://dlang.org/changelog/2.085.0.html says std.functional.forward was moved to core/lifetime.d, the current std.functional page no longer lists it, and https://dlang.org/phobos/core_lifetime.html documents it as 'Forwards function arguments while keeping out, ref, and lazy on the parameters'), so cite core.lifetime or drop the module; and 'Sequences auto-flatten when nested' - the spec words it as 'the elements of an AliasSeq are automatically expanded when it is referenced in a declaration or expression', so align the wording with that sentence. The 'D has no structured-binding syntax' absence claim and the arrays-storage gotcha are negative statements no fetched dlang.org page makes explicitly; cite the ddili Tuples chapter for the workarounds or soften them.",
+  "attestation_sha256": "82a69140c099b8be24cfcd430d8d0aa9568a09b1106377bcee33859e6ddf581c"
+}
