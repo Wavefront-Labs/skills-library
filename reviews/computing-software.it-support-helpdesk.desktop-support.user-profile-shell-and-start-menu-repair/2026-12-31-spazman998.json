@@ -1,0 +1,210 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.it-support-helpdesk.desktop-support.user-profile-shell-and-start-menu-repair",
+    "version": "2",
+    "sha256": "b1c911527d5181610872577f6a8a819bb2d6ee01a05f6292559ce54de992672c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/storage/folder-redirection/folder-redirection-rup-overview",
+      "fetched_at": "2026-12-31T22:47:26Z",
+      "http_status": 200,
+      "content_sha256": "8a5b7bd7fa39ddbb3a0ef0f1014f6fe6c084028412479f9201a74322b8ba5457"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/troubleshoot-start-menu-errors",
+      "fetched_at": "2026-12-31T22:47:26Z",
+      "http_status": 200,
+      "content_sha256": "29c391d363f59725f3a9bb8081d8313055ebccfb5617afc7321479e6f6c19171"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/appx/add-appxpackage",
+      "fetched_at": "2026-12-31T22:47:26Z",
+      "http_status": 200,
+      "content_sha256": "5deedda24cd0629575239ebf0fc90855771bdf52364beaee42020ef4387219d5"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "System Properties\n  > Advanced > User Profiles > Delete",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No fetched page documents deleting profiles through System Properties > Advanced; the folder-redirection overview describes only redirection and roaming behaviour, the Start-menu troubleshooter never mentions the System Properties UI, and the third source is the Add-AppxPackage cmdlet reference."
+    },
+    {
+      "claim": "Get-CimInstance Win32_UserProfile | Where\n  {$_.LastUseTime -lt (Get-Date).AddDays(-90) -and -not $_.Special -and -not $_.Loaded} |\n  Remove-CimInstance",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'win32_userprofile', 'get-ciminstance' and 'remove-ciminstance' appear zero times in all three fetched pages, so the deletion pipeline, its 90-day threshold and its Special/Loaded filters are covered by no listed source."
+    },
+    {
+      "claim": "GPO \"Delete user profiles older than N days\" automates it.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No fetched page mentions a delete-profiles-by-age policy: 'delete' occurs in the Start-menu page only for a deleted PDC registry key and for a symptom arising 'when a local user profile is deleted'."
+    },
+    {
+      "claim": "Large single profiles: OneDrive offline files, Teams/Outlook caches (OST), Downloads,\n  browser caches.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'onedrive', 'teams', 'outlook' and 'ost' appear zero times in the folder-redirection overview, and neither of the other two pages describes what fills a single profile."
+    },
+    {
+      "claim": "Use Storage Sense or WinDirStat-type tools to find the bulk.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'storage sense' and 'windirstat' appear zero times in all three fetched pages."
+    },
+    {
+      "claim": "Never delete `%SystemDrive%\\Users\\<name>` folders by hand; the ProfileList entry remains and the\n  user gets a temporary profile.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'profilelist' and 'temporary profile' appear zero times in all three fetched pages; the Start-menu page's nearest text is a Windows 10 version 1709 symptom about app tiles missing 'when a local user profile is deleted', which says nothing about an orphaned ProfileList entry or a temporary profile."
+    },
+    {
+      "claim": "**Roaming profiles** copy the whole profile to/from a share at logon/logoff",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows-server/storage/folder-redirection/folder-redirection-rup-overview",
+      "evidence_quote": "the user's profile loads to the local computer and merges with the local profile, if present",
+      "note": "The overview states this for the sign-in direction and, for the logoff direction, that 'the local copy of their profile merges with the server copy'."
+    },
+    {
+      "claim": "slow,\n  conflict-prone, and version-specific (`.V6` suffix)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'v6' appears zero times in the folder-redirection overview, which characterises roaming profiles neither as slow nor as conflict-prone; it only notes corruption risks when roaming between differently configured systems."
+    },
+    {
+      "claim": "Replaced in most estates by\n  FSLogix (VDI) or OneDrive KFM (physical).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'fslogix' and 'onedrive' appear zero times in the folder-redirection overview, so the estate-replacement statement is covered by no listed source."
+    },
+    {
+      "claim": "GPO: User Configuration > Policies > Windows Settings >\n  Folder Redirection",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The overview says known folders can be redirected 'manually or by using Group Policy' but never states the User Configuration > Policies > Windows Settings > Folder Redirection node path."
+    },
+    {
+      "claim": "points Documents/Desktop to a share",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows-server/storage/folder-redirection/folder-redirection-rup-overview",
+      "evidence_quote": "For example, you can redirect the Documents folder, which is stored on a local drive, to a network location.",
+      "note": "The same page also defines the new location as 'a folder on the local computer or a directory on a file share'; its named example is Documents only, with Desktop covered generically as a 'known folder'."
+    },
+    {
+      "claim": "users need create-folder on the root, owner rights on their\n  folder",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'permissions' and 'owner' appear zero times in the folder-redirection overview, so the create-folder/owner-rights permission model is covered by no listed source."
+    },
+    {
+      "claim": "offline files sync conflicts, slow logon over VPN",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The overview presents Offline Files only as a benefit for outages and branch-office bandwidth; it never mentions sync conflicts or slow logon over VPN."
+    },
+    {
+      "claim": "Migrating to KFM: turn off redirection with \"redirect back to local profile\", then\n  enable KFM; doing both at once confuses OneDrive.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'kfm', 'onedrive' and 'redirect back' appear zero times in the folder-redirection overview; it mentions 'the removal action set in the previous Group Policy' for redirected folders but never the setting name, the KFM sequencing or any OneDrive confusion."
+    },
+    {
+      "claim": "Desktop or Documents points to a missing share or an old OneDrive path",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'location is not available' appears in no fetched page, and none of them describes broken shell-folder symptoms."
+    },
+    {
+      "claim": "Check `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders`\n  (expandable values like `%USERPROFILE%\\Documents`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'user shell folders' appears zero times in all three fetched pages; the Start-menu page asks only generically whether there were 'recent changes to registry keys or folders'."
+    },
+    {
+      "claim": "Restore defaults via the folder's\n  Properties > Location > **Restore Default**, or fix the registry and sign out/in.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No fetched page documents a folder's Properties > Location tab, a Restore Default button, or signing out after a registry fix."
+    },
+    {
+      "claim": "Restart Explorer and the `StartMenuExperienceHost` / `SearchHost` processes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Start-menu page instead says to check whether the process 'responsible for displaying the Start menu is running for the user' (get-Process StartMenuExperienceHost -IncludeUserName) and to test 'by restarting into Safe mode'; it never advises restarting Explorer or SearchHost."
+    },
+    {
+      "claim": "Check Windows Search service; rebuild the index (Indexing Options > Advanced >\n   Rebuild).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'indexing options' and 'rebuild' appear zero times in the Start-menu page, which contains no Windows Search service or index-rebuild steps."
+    },
+    {
+      "claim": "Run `sfc /scannow` and `DISM /Online /Cleanup-Image /RestoreHealth`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'sfc' and 'dism' appear zero times in the Start-menu page, which prescribes no system-file repair commands."
+    },
+    {
+      "claim": "Test with a new local user: if Start works there, it's profile-specific.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Start-menu page never suggests creating a test user; its nearest text is about first sign-ins of new roaming users and a symptom 'when a local user profile is deleted'."
+    },
+    {
+      "claim": "Get-AppxPackage Microsoft.Windows.StartMenuExperienceHost, Microsoft.Windows.ShellExperienceHost, MicrosoftWindows.Client.CBS |\n  ForEach-Object { Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\\AppxManifest.xml\" }",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/troubleshoot-start-menu-errors",
+      "evidence_quote": "Be sure to use the Add-AppxPackage cmdlet from a non-elevated prompt. Otherwise, the package is registered to the administrator instead of the user. Add-AppxPackage -Path \"C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\AppxManifest.xml\" -Register -DisableDevelopmentMode",
+      "note": "The quote is the Start-menu page's registration command for that user's Start menu. The Add-AppxPackage reference additionally documents both flags (-Register and -DisableDevelopmentMode) and shows an example building the manifest path from Get-AppxPackage's InstallLocation; however 'MicrosoftWindows.Client.CBS' appears in no listed source, and ShellExperienceHost is named there only as the package to check on Windows 10 version 1809 and earlier."
+    },
+    {
+      "claim": "Re-registering **all** packages for all users is a blunt tool that can break Store\n  apps; target the broken package.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Start-menu page's warnings are to run Add-AppxPackage non-elevated so the package registers to the user rather than the administrator, and that no supported method exists to install Start AppX files; it never says bulk re-registration can break Store apps."
+    },
+    {
+      "claim": "Last resort: new profile with data migration.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Start-menu page's closest advice, when StartMenuExperienceHost isn't installed for any user, is to 'revert to a known-good configuration' by rolling back the update, resetting the PC or restoring from backup - not a new profile with data migration."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every command, flag, setting, number, path and behaviour: the System Properties profile-deletion UI path; the Get-CimInstance Win32_UserProfile | Remove-CimInstance command with its -90-day LastUseTime threshold and Special/Loaded filters; the 'Delete user profiles older than N days' GPO; the large-profile contributors and the Storage Sense/WinDirStat tools; the never-delete-Users-folder/ProfileList/temporary-profile behaviour; roaming profiles copying to/from a share at logon/logoff, the .V6 suffix and the FSLogix/KFM replacement; the folder-redirection GPO node path, the Documents/Desktop-to-a-share targeting, the create-folder/owner permission faults, the offline-files/VPN faults and the KFM migration sequencing; the missing-share symptom; the User Shell Folders registry key with expandable values; the Properties > Location > Restore Default fix; all five Start-menu steps (restart Explorer/StartMenuExperienceHost/SearchHost, Windows Search service and index rebuild, sfc /scannow and DISM /RestoreHealth, the new-local-user test, and the Get-AppxPackage | ForEach-Object Add-AppxPackage -DisableDevelopmentMode -Register re-registration command with all three package names); the all-packages warning; and the new-profile last resort. Only the rhetorical 'Shared PCs collect dozens of profiles' and the Verify-section checklist assert nothing checkable against a source page and were left out. All three listed URLs were fetched with the web fetch tool and with attest.py's urllib fetcher (HTTP 200 each): the folder-redirection overview states what Folder Redirection and Roaming User Profiles do, the Start-menu troubleshooter covers AppX package checks and registration for the Start menu, and the Add-AppxPackage reference documents the cmdlet and its parameters, so only 3 of 24 claims (roaming-profile copying at logon/logoff, Documents/Desktop-to-share, and the re-registration command) are confirmed and the other 21 are covered by no listed source.",
+  "verdict": "fail",
+  "attestation_sha256": "c659aaa4f692b74339b8974dd3ac3a48065fbb78d8b5dc3aa293bd547eed0b14",
+  "suggested_edits": "Nothing is contradicted, but the three listed sources confirm only 3 of 24 claims. Add sources for the rest, all probed fetchable with attest.py's fetcher during this review: https://learn.microsoft.com/en-us/windows-server/storage/folder-redirection/deploy-roaming-user-profiles covers the .v6 profile-version suffix ('Windows 10, version 1703 and version 1607 both use the .v6 profile version'), the shared-folder permission table (Creator/Owner Full Control, 'Create folders / append data' for the users group) and roaming-profile deployment; https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-userprofiles documents the 'Delete user profiles older than a specified number of days on system restart' policy (ADMX UserProfiles, CleanupProfiles) and Windows logging users on 'with a temporary profile' when their profile cannot load; https://learn.microsoft.com/en-us/onedrive/redirect-known-folders covers OneDrive KFM and moving off folder redirection; https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sfc documents sfc /scannow; https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image documents DISM /RestoreHealth; https://learn.microsoft.com/en-us/powershell/module/appx/get-appxpackage documents Get-AppxPackage including InstallLocation; https://learn.microsoft.com/en-us/fslogix/overview introduces FSLogix. Still uncovered by any page I could fetch: the System Properties > Advanced > User Profiles deletion UI, the Win32_UserProfile Get-CimInstance removal pipeline with its -90/LastUseTime/Special/Loaded filters, Storage Sense and WinDirStat, the 'location is not available' symptom, the HKCU User Shell Folders key and its expandable values, the Properties > Location > Restore Default button, the Windows Search service check and Indexing Options > Advanced > Rebuild, restarting Explorer/StartMenuExperienceHost/SearchHost, the MicrosoftWindows.Client.CBS package name, the new-local-user test, and the bulk-re-registration/new-profile-last-resort advice - soften or drop those, or cite Microsoft pages that state them."
+}
