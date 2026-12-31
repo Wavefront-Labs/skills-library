@@ -1,0 +1,149 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.networking-hardware-and-wireless.f5-big-ip.dns-listeners-and-profiles",
+    "version": "2",
+    "sha256": "ba441f3ea2f420976d9b69bc516a3f459dba93bfa71d6cff6cb39b08d99b31a7"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://techdocs.f5.com/en-us/bigip-15-1-0/big-ip-dns-services-implementations.html",
+      "fetched_at": "2026-12-31T22:55:14Z",
+      "http_status": 200,
+      "content_sha256": "dbefd28a953d659cb89551ff3cc335bb1bd1a723618ff1af21fbf7ec27037583"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "tmsh create gtm listener ls_53_udp address 10.1.10.53 port 53 ip-protocol udp profiles add { dns }",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this command: the fetched techdocs URL is F5's site-wide '404 - Page Not Found' page (HTTP 200) whose text contains zero occurrences of 'tmsh', 'listener', 'dns' or '53', and the f5.com blueprint PDF returns 404 to attest.py's urllib and the web fetch tool."
+    },
+    {
+      "claim": "tmsh create gtm listener ls_53_tcp address 10.1.10.53 port 53 ip-protocol tcp profiles add { dns }",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The TCP listener command is stated by no listed source: 'tmsh', 'listener', 'tcp' and '53' appear zero times in the fetched techdocs page (a site-wide '404 - Page Not Found' body served with HTTP 200), and the f5.com blueprint PDF 404s to both attest.py's urllib and the web fetch tool."
+    },
+    {
+      "claim": "tmsh create ltm profile dns dns_gslb defaults-from dns enable-gtm yes use-local-bind no enable-dnssec no",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'defaults-from', 'enable-gtm', 'use-local-bind' and 'enable-dnssec' appear zero times in the fetched techdocs page, which is F5's site-wide '404 - Page Not Found' body (HTTP 200); the f5.com blueprint PDF is dead (404 to attest.py's urllib and the web fetch tool), so no listed source states this profile command."
+    },
+    {
+      "claim": "tmsh create ltm dns cache transparent cache_rr",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'cache' and 'transparent' appear zero times in the fetched techdocs page (F5's site-wide '404 - Page Not Found' body, HTTP 200), and the f5.com blueprint PDF 404s to every fetcher used, so the dns cache command is stated by no listed source."
+    },
+    {
+      "claim": "tmsh modify gtm listener ls_53_udp profiles replace-all-with { dns_gslb }",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'replace-all-with' appears zero times in the fetched techdocs page, which is F5's site-wide '404 - Page Not Found' body served with HTTP 200; the f5.com blueprint PDF is dead (404), so this modify command is stated by no listed source."
+    },
+    {
+      "claim": "A listener is a virtual server on port 53 for BIG-IP DNS that answers wide IP queries",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'listener' and 'wide ip' appear zero times in the fetched techdocs page (a site-wide '404 - Page Not Found' body despite HTTP 200), and the f5.com blueprint PDF 404s, so the listener definition is stated by no listed source."
+    },
+    {
+      "claim": "Create both UDP and TCP (TCP is needed for truncation and large DNSSEC answers)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'truncation' and 'dnssec' appear zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200), and the f5.com blueprint PDF is dead (404 to every fetcher used), so the UDP/TCP rationale is stated by no listed source."
+    },
+    {
+      "claim": "Profile options: `enable-gtm` (answer wide IPs), `use-local-bind` (forward to local BIND zone files)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'enable-gtm' and 'use-local-bind' appear zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200); the f5.com blueprint PDF 404s, so these DNS profile options are stated by no listed source."
+    },
+    {
+      "claim": "`enable-dns-express` (zone serving), `enable-dnssec`, `enable-cache` with a `cache` object (resolver, transparent or validating)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'enable-dns-express', 'enable-dnssec' and 'enable-cache' appear zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200), and the f5.com blueprint PDF is dead, so no listed source states these profile options or the cache object kinds."
+    },
+    {
+      "claim": "Resolver caches on the Internet-facing listener make an open recursive resolver",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'recursive' and 'resolver' appear zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200); the f5.com blueprint PDF 404s to every fetcher used, so the open-resolver warning is stated by no listed source."
+    },
+    {
+      "claim": "Restrict via `allow-service`, source IP VLAN limits, or answer only authoritative zones",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'allow-service', 'vlan' and 'authoritative' appear zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200), and the f5.com blueprint PDF is dead, so this restriction guidance is stated by no listed source."
+    },
+    {
+      "claim": "a listener address that equals a self IP address conflicts",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'listener' and 'self ip' appear zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200), and the f5.com blueprint PDF 404s, so the self-IP conflict gotcha is stated by no listed source."
+    },
+    {
+      "claim": "use a distinct virtual address, or a wildcard listener with `0.0.0.0` and packet filtering",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'wildcard' and '0.0.0.0' appear zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200); the f5.com blueprint PDF is dead (404), so this wildcard-listener guidance is stated by no listed source."
+    },
+    {
+      "claim": "Add DNS request/response logging via `dns logging profile` only when required; high QPS fills disks",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'logging' and 'qps' appear zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200), and the f5.com blueprint PDF 404s to every fetcher used, so the DNS logging caution is stated by no listed source."
+    },
+    {
+      "claim": "Verify: `dig @10.1.10.53 www.example.com +tcp` and `+udp`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'dig' appears zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200), and the f5.com blueprint PDF is dead, so this verification command is stated by no listed source."
+    },
+    {
+      "claim": "`tmsh show ltm profile dns dns_gslb` shows queries and responses",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'tmsh show' appears zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200); the f5.com blueprint PDF 404s, so this show command and its output are stated by no listed source."
+    },
+    {
+      "claim": "`tcpdump -nni 0.0 port 53`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'tcpdump' appears zero times in the fetched techdocs page (site-wide '404 - Page Not Found' body, HTTP 200), and the f5.com blueprint PDF is dead (404 to every fetcher used), so this verification command is stated by no listed source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: all five tmsh commands with every flag, object name and address/port number they contain, the listener-as-port-53-virtual-server definition, the UDP+TCP/truncation/DNSSEC behaviour, every named DNS profile option (enable-gtm, use-local-bind, enable-dns-express, enable-dnssec, enable-cache and the resolver/transparent/validating cache kinds), the open-resolver warning with allow-service/VLAN/authoritative-zone mitigations, the self-IP conflict gotcha with the wildcard 0.0.0.0 alternative, the DNS logging/QPS caution and all three verify commands, excluding only the title and frontmatter; both listed URLs were fetched, but the techdocs URL serves F5's site-wide '404 - Page Not Found' page (HTTP 200 body, zero occurrences of listener, dns, tmsh, cache, profile or 53 in its page text) and the f5.com blueprint PDF 404s to attest.py's urllib and the web fetch tool (so it cannot remain in sources[], where check --refetch fails on any URL whose fetch raises), leaving no listed source that states any claim.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but nothing is sourced: the techdocs URL is a soft-404 (HTTP 200 body '404 - Page Not Found', zero DNS/listener/tmsh text - even https://techdocs.f5.com/en-us/bigip-15-1-0/ itself 404s, so the 15.1.0 guide no longer exists to cite) and www.f5.com/pdf/certification/exams/blueprint-tmos-administration.pdf is dead (404 to attest.py's urllib and the web fetch tool, as is its www.f5.com/content/dam/... redirect target). Replace both sources with live deep pages before any command, flag, default, profile option, self-IP gotcha or open-resolver warning can be confirmed: the same-named guide survives only up to 14.1.0 (https://techdocs.f5.com/en-us/bigip-14-1-0/big-ip-dns-services-implementations.html, probed fetchable during this review, TOC includes 'Configuring DNS Caching' and listener creation tasks) and was renamed 'BIG-IP DNS: Implementations' from 16.x on (https://techdocs.f5.com/en-us/bigip-17-5-0/big-ip-dns-implementations.html, probed fetchable); for the command syntax cite the tmsh reference module pages (https://docs.f5.com/cli/tmsh-reference/13.0.0/modules/gtm/gtm_listener/ and https://docs.f5.com/cli/tmsh-reference/16.0.0/modules/ltm/ltm_profile_dns/, both probed fetchable) plus the legacy guide chapter (https://techdocs.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/big-ip-dns-services-implementations-14-0-0/01.html, probed fetchable, describes creating a 'DNS listener or LTM virtual server' and selecting a DNS profile).",
+  "attestation_sha256": "29ee596ffa3dbd2a7e8b713abc896e8163925aec6447fadb30dc2f4afe277a77"
+}
