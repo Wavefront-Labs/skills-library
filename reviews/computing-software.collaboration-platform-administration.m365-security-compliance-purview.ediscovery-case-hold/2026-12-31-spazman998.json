@@ -1,0 +1,85 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.collaboration-platform-administration.m365-security-compliance-purview.ediscovery-case-hold",
+    "version": "2",
+    "sha256": "db15d6f1d072dd5a7ec5b13e77be0261689233fe2812cd2fac4f545ae9b2ef6f"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/purview/",
+      "fetched_at": "2026-12-31T21:32:27Z",
+      "http_status": 200,
+      "content_sha256": "228f362c9a0e25676882fce6e9db0233dfcaa6bef0b59dc05fceb78cd15d3ace"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/",
+      "fetched_at": "2026-12-31T21:32:27Z",
+      "http_status": 200,
+      "content_sha256": "27fc14faefc064cdbc5cb1cf27deca5cdefff32b6d6c672d6e0da39b093581b2"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Purview > eDiscovery > Standard or Premium > Create case; add members with role group (eDiscovery Manager).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'ediscovery manager', 'create case' and 'case' appear zero times in both fetched pages; the Purview landing page's only eDiscovery coverage is one sidebar link under data compliance solutions, and the Defender for Office 365 landing page never mentions eDiscovery."
+    },
+    {
+      "claim": "Add custodians and data sources; create a hold on mailboxes and sites.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'custodian' and 'hold' appear zero times in both fetched pages; neither landing page describes adding custodians and data sources or placing mailboxes and sites on hold."
+    },
+    {
+      "claim": "Search with KQL: `from:user@contoso.com AND sent>=2025-01-01`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'kql' appears zero times in both fetched pages and neither documents eDiscovery query properties or operators, so the query example is covered by no listed source."
+    },
+    {
+      "claim": "Premium adds review sets, analytics and processing (E5/Premium licence, confirm).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'review set', 'analytics', 'e5' and 'licence'/'license' appear zero times in both fetched pages, so no listed source covers Premium features or their licensing."
+    },
+    {
+      "claim": "Holds can take time to apply; check status before relying on them.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'hold' appears zero times in both fetched pages; neither discusses how long a hold takes to take effect or how to check hold status."
+    },
+    {
+      "claim": "Roles grant wide data access; scope them with compliance boundaries.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'compliance boundar' appears zero times in both fetched pages; neither page discusses scoping role-group access with compliance boundaries."
+    },
+    {
+      "claim": "Search statistics show an estimate; the hold status shows On.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'search statistics' and 'estimate' appear zero times in both fetched pages, and neither page describes hold status values."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete assertion in its four workflow bullets, two gotchas and self-check - the Purview > eDiscovery > Standard or Premium > Create case navigation with the eDiscovery Manager role group, adding custodians and data sources and holding mailboxes and sites, the KQL query from:user@contoso.com AND sent>=2025-01-01 with its date literal, Premium review sets/analytics/processing with the E5/Premium licence note, hold application delay, scoping roles with compliance boundaries, and the search-statistics estimate with hold status On - leaving out only the Goal line, which asserts nothing checkable beyond those bullets; both listed URLs were fetched with the web fetch tool and with attest.py's urllib fetcher, and they are the Microsoft Purview and Defender for Office 365 documentation landing pages, which between them name eDiscovery exactly once (a sidebar link) and state none of the skill's claims, so every claim is unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but both listed sources are documentation landing pages - the Microsoft Purview hub, whose entire eDiscovery coverage is a single sidebar link, and the Defender for Office 365 hub, which is email-security documentation and is irrelevant here - so no claim is covered as sourced. Replace them with the deep eDiscovery pages the Purview landing page links to under /en-us/purview/edisc, all probed fetchable during this review: https://learn.microsoft.com/en-us/purview/edisc-permissions, which states 'The primary eDiscovery-related role group in Microsoft Purview portal is called eDiscovery Manager' and that members 'can also create and manage cases, add, and remove users for a case, create case holds, run searches associated with a case, and access case data', plus 'To analyze a user's data when premium eDiscovery features are enabled, the user must be assigned an Office 365 E5 or Microsoft 365 E5 license'; https://learn.microsoft.com/en-us/purview/edisc-cases-manage, whose Create a case steps say 'Select the eDiscovery solution card and then select Cases in the left navigation', 'Select Create case' and 'The user who creates the case is automatically added as a member', with Standard and Premium as case types; https://learn.microsoft.com/en-us/purview/edisc-data-sources for adding users and their mailboxes, OneDrive and SharePoint locations; https://learn.microsoft.com/en-us/purview/edisc-hold-create, which states 'Place a hold on the Exchange mailboxes and OneDrive accounts of people you're investigating in the case', 'After you create an eDiscovery hold, it might take up to 24 hours for the hold to take effect' and that the hold policy Details tab lists 'Hold status', indicating whether the location is on hold, not on hold, or has an error; https://learn.microsoft.com/en-us/purview/edisc, whose feature table marks review sets and analytics as premium-only and which says 'If your organization has an Office 365 E5 or Microsoft 365 E5 subscription (or related E5 add-on subscriptions), you can further manage cases and analyze content by using premium eDiscovery features' and 'After you run a search, you can view statistics of the estimated search results, such as the number and total size of items matching your search criteria'; and https://learn.microsoft.com/en-us/purview/edisc-compliance-boundaries, which opens 'Compliance boundaries create logical boundaries within an organization that control the user content locations, such as mailboxes, OneDrive accounts, and SharePoint sites, that eDiscovery managers can search'. Three wording issues to fix while resourcing: the current docs call the keyword search language 'Keyword Query Language (KeyQL)' and reserve 'KQL' for Kusto Query Language review-set queries, so 'Search with KQL' should be reworded or cite https://learn.microsoft.com/en-us/purview/edisc-keyword-query-language and https://learn.microsoft.com/en-us/purview/edisc-condition-builder; in edisc-condition-builder the Sent property's date operators are After/Before/Between with query equivalents 'property>date', 'property<date' and 'date..date', and '>=' is footnoted as size-only, so the exact 'sent>=2025-01-01' form must be re-checked before citing it; and the self-check's 'the hold status shows On' should align with the documented wording, which describes the status as on hold, not on hold, or error rather than a literal On value.",
+  "attestation_sha256": "ce2385be5b11a8bfdac1ec50e303b56f659a15723ea3204f89bcc809db3b4948"
+}
