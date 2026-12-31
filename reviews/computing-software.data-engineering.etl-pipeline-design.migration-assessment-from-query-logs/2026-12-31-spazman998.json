@@ -1,0 +1,112 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.data-engineering.etl-pipeline-design.migration-assessment-from-query-logs",
+    "version": "2",
+    "sha256": "6c81b37a6bcd01955074a1d8b3d3b4f91cda8e2a4efa6c801d74232f83b1be20"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://docs.snowflake.com/en/sql-reference/account-usage/query_history",
+      "fetched_at": "2026-12-31T21:47:07Z",
+      "http_status": 200,
+      "content_sha256": "c4b9d1c25d3990fce25f05cc89153435a18130c314d79e9b4ba3bb92ebf55d43"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store",
+      "fetched_at": "2026-12-31T21:47:07Z",
+      "http_status": 200,
+      "content_sha256": "55e9518eedac0266a4128091b02d03bbc435a24f4ba747015f2426822a432287"
+    },
+    {
+      "url": "https://github.com/tobymao/sqlglot",
+      "fetched_at": "2026-12-31T21:47:07Z",
+      "http_status": 200,
+      "content_sha256": "52739c192be801d08ad10d919ad2aa60a7d4c6003192c4942e372bbf14688b37"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Pull from system catalogs (`information_schema`, `sys.objects`, `DBA_OBJECTS`, Teradata `DBC.TablesV`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "All four catalog names are zero-hit across the three fetched pages: the MS Learn page names sys.query_store_* catalog views but never sys.objects, the Snowflake page writes 'Information Schema' only as prose about its QUERY_HISTORY table function, and DBA_OBJECTS and DBC.TablesV appear nowhere."
+    },
+    {
+      "claim": "Collect 3-6 months (cover month/quarter-end):",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states a query-log collection window. The Snowflake page's nearest fact is that its view covers 'the last 365 days (1 year)', which makes a 3-6 month window feasible for Snowflake but is not the claim."
+    },
+    {
+      "claim": "Teradata `DBQL`, Oracle AWR/`V$SQL`, SQL Server Query Store / Extended Events, Redshift `STL_QUERY`/`SYS_QUERY_HISTORY`, Snowflake `ACCESS_HISTORY`, BigQuery `INFORMATION_SCHEMA.JOBS`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "DBQL, V$SQL, STL_QUERY, SYS_QUERY_HISTORY, INFORMATION_SCHEMA.JOBS and Extended Events are all zero-hit across the three fetched pages, and the Snowflake source covers QUERY_HISTORY, not ACCESS_HISTORY. Only 'SQL Server Query Store' is covered - the MS Learn page's whole subject ('Query Store automatically captures a history of queries, plans, and runtime statistics')."
+    },
+    {
+      "claim": "Redshift `STL_QUERY`/`SYS_QUERY_HISTORY`, Snowflake `ACCESS_HISTORY`, BigQuery `INFORMATION_SCHEMA.JOBS`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed Snowflake source documents the QUERY_HISTORY view, not ACCESS_HISTORY: ACCESS_HISTORY appears on that page only as navigation-tree links to a different page, never in the page's own content, and the Redshift and BigQuery facilities are zero-hit in all three fetched pages."
+    },
+    {
+      "claim": "Parse queries (sqlglot) to extract referenced tables/columns",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/tobymao/sqlglot",
+      "evidence_quote": "You can explore SQL with expression helpers to do things like find columns and tables in a query:",
+      "note": "The README's Metadata section demonstrates exactly this, with 'for column in parse_one(\"SELECT a, b + 1 AS c FROM d\").find_all(exp.Column)' and 'for table in parse_one(\"SELECT * FROM x JOIN y JOIN z\").find_all(exp.Table)'."
+    },
+    {
+      "claim": "aggregate by object: query count, distinct users, last access, source application.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Aggregation methodology: no listed source states it. Partial overlaps only - the MS Learn Query Store scenarios include 'Determine the number of times a query was executed in a given time window' and the Snowflake page has user_name ('User who issued the query.') and start_time columns - but distinct users, last access and source application per object appear in no source."
+    },
+    {
+      "claim": "import sqlglot\nfrom sqlglot import exp\ntables = {t.sql() for t in sqlglot.parse_one(sql, read=\"tsql\").find_all(exp.Table)}",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README demonstrates the pieces - parse_one(...).find_all(exp.Table) in its Metadata example, .sql() on expressions, and TSQL in the Supported Dialects table - but never writes parse_one's dialect argument as read=: the FAQ shows parse_one(sql, dialect=\"spark\") and read= appears only as transpile()'s argument."
+    },
+    {
+      "claim": "no reads in 6 months",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The dead-object threshold appears in no fetched source: neither the MS Learn Query Store scenarios nor the Snowflake QUERY_HISTORY page states an inactivity rule or threshold."
+    },
+    {
+      "claim": "Lineage from parsed INSERT...SELECT / ETL metadata defines dependency order.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'lineage' appears zero times in all three fetched pages: the sqlglot README covers parsing, transpiling and expression helpers but never lineage, and no source connects parsed INSERT...SELECT to dependency order."
+    },
+    {
+      "claim": "Run automated translation (sqlglot, vendor tools) on everything and count failures as a complexity signal.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The sqlglot half is real per the README ('SQLGlot is a no-dependency SQL parser, transpiler, optimizer, and engine' that can 'translate between over 30 dialects'), but 'vendor tools' and the count-failures-as-complexity-signal method appear in no listed source, so the sentence is not stated by any source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every command, flag, setting, number and behaviour: the four inventory catalog names, the 3-6 month collection window, all seven per-engine query-log facilities (the Snowflake/Redshift/BigQuery tail also pulled out as its own claim so the ACCESS_HISTORY-versus-QUERY_HISTORY source mismatch is visible), the sqlglot parse-and-extract sentence, the aggregation metrics, the full Python code block with parse_one(read=\"tsql\"), find_all(exp.Table) and .sql(), the 6-month dead-object rule, the lineage sentence and the automated-translation sentence; only pure process advice with nothing checkable was left out (the object-type checklist, sizes/partitioning line, Low-use/Critical table rows, wave planning and the Verify checklist), and since all three listed sources fetched 200 no claim is gated.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the three sources cover only two fragments of this skill: the MS Learn page is entirely about SQL Server Query Store (Extended Events appears zero times on it), and the sqlglot README covers parse-and-extract but writes parse_one's dialect argument as dialect= (read= appears only on transpile). Fix the frontmatter sources, all probed fetchable with the attest fetcher during this review: https://docs.snowflake.com/en/sql-reference/account-usage/access_history for the Snowflake claim (the currently listed query_history page documents QUERY_HISTORY, a view the skill never names, though its 365-day retention could anchor the 3-6 month window); https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/extended-events for Extended Events; https://docs.aws.amazon.com/redshift/latest/dg/r_STL_QUERY.html and https://docs.aws.amazon.com/redshift/latest/dg/SYS_QUERY_HISTORY.html for Redshift; https://cloud.google.com/bigquery/docs/information-schema-jobs for BigQuery; https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/V-SQL.html for Oracle V$SQL. Teradata is the gap: docs.teradata.com serves a ~3 KB JavaScript shell to the attest fetcher (DBQL zero-hit), so find a fetchable DBQL page or drop that engine. In the code example, switch to the README-documented spelling parse_one(sql, dialect=\"tsql\") or cite API documentation for the read= parameter. The methodology claims (object-inventory catalogs, 3-6 month window, aggregation metrics, 6-month dead rule, lineage from INSERT...SELECT, count-failures complexity signal) cannot be covered by these or equivalent product docs - trim them or reframe them as the skill's own method.",
+  "attestation_sha256": "d3587b9db7f976c2bbface648d98e7e5696a46c65e6d3356fb330097ecc7f199"
+}
