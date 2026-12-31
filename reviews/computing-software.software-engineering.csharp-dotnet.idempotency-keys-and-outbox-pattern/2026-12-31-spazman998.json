@@ -1,0 +1,161 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.csharp-dotnet.idempotency-keys-and-outbox-pattern",
+    "version": "2",
+    "sha256": "43bfcc744e9178e6a2e4c40afb31927d89a286d199fa23aef16f0d2bbae5f5b4"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults",
+      "fetched_at": "2026-12-31T22:26:47Z",
+      "http_status": 200,
+      "content_sha256": "f9d092544f06809f96d9a04cdf9bc2abb1606ce81b924ddfee26a6c1d93b878b"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer",
+      "fetched_at": "2026-12-31T22:26:47Z",
+      "http_status": 200,
+      "content_sha256": "ff5d4420d40cfc2b67ac4216ec7e13ab0d167b4181746b50c5179c88e5fc853e"
+    },
+    {
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "fetched_at": "2026-12-31T22:26:47Z",
+      "http_status": 200,
+      "content_sha256": "3909a2c0323f2e83988ca7b1fc63b8d4048e8d5ec4dd38abc5b71b4b0bad87a9"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Retries (Polly, brokers, clients) deliver duplicates; correctness needs idempotent handlers and reliable publishing.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer",
+      "evidence_quote": "A producer sends a message, doesn't receive an acknowledgment because of a transient network fault or timeout, and sends the message again.",
+      "note": "The quote confirms retries delivering duplicates; no listed source names Polly (or any client library), and 'reliable publishing' is the outbox behaviour covered by the microservices.io source."
+    },
+    {
+      "claim": "if (key.Length is 0 or > 100) return Results.BadRequest();",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 100-character idempotency-key limit is example-code detail; no listed source states any key length limit."
+    },
+    {
+      "claim": "Scope keys per caller, store a request hash to reject key reuse with different bodies (422), expire records (24-72 h).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "IC supports the ideas but none of the specifics: it says 'Deduplication records accumulate unless you set them to expire' and its example dead-letters a message whose 'stored request hash or immutable business fields don't match', but no listed source states the 422 status code, the 24-72 h window, or per-caller key scoping for HTTP endpoints."
+    },
+    {
+      "claim": "The unique index, not a read-then-write check, makes it race-safe.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer",
+      "evidence_quote": "Use a uniqueness constraint on the deduplication key such that two transactions can attempt to insert a key, but only one can succeed.",
+      "note": "IC also says both instances 'can pass the existence check before either instance commits, so the check alone doesn't prevent double processing'."
+    },
+    {
+      "claim": "Write the business change and an `OutboxMessage` row in the **same** DB transaction",
+      "verdict": "confirmed",
+      "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "evidence_quote": "The solution is for the service that sends the message to first store the message in the database as part of the transaction that updates the business entities.",
+      "note": "The page words it as storing the message 'as part of the transaction that updates the business entities' and never uses the words 'local' or 'ACID'."
+    },
+    {
+      "claim": "a background dispatcher publishes and marks them sent",
+      "verdict": "confirmed",
+      "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "evidence_quote": "It might, for example, crash after publishing a message but before recording the fact that it has done so.",
+      "note": "The page also says 'A separate process then sends the messages to the message broker.'; recording the fact of publishing is the 'marks them sent' behaviour."
+    },
+    {
+      "claim": "Avoids the dual-write problem (DB committed, broker publish lost).",
+      "verdict": "confirmed",
+      "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "evidence_quote": "if a service sends a message after committing the transaction there’s no guarantee that it won’t crash before sending the message.",
+      "note": "The page describes the problem (committed transaction, message never sent) without ever using the term 'dual write'."
+    },
+    {
+      "claim": "Delivery is **at least once** (crash between publish and mark = resend)",
+      "verdict": "confirmed",
+      "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "evidence_quote": "The Message relay might publish a message more than once.",
+      "note": "The page never uses the phrase 'at least once'; the stated mechanism is the relay crashing after publishing, then 'When it restarts, it will then publish the message again.'"
+    },
+    {
+      "claim": "consumers dedupe with an inbox table keyed by message id",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer",
+      "evidence_quote": "The consumer maintains a separate table, sometimes called an inbox",
+      "note": "IC elsewhere says 'Use either a producer-assigned message identifier or a business-level idempotency key that identifies the specific logical operation' and that the inbox 'holds one row per processed key'."
+    },
+    {
+      "claim": "Multiple dispatcher instances: use `SELECT ... FOR UPDATE SKIP LOCKED` / `UPDLOCK, READPAST`, or MassTransit/Wolverine/NServiceBus built-in outbox.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions SELECT FOR UPDATE SKIP LOCKED, UPDLOCK/READPAST, competing dispatcher instances or Wolverine; IC mentions NServiceBus and a MassTransit 'consumer outbox' for consumer-side deduplication (and advises using a messaging framework), but not a producer-side dispatcher outbox."
+    },
+    {
+      "claim": "Outbox table growth: purge sent rows.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The transactional-outbox page says nothing about deleting sent messages or table growth; IC's expiry guidance ('Deduplication records accumulate unless you set them to expire') concerns deduplication records, not the outbox table."
+    },
+    {
+      "claim": "Ordering is per partition/aggregate only.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The outbox page requires that ordering 'must be preserved across multiple service instances that update the same aggregate' but never mentions partitions or states that ordering is guaranteed only per aggregate; IC mentions partitioning only in a Cosmos DB example."
+    },
+    {
+      "claim": "Non-idempotent side effects (emails) need their own dedupe key.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer",
+      "evidence_quote": "When a consumer invokes downstream services as part of processing, propagate the idempotency key so that each service tier can deduplicate its own work.",
+      "note": "IC's guidance is about downstream service calls; no listed page mentions emails."
+    },
+    {
+      "claim": "HTTP `PUT`/`DELETE` are naturally idempotent; design POST carefully.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "IC confirms PUT only ('an HTTP PUT to a resource identifier produce the same results whether they run once or many times'); no listed source mentions DELETE or POST semantics."
+    },
+    {
+      "claim": "var batch = await db.Outbox.Where(m => m.SentAt == null).OrderBy(m => m.OccurredAt).Take(50).ToListAsync(ct);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Illustrative dispatcher batch size; no listed source prescribes an outbox batch size or polling interval."
+    },
+    {
+      "claim": "Fire the same request 20 times concurrently: one payment row, identical responses",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer",
+      "evidence_quote": "One creation attempt succeeds, and the other attempt returns a conflict and safely discards its duplicate.",
+      "note": "Covers the one-row outcome of concurrent duplicates; the 20-request count is the skill's test design, and IC says a duplicate is acknowledged 'optionally returning the previously recorded outcome'."
+    },
+    {
+      "claim": "kill the dispatcher after publish and see the message redelivered and ignored by the consumer inbox",
+      "verdict": "confirmed",
+      "source_url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "evidence_quote": "When it restarts, it will then publish the message again.",
+      "note": "Covers the redelivery after a dispatcher crash; the ignoring is IC's inbox behaviour ('If the key already exists in the store, treat the message as a duplicate. Acknowledge the message and stop processing it')."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every behavioural assertion and every number in prose and code - the retry-duplicates thesis, the 100-character key-length check in the endpoint code, the key scoping/request-hash/422/24-72 h sentence, unique-index race safety, the same-transaction outbox write, dispatcher publish-and-mark, the dual-write problem, at-least-once delivery, inbox dedupe keyed by message id, the SKIP LOCKED/UPDLOCK and MassTransit/Wolverine/NServiceBus guidance, all four gotchas (outbox growth, per-partition/aggregate ordering, side-effect dedupe keys, PUT/DELETE idempotency), the dispatcher's 50-row batch and both verify-step outcomes; the Idempotency-Key header name, the 201/409 result literals and Guid ids are framework echoes inside behaviours already claimed, and the code comments restate claimed prose; all three listed URLs were fetched and read in full before verdicts were set.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted and the pattern core is genuinely sourced (retry duplicates, unique-constraint race safety, same-transaction outbox write, relay republish, inbox dedupe, downstream key propagation), but the implementation specifics are not. Fixes: (1) HTTP verb semantics - add https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-implementation (probed fetchable during this review), which says 'GET, HEAD, PUT, and DELETE must be idempotent, so repeating an identical request has the same intended effect as performing it once' and 'POST and PATCH aren't inherently idempotent ... If you support retries for operations that aren't naturally idempotent, implement and document how the service prevents duplicate effects', and prescribes 409 (Conflict) for constraint-violating database updates - this covers the PUT/DELETE/POST claim and justifies the Results.Conflict() branch. (2) Idempotency-key endpoint contract - the 100-char limit, request hash, 422 and 24-72 h expiry are stated by no listed page; cite an API reference that documents idempotency keys, or soften to what IC supports: 'Deduplication records accumulate unless you set them to expire' and 'The producer might have reused the identifier for different content'. (3) Competing-dispatcher locking - no microservices.io page mentions SKIP LOCKED (the polling-publisher page, probed, only says 'Publish messages by polling the database's outbox table'); cite the PostgreSQL SELECT FOR UPDATE SKIP LOCKED documentation and framework outbox pages if MassTransit/Wolverine/NServiceBus are named, noting IC's 'MassTransit consumer outbox' is consumer-side dedup, not the dispatcher outbox. (4) Outbox table growth - no listed page says sent rows should be purged; find a source or drop the bullet. (5) Ordering - if 'per partition' stays, cite a partitioned-broker source; microservices.io frames ordering as a requirement for 'multiple service instances that update the same aggregate', not a guarantee.",
+  "attestation_sha256": "dded281efba4a549087cde63a95cfe8b2f7c7005549ab2b851a0626aa182ca9e"
+}
