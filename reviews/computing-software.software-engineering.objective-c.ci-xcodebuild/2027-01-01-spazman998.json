@@ -1,0 +1,134 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.objective-c.ci-xcodebuild",
+    "version": "2",
+    "sha256": "f81fd4530d218b98653f637258cb8f058438edd9f794e32efad15df6b4644618"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://developer.apple.com/documentation/xcode",
+      "fetched_at": "2027-01-01T23:09:16Z",
+      "http_status": 200,
+      "content_sha256": "c74ef581d632f0cdf5deec47c7b0c891613aad66f6627d41862eccc358fce937"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/xcode.md",
+      "fetched_at": "2027-01-01T23:09:16Z",
+      "http_status": 200,
+      "content_sha256": "e4f227adae469192ee24eff403fa95e1034a9147399a6026be5fd448b50271d3"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "name: ci\non: [push, pull_request]\njobs:\n  test:\n    runs-on: macos-latest\n    steps:\n      - uses: actions/checkout@v4",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers the workflow YAML: the fetched page text mentions neither GitHub Actions, macos-latest, actions/checkout@v4 nor push/pull_request triggers."
+    },
+    {
+      "claim": "sudo xcode-select -s /Applications/Xcode_15.4.app     # version must exist on the runner image",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "xcode-select, its -s switch and /Applications/Xcode_15.4.app appear nowhere in the fetched page text; the Xcode documentation landing page does not document command-line tools at this URL."
+    },
+    {
+      "claim": "set -o pipefail\n          xcodebuild test -workspace App.xcworkspace -scheme App",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page text never mentions xcodebuild, its test action, -workspace or -scheme; Apple's command-line-tools material lives at /documentation/Xcode/command-line-tools, which is not a listed source."
+    },
+    {
+      "claim": "-destination 'platform=iOS Simulator,name=iPhone 15' \\\n            -resultBundlePath build/R.xcresult CODE_SIGNING_ALLOWED=NO | xcpretty",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source documents the -destination flag, the iOS Simulator platform value, the iPhone 15 device name, -resultBundlePath, CODE_SIGNING_ALLOWED or xcpretty; none of these strings appear in the fetched text."
+    },
+    {
+      "claim": "uses: actions/upload-artifact@v4\n        with: { name: results, path: build/R.xcresult }",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "actions/upload-artifact@v4 and artifact upload are absent from the sole source, which is Xcode documentation, not GitHub Actions documentation."
+    },
+    {
+      "claim": "Pin the Xcode version and simulator device explicitly; runner images change.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Version pinning guidance and runner-image churn appear nowhere in the fetched page; the source is an Xcode overview and topic index."
+    },
+    {
+      "claim": "Cache Pods/SwiftPM (`~/Library/Caches/org.swift.swiftpm`, `Pods/`) keyed on lock files.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither ~/Library/Caches/org.swift.swiftpm nor Pods/ cache paths nor lockfile keying appear in the fetched page text."
+    },
+    {
+      "claim": "Run lint and analyzer jobs separately: `clang-format --dry-run --Werror`, `xcodebuild analyze`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "clang-format, --dry-run, --Werror and xcodebuild analyze appear nowhere in the fetched page text."
+    },
+    {
+      "claim": "Upload `.xcresult` bundles for failure diagnosis.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page text never mentions .xcresult bundles or their use for failure diagnosis."
+    },
+    {
+      "claim": "Keep signing secrets in CI secret storage; import certificates into a temporary keychain.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "CI secret storage, certificate import and temporary keychains are absent from the sole source."
+    },
+    {
+      "claim": "Alternatives: Xcode Cloud, fastlane lanes, Bitrise, Jenkins on Mac hardware.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The .md rendering of the listed source does mention Xcode Cloud ('Use Xcode Cloud to build and test your app'), but that text is absent from the HTML the refetch sees, and fastlane, Bitrise and Jenkins appear in no fetched text, so the claim as a whole is covered by no listed source."
+    },
+    {
+      "claim": "macOS runners are slower and costlier than Linux; run Linux GNUstep builds for portable code.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "macOS-runner cost and speed comparisons and GNUstep builds are absent from the sole source."
+    },
+    {
+      "claim": "Simulators need a boot wait or `xcrun simctl bootstatus`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "xcrun simctl bootstatus and simulator boot waits appear nowhere in the fetched page text; the .md rendering mentions simulated devices but not simctl."
+    },
+    {
+      "claim": "Run the workflow on a branch and confirm the test results artifact is uploaded.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check procedure; no listed source describes GitHub Actions workflow artifacts, so it cannot be verified here."
+    }
+  ],
+  "coverage": "Claims were chosen as every command, flag, setting, number and behaviour statement in the skill: the workflow setup (push/pull_request triggers, macos-latest runner, actions/checkout@v4), the sudo xcode-select -s version pin with its runner-image caveat, the whole build-and-test step (set -o pipefail, xcodebuild test with -workspace and -scheme, -destination 'platform=iOS Simulator,name=iPhone 15', -resultBundlePath, CODE_SIGNING_ALLOWED=NO, xcpretty), the actions/upload-artifact@v4 upload of build/R.xcresult, the Pods/SwiftPM cache paths keyed on lock files, clang-format --dry-run --Werror and xcodebuild analyze, the .xcresult, secrets/keychain and alternatives bullets, both gotchas (macOS runner cost, xcrun simctl bootstatus) and the self-check; the goal line and inert YAML labels were not treated as claims. The sole listed source was fetched live (HTTP 200, 18,193 bytes) and is a JavaScript-rendered shell whose fetchable text contains only the page title and a no-JavaScript notice; its advertised markdown rendering (https://developer.apple.com/documentation/xcode.md, also fetched, HTTP 200, 6,587 bytes) is an Xcode overview and topic index that mentions none of these commands, flags or numbers, so every claim is unverifiable against the listed sources.",
+  "verdict": "fail",
+  "suggested_edits": "The only listed source, the Xcode documentation landing page, is a JavaScript-rendered overview/index that documents none of the skill's commands, flags or numbers - cite sources that do: the xcodebuild man page or reference for test, -workspace, -scheme, -destination, -resultBundlePath and CODE_SIGNING_ALLOWED; Apple's command-line-tools and simulator (simctl) documentation for xcode-select, xcrun simctl bootstatus and boot waits; the actions/runner-images repository for macos-latest, preinstalled Xcode_15.4.app and the 'runner images change' advice; SwiftPM and CocoaPods documentation for ~/Library/Caches/org.swift.swiftpm and Pods/ caching keyed on lock files; and Xcode Cloud, fastlane, Bitrise and Jenkins docs for the alternatives line. Note that https://developer.apple.com/documentation/xcode.md serves plain markdown to attest.py's refetch User-Agent, so .md renderings of Apple doc pages are quotable, refetch-friendly sources, while the plain /documentation/xcode URL serves a JavaScript shell that cannot back any quote.",
+  "attestation_sha256": "5775e35121f4ba7375d9ee090fc53f0d8d31f4407406313c9cdd8cf22508d009"
+}
