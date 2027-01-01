@@ -1,0 +1,99 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.collaboration-platform-administration.microsoft-365-admin.add-verify-domain",
+    "version": "2",
+    "sha256": "6c4edd7c81d11b615d1e8debe3a2bcd077dbc430baf0ee0fae8e79e73c01a3e9"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/admin/",
+      "fetched_at": "2027-01-01T10:56:18Z",
+      "http_status": 200,
+      "content_sha256": "15435480a31dde27b60379a0858b80d95665b328582b4302db8449f4895f8e2c"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ms-102",
+      "fetched_at": "2027-01-01T10:56:18Z",
+      "http_status": 200,
+      "content_sha256": "f38bcfb94bfd0c07463fca9aec3659244897baf15c29b14e24f7cb6138f04223"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Admin center > Settings > Domains > Add domain; enter the domain name.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source contains the admin-center navigation path; the admin root's only domain text is the 'Domains' link blurb ('Learn about domains, set up and manage domains, and update DNS records.'), and the study guide names only the objective 'Implement and manage domains'."
+    },
+    {
+      "claim": "Verify with the TXT record shown (MS=msXXXXXXXX) at the DNS host, or the MX record option.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither page mentions a TXT verification record, an MS= value or an MX-record verification option; the study guide's only DNS mention is a prerequisite of working knowledge of DNS. The TXT and MX options are documented on /en-us/microsoft-365/domains/add-domain, not a listed source."
+    },
+    {
+      "claim": "Choose services; accept the suggested records only after reviewing the existing ones.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers choosing services or the suggested DNS records; 'suggested' appears in neither fetched page, and the admin root's DNS wording is link text only."
+    },
+    {
+      "claim": "Set the default domain only when ready, since it changes new users' UPN suffix.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'UPN' and 'default domain' appear nowhere in either listed page; the default-domain procedure ('How do I set or change the default domain in Microsoft 365?') lives in the Domains FAQ, which is not a listed source."
+    },
+    {
+      "claim": "Remove the TXT record later only if you are sure it is not needed (it is harmless to keep).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed page discusses removing or keeping the verification TXT record; 'remove the txt' and 'harmless' appear in neither fetched page."
+    },
+    {
+      "claim": "A domain can be verified in only one tenant at a time unless it is a subdomain",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed page states the one-tenant limit or the subdomain exception; 'one tenant' appears in neither, and 'tenant' in the study guide is exam-audience wording ('Microsoft 365 tenant-level implementation'), not domain verification."
+    },
+    {
+      "claim": "it must be removed from the old tenant first",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Second half of the one-tenant gotcha; neither listed page says a domain must be removed from the previous tenant before re-verification, and domain removal is not mentioned in either fetched page."
+    },
+    {
+      "claim": "DNS propagation can take up to 72 hours; recheck before assuming failure.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither page gives any propagation time; '72' and 'propagation' appear in neither fetched page. The live /en-us/microsoft-365/domains/add-domain page instead says verification 'can take up to 10 minutes' with 'some registrars might require additional time up to 48 hours'."
+    },
+    {
+      "claim": "Domain status shows Healthy and `nslookup -type=TXT <domain>` returns the MS= value.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Healthy' and 'nslookup' appear in neither listed page; no listed source covers the self-check, the nslookup command or the MS= value it should return."
+    }
+  ],
+  "coverage": "Claims were taken line by line from the whole skill body so that every command (nslookup -type=TXT), record type and format (TXT with MS=msXXXXXXXX, the MX option), navigation path (Admin center > Settings > Domains > Add domain), behaviour (choose services, review suggested records, default domain and UPN suffix, TXT-record removal), limit (one tenant per domain, subdomain exception, removal from the old tenant) and number (72 hours) appears exactly once, with the one-tenant gotcha split into its two halves to stay within the length limit.",
+  "verdict": "fail",
+  "suggested_edits": "Re-source rather than reword: both listed pages are content-free for this procedure — the admin root is a hub landing page whose only domain text is the 'Domains' link blurb, and the MS-102 study guide (exam retired 2026-11-30) names only the objective 'Implement and manage domains'. Cite the deep articles instead, all probed live today: /en-us/microsoft-365/domains/add-domain covers the navigation ('Under Settings, select Domains. In the Domains page, select + Add domain.'), the TXT verification option, and the MX option ('If you can't add a TXT record, add an MX record'); /en-us/microsoft-365/domains/domains-faq covers setting the default domain via the Settings > Domains page and adding subdomains; /en-us/microsoft-365/domains/find-and-fix-issues covers the 'MS=' part gotcha. Note the current add-domain page gives 'up to 10 minutes' with 'additional time up to 48 hours' at some registrars, not 72 hours, so that figure needs a supporting page or updating; and no probed page states the one-tenant-per-domain limit, the UPN-suffix effect, the 'Healthy' status label or an nslookup check.",
+  "attestation_sha256": "68ebd14abf5659fbeb9163cd69e637b3704294f6e6ec53fd5fc739600b58bca2"
+}
