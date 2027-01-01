@@ -1,0 +1,230 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.identity-access-management.root-account-protection",
+    "version": 2,
+    "sha256": "7f535a2daa5d91acfe705cbeba75e2744a0cfaeefa83f8a2e2d5f080bd0c4d7a"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html",
+      "fetched_at": "2027-01-01T02:09:36Z",
+      "http_status": 200,
+      "content_sha256": "7d9e64dfe851975e8a3aea761c370fd9362b88b9169fe43b9144a700b778a154"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html",
+      "fetched_at": "2027-01-01T02:09:36Z",
+      "http_status": 200,
+      "content_sha256": "a6561aa940bd47266c518017a7d81a410dbd82f5d5b3cf4751936c5a4081115a"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "fetched_at": "2027-01-01T02:09:36Z",
+      "http_status": 200,
+      "content_sha256": "e49c1b362f22a070285f6585aa5aaab37b29ed910cec84b9fa75d2f0eca26f89"
+    },
+    {
+      "url": "https://cloud.google.com/resource-manager/docs/super-admin-best-practices",
+      "fetched_at": "2027-01-01T02:09:36Z",
+      "http_status": 200,
+      "content_sha256": "a2de371e1ad46ae352ce29e548ac8ccd28b92fbea4a82a31d969a7ee69510bb2"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "hardware MFA (FIDO2 - multiple keys can be registered)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The AWS root-user page only says MFA is enforced for root users by default and links the root MFA article; hardware MFA, FIDO2 and registering multiple keys appear in no listed source."
+    },
+    {
+      "claim": "no access keys (`aws iam get-account-summary` -> `AccountAccessKeysPresent: 0`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The pages document that root access keys can be created and deleted and that member-account root credentials, including access keys, can be removed, but the aws iam get-account-summary command and the AccountAccessKeysPresent field appear in no listed source (only the iam:GetAccountSummary permission does)."
+    },
+    {
+      "claim": "unique email on a monitored distribution list, strong password in a vault",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither AWS page mentions the root user email being a monitored distribution list or a password vault; the root-user best-practices article that carries this guidance is only linked, not listed."
+    },
+    {
+      "claim": "enable from the management account (`aws iam enable-organizations-root-credentials-management` and `enable-organizations-root-sessions`)",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html",
+      "evidence_quote": "Use the following command to allow the management account and the delegated administrator to delete root user credentials for member accounts: aws iam enable-organizations-root-credentials-management",
+      "note": "The next CLI step documents aws iam enable-organizations-root-sessions for privileged tasks; prerequisites list iam:EnableOrganizationsRootCredentialsManagement and iam:EnableOrganizationsRootSessions."
+    },
+    {
+      "claim": "then delete member-account root credentials",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html",
+      "evidence_quote": "After you centralize root access, you can choose to delete root user credentials from member accounts in your organization",
+      "note": "Same section: 'You can remove the root user password, access keys, signing certificates, and deactivate multi-factor authentication (MFA)'; new accounts created in Organizations have no root user credentials by default."
+    },
+    {
+      "claim": "perform privileged root tasks via short-lived `sts:AssumeRoot` sessions",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "sts:AssumeRoot appears only in the prerequisites IAM permission list; no listed source describes privileged root tasks being performed via short-lived AssumeRoot sessions (that detail lives on the perform-a-privileged-task page, not listed)."
+    },
+    {
+      "claim": "SCP denying root actions in member accounts (`aws:PrincipalArn` like `arn:aws:iam::*:root`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither AWS page mentions service control policies or aws:PrincipalArn; SCP guidance for root actions in member accounts is not in the listed sources."
+    },
+    {
+      "claim": "Alert: EventBridge rule on `userIdentity.type = Root` in CloudTrail (CIS AWS 1.x / 4.x)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The AWS page links an article titled 'How can I create an EventBridge event rule to notify me that my root user was used?', which supports the alert idea, but the userIdentity.type = Root CloudTrail pattern and the CIS AWS 1.x/4.x controls appear in no listed source."
+    },
+    {
+      "claim": "Two cloud-only emergency access (break-glass) Global Administrator accounts on the `onmicrosoft.com` domain",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "evidence_quote": "Create two or more emergency access accounts. These accounts should be cloud-only accounts that use the *.onmicrosoft.com domain and that aren't federated or synchronized from an on-premises environment",
+      "note": "The steps assign the Global Administrator role to these accounts, and the page uses 'break glass' for the scenarios; guardrails say maintain at least two for redundancy."
+    },
+    {
+      "claim": "phishing-resistant auth (FIDO2 keys in safes)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "evidence_quote": "Use phishing-resistant authentication methods (FIDO2 security keys or certificate-based authentication) that are different from your normal admin accounts",
+      "note": "The page also says 'Store credentials in secure, fireproof safes that are in secure, separate locations.'"
+    },
+    {
+      "claim": "excluded from CA policies that could lock out",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "evidence_quote": "Exclude emergency access accounts from conditional access policies that block or restrict sign-in",
+      "note": "Rationale on the page: an enforced Conditional Access policy could prevent sign-in during the exact emergency the account is designed for; report-only policies don't require an exclusion."
+    },
+    {
+      "claim": "but covered by their own strong policy",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page excludes the accounts only from CA policies that block or restrict sign-in and relies on the registered phishing-resistant method; no listed source describes a dedicated strong CA policy covering the break-glass accounts."
+    },
+    {
+      "claim": "No other permanent Global Admins; use PIM eligibility",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this rule for other admins. The page says the opposite for the emergency accounts themselves: assign the Global Administrator role as permanent active (not eligible) in PIM."
+    },
+    {
+      "claim": "Alert on any sign-in by break-glass accounts (Log Analytics alert on SigninLogs UPN)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "evidence_quote": "You can use Azure Monitor, Microsoft Sentinel, or other tools to monitor the sign-in logs and trigger email and SMS alerts to your administrators whenever emergency access accounts sign in",
+      "note": "The alert-rule walkthrough queries the SigninLogs table filtering on UserId or UserPrincipalName in a Log Analytics workspace, creating a severity 0 alert rule with an action group."
+    },
+    {
+      "claim": "\"Elevate access\" for Global Admin (User Access Administrator at root scope) monitored and removed after use",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Entra emergency-access page never mentions elevating access or the User Access Administrator role at root scope; that guidance lives on the Azure RBAC elevate-access page, not a listed source."
+    },
+    {
+      "claim": "Super admins: 2-4 dedicated accounts",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Google page never states how many super admin accounts to keep; it only refers to 'the initial super admin account' in passing."
+    },
+    {
+      "claim": "dedicated accounts not used daily, security keys enforced",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/resource-manager/docs/super-admin-best-practices",
+      "evidence_quote": "The Google Workspace and Cloud Identity super admin account has a powerful set of permissions that are not necessary for use in the daily administration of your organization",
+      "note": "The page also says 'Give super admins a separate account that requires a separate login' and 'Use a security key or other physical authentication device to enforce two-step verification.'"
+    },
+    {
+      "claim": "not tied to a single person's mail",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page recommends separate admin accounts (e.g. alice-admin@example.com), which are still person-named; no listed source says super admin accounts must not be tied to a single person's mail."
+    },
+    {
+      "claim": "org admin roles granted to groups",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/resource-manager/docs/super-admin-best-practices",
+      "evidence_quote": "Grant this group the Organization Administrator identity and access management (IAM) role or a limited subset of the role's permissions",
+      "note": "Preceding sentence: 'Add your organization administrator users to this group, but not your super admin user.'"
+    },
+    {
+      "claim": "Alert on super admin logins (Workspace audit)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page's only alert guidance is on SetIamPolicy() API calls; alerting on super admin logins via Workspace audit logs is not mentioned in any listed source."
+    },
+    {
+      "claim": "org policy/IAM changes at org level",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/resource-manager/docs/super-admin-best-practices",
+      "evidence_quote": "Use Google Cloud Observability to set up alerts that will notify you when a SetIamPolicy() API call is made",
+      "note": "Next sentence: 'This will send an alert when anyone modifies any allow policy.' The alert covers IAM allow-policy changes; organization-policy constraints and org-level scoping are not stated."
+    },
+    {
+      "claim": "Root email address on a personal mailbox of a departed employee = account recovery takeover path",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html",
+      "evidence_quote": "The person with access to the root user email inbox for the member account can reset the root user password to recover root user credentials",
+      "note": "The takeover mechanism is documented: whoever has the root user email inbox can reset the root password and recover root credentials; the departed-employee personal mailbox is the skill's illustration."
+    },
+    {
+      "claim": "Break-glass accounts excluded from all CA with no compensating controls are the attacker's favourite target",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source characterizes fully CA-excluded accounts as a top attacker target; the page's compensating controls (phishing-resistant auth, monitoring, drills) are stated as its own guidance."
+    },
+    {
+      "claim": "No root access keys anywhere",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html",
+      "evidence_quote": "You can remove the root user password, access keys, signing certificates, and deactivate multi-factor authentication (MFA)",
+      "note": "Centralizing root access is the org-wide removal: 'After you centralize root access, you can choose to delete root user credentials from member accounts in your organization'; new accounts have none by default."
+    },
+    {
+      "claim": "Org-wide check via IAM credential report or Security Hub control IAM.4",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither the IAM credential report nor Security Hub control IAM.4 appears in a listed source; the centralize-root page's audit tool is the root user credential information report generated with iam:GetAccountSummary."
+    },
+    {
+      "claim": "Test alert fires for a break-glass/root sign-in (scheduled quarterly test)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "evidence_quote": "Regularly conduct drills to validate the functionality of the accounts and to confirm that monitoring and alerting rules are triggered in case an account is misused",
+      "note": "The page also says 'Regularly test (for example, every quarter) that emergency access accounts can sign in successfully'; no listed source covers a scheduled test for AWS root-use alerts."
+    }
+  ],
+  "coverage": "Every concrete claim was extracted verbatim from the skill in file order - all commands and API names (aws iam get-account-summary, enable-organizations-root-credentials-management, enable-organizations-root-sessions, sts:AssumeRoot), every number and identifier (two break-glass accounts, 2-4 super admins, CIS AWS 1.x/4.x, Security Hub IAM.4, quarterly), every product behaviour, both gotchas and both verify items - and each was checked only against the four listed sources.",
+  "verdict": "fail",
+  "suggested_edits": "The two AWS pages and the Entra page confirm their sections' core claims (both enable commands, credential deletion, two cloud-only break-glass accounts on *.onmicrosoft.com, FIDO2 keys in safes, CA exclusion, SigninLogs alerts) but nothing else. Add sources for the rest or trim: the AWS root-user best-practices and root-MFA pages (hardware MFA/FIDO2, root email distribution list, no root keys, get-account-summary/AccountAccessKeysPresent), the perform-a-privileged-task page (short-lived sts:AssumeRoot sessions), an Organizations SCP page, the EventBridge root-alert knowledge-center article plus a CIS reference, the Security Hub docs for control IAM.4, the Azure elevate-access page, a PIM page for 'no other permanent Global Admins', and Google Workspace admin help for the super-admin count and login alerts. Nothing was contradicted by the four listed sources.",
+  "attestation_sha256": "3f8a5de1dd6d698c038e27631f5b860cd670ea1cc570028491435f301d9a61ce"
+}
