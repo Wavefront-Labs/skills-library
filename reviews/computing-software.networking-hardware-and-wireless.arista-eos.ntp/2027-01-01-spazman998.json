@@ -1,0 +1,134 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.networking-hardware-and-wireless.arista-eos.ntp",
+    "version": "2",
+    "sha256": "bce311ba0da9e734c8f23addb59408db9f4e6a074b699e846ed8a596a4c416d3"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.arista.com/en/support/product-documentation",
+      "fetched_at": "2027-01-01T10:41:24Z",
+      "http_status": 200,
+      "content_sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+    },
+    {
+      "url": "https://www.arista.com/en/um-eos/",
+      "fetched_at": "2027-01-01T10:41:24Z",
+      "http_status": 200,
+      "content_sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "clock timezone UTC\nntp server vrf MGMT 192.0.2.10 prefer iburst",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Covers the clock timezone command and the first ntp server line (vrf MGMT, prefer, iburst flags). Both listed sources return HTTP 200 with an identical 3,038-byte Fastly Client Challenge bot-protection interstitial whose entire text is the JavaScript-required message - no NTP, clock or VRF terms - to the web fetch tool and to attest.py's urllib (User-Agent wavefront-attest/1) alike, so the commands cannot be checked."
+    },
+    {
+      "claim": "ntp server vrf MGMT 192.0.2.11 iburst",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Second ntp server line (vrf MGMT, iburst). Same gating: both listed sources serve only the client-challenge page; the archived copy of the um-eos root is the EOS 4.37.0F User Manual cover/TOC, which carries no CLI."
+    },
+    {
+      "claim": "ntp local-interface vrf MGMT Management1",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ntp local-interface source-interface command. Gated: neither listed source is readable past the bot challenge, and the readable archived um-eos root is a manual cover/TOC that states no commands."
+    },
+    {
+      "claim": "show ntp status\nshow ntp associations\nshow clock",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "All three verification commands. Gated: both listed sources serve the identical 3,038-byte client-challenge page; scanning its full normalised text found no occurrence of ntp, clock or show."
+    },
+    {
+      "claim": "`iburst` speeds the initial sync.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Behavioural claim about the iburst flag. Gated: sources are blocked by the Fastly client challenge; this statement needs the NTP section of the EOS user manual, not either cited root."
+    },
+    {
+      "claim": "Place NTP in the VRF that has reachability to the servers.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "VRF-placement guidance. Gated: the sources are unreadable bot-challenge pages, and the archived um-eos root is a cover/TOC with no VRF guidance."
+    },
+    {
+      "claim": "Certificates (eAPI HTTPS, CloudVision) depend on correct time.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Certificate/time-dependence behaviour. Gated: no readable listed source covers certificates, eAPI, CloudVision or time."
+    },
+    {
+      "claim": "Using `ntp server` without `vrf MGMT` when the servers sit behind the management interface leaves `show ntp status` as unsynchronised, and logs and TLS suffer.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Gotcha claim. Gated: both sources sit behind the client challenge, so neither the failure mode nor the show ntp status output can be checked."
+    },
+    {
+      "claim": "use at least three sources",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 'at least three' NTP-source count. Gated with the sources unreadable."
+    },
+    {
+      "claim": "watch `show ntp associations` offset values",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Offset-monitoring guidance for show ntp associations. Gated: the listed sources serve only the bot-challenge page."
+    },
+    {
+      "claim": "A drift of a few seconds already breaks certificate checks and makes incident timelines unreliable.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Drift-consequence claim. Gated: neither listed source can be read past the client challenge."
+    },
+    {
+      "claim": "After fixing time, restart dependent sessions such as TLS to CloudVision",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Post-fix operational claim. Gated: CloudVision/TLS-session restart guidance appears in no readable listed source."
+    },
+    {
+      "claim": "check that log timestamps now agree with the collector",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Post-fix log-timestamp check. Gated: not checkable from the bot-challenge pages."
+    },
+    {
+      "claim": "`show ntp status` reports `synchronised to NTP server` with stratum and a low offset.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The expected show ntp status output. Gated: sources unreadable; the exact output wording (synchronised, stratum, offset) would need the EOS NTP documentation."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: all four configuration commands (clock timezone, both ntp server lines with their vrf MGMT / prefer / iburst flags, and ntp local-interface vrf MGMT Management1), all three show commands, the iburst-speeds-initial-sync, VRF-reachability, certificate-time-dependence, drift-breaks-certificate-checks, restart-TLS-sessions and log-timestamp behaviours, the 'at least three sources' number, the no-vrf-MGMT gotcha, and the synchronised/stratum/offset verification expectation, excluding only the title, headings and frontmatter; both listed sources return HTTP 200 with an identical 3,038-byte Fastly 'Client Challenge' bot-protection page (content sha256 32ed6315...) whose only text is the JavaScript-required interstitial with zero NTP, clock or VRF terms, to the web fetch tool and to attest.py's urllib alike, and archived copies show the product-documentation URL is a documentation portal index while the um-eos root is the EOS 4.37.0F User Manual cover/TOC, so every claim is gated.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but nothing can be verified either. www.arista.com sits behind a Fastly client-side bot challenge that returns HTTP 200 with a 3,038-byte 'Client Challenge / JavaScript is disabled' interstitial to every fetcher used here (the web fetch tool and attest.py's urllib with User-Agent wavefront-attest/1, byte-identical for both cited URLs), so both cited sources are gated. Archived copies show that even readable they would not carry the claims: /en/support/product-documentation is a documentation portal index (its only capture, 20150321065144, is an 'Arista - Product Documentation' index page) and /en/um-eos/ is the EOS 4.37.0F User Manual cover/TOC (snapshots 20220121084613 through 20261217144650) whose links point to chapter pages - NTP configuration sits in deeper per-section pages such as 'Synchronizing the Time Settings' (eos-5-3-synchronizing-the-time-settings, which Wayback holds only as a 303-redirect capture), and the timing-protocols chapter page (eos-timing-protocols, 200 capture 20260818075859) is about PTP and states only that Arista switches do not support setting the system clock using PTP. Re-source the skill before re-review: cite deep, content-bearing manual pages for a named EOS release that actually state 'ntp server ... iburst', 'ntp local-interface', 'clock timezone' and the show ntp status / show ntp associations outputs; since the whole arista.com host serves the client challenge to automated fetchers, either use fetchable Wayback snapshot URLs of those deep pages as the cited sources or quote them from a fetchable mirror, and drop the two portal/TOC roots, which can never support command-level claims.",
+  "attestation_sha256": "a2b6654ba416ca18956687c8ac269beb380292e47cf6928fb939d30f6ac95973"
+}
