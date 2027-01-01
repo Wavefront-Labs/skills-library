@@ -1,0 +1,204 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.computer-graphics-engineering.rendering-techniques.ray-traced-gi-and-probe-updates",
+    "version": "2",
+    "sha256": "9ab4e3c8d3397158aacc91fac0cb84cecd5cb7cd8dae4840ccfcce67ab90b10d"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://jcgt.org/published/0008/02/01/",
+      "fetched_at": "2027-01-01T11:11:35Z",
+      "http_status": 200,
+      "content_sha256": "24a70035dfdeac6a8fe48a452effdce0c320cca5e34acebbae7f6a6e7fb9c0e8"
+    },
+    {
+      "url": "https://github.com/NVIDIAGameWorks/RTXGI-DDGI",
+      "fetched_at": "2027-01-01T11:11:35Z",
+      "http_status": 200,
+      "content_sha256": "a22eef0ea21752c1eb0a926b032c9b4f9e3c3acf7711f2a4d3cacb106fac67e0"
+    },
+    {
+      "url": "https://developer.nvidia.com/rtx/ray-tracing/rtxgi",
+      "fetched_at": "2027-01-01T11:11:35Z",
+      "http_status": 200,
+      "content_sha256": "02e86bbd83779f368901446abb56b0ac321c7fa42b5cb6f74906f085cd187be0"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "| | Per-pixel RTGI | Ray-traced probes (DDGI) |",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/rtx/ray-tracing/rtxgi",
+      "evidence_quote": "Dynamic Diffuse Global Illumination (DDGI): Probe-based solution that delivers multi-bounce indirect lighting without lightmaps or baking"
+    },
+    {
+      "claim": "0.25-1 per pixel per frame",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "~100-300 per probe per frame, thousands of probes",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Detail | contact-level indirect, sharp | low frequency, grid resolution",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Cost scales with | resolution | probe count",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Needs | strong denoiser (ReBLUR, SVGF) | temporal hysteresis only",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Most shipping engines combine both: probes or a radiance cache for multi-bounce, per-pixel or\nscreen-space for near-field detail.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "## 2. DDGI (Majercik et al. 2019)",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/NVIDIAGameWorks/RTXGI-DDGI",
+      "evidence_quote": "first described in this academic publication from NVIDIA Research along with collaborators at McGill University and the University of Montreal"
+    },
+    {
+      "claim": "Grid of probes; each frame every probe traces N rays (random rotation per frame).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Hit shading: direct light at hit (shadow ray or shadow map) + previous frame's probe irradiance at\n  the hit (infinite bounces over time).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Update octahedral irradiance (8x8 texels per probe) and distance moments (16x16, mean and\n  mean^2) textures with hysteresis (~0.97).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Sampling uses Chebyshev visibility from distance moments to avoid leaks through walls.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Probe relocation (move out of geometry) and classification (disable probes inside walls or in\n  empty space) are essential.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Trace 1 ray per pixel (or per 2x2) cosine/BRDF sampled, half-res.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Shade hits cheaply: use the probe/radiance cache at the hit instead of recursive tracing.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "temporal accumulation + spatial filtering (NRD ReBLUR/ReLAX)",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/rtx/ray-tracing/rtxgi",
+      "evidence_quote": "NVIDIA Real-Time Denoisers Library of denoisers designed to work with low ray-per-pixel signals. ReBLUR: Denoise diffuse and specular signals SIGMA: Denoise shadows ReLAX: Denoise RTX Dynamic Illumination signals."
+    },
+    {
+      "claim": "Denoise: temporal accumulation + spatial filtering (NRD ReBLUR/ReLAX), demodulate albedo first.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "ReSTIR GI for reuse of paths",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/rtx/ray-tracing/rtxgi",
+      "evidence_quote": "ReSTIR DI: One-bounce lighting from many lights without complex data ReSTIR GI: Resamples multi-bounce indirect lighting paths"
+    },
+    {
+      "claim": "across pixels and frames improves quality per ray",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Console/mid PC: probes only (DDGI) or half-res 0.25 rpp.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "High-end: 1 rpp + ReSTIR GI + denoiser.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Use inline ray queries (`RayQuery` in compute) for simple hit shading; pipelines with hit shaders\n  when material evaluation is complex.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Shading hits with full materials is the hidden cost; use simplified hit materials (albedo +\n  emissive from a lightweight table).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Probe grids in large worlds need cascades/scrolling volumes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Denoisers need correct motion vectors, normals, roughness and hit distance inputs.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "GI converges within ~0.5 s after a light change without flicker.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "No leaking through walls in indoor test scenes; GPU time within budget per tier.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    }
+  ],
+  "coverage": "I extracted every concrete claim from the skill body and checked each against all three fetched sources: both ray-count figures (0.25-1 rays per pixel, ~100-300 rays per probe, thousands of probes), every texture and encoding number (8x8 irradiance texels, 16x16 distance moments with mean and mean^2, hysteresis ~0.97), all five table rows, each DDGI hit-shading/update/Chebyshev-sampling/relocation/classification behaviour, the four per-pixel pipeline steps, both budget tiers, the RayQuery guidance, all three gotchas and both verify criteria; bundled sentences are split so sourced fragments (the DDGI probe-based family and paper provenance, the NRD ReBLUR/ReLAX denoiser names, ReSTIR GI) are recorded separately from unsourced ones, and no claim was contradicted.",
+  "verdict": "fail",
+  "suggested_edits": "The listed sources cannot carry the skill's core specifics. jcgt.org/published/0008/02/01/ is a 502-byte JavaScript shell (generatePaperPageHTML() loads paper.json), so the abstract and every DDGI figure (octahedral 8x8 texels, 16x16 distance moments, ~0.97 hysteresis, Chebyshev visibility, relocation/classification) exist only in paper.json and the PDF, which attest.py cannot quote; the RTXGI-DDGI README is intro-level (no octahedral/moments/hysteresis/Chebyshev/relocation/denoiser/ReSTIR/ray-budget terms, and the repo has moved to github.com/NVIDIA-RTX/Rtxgi); developer.nvidia.com/rtx/ray-tracing/rtxgi now redirects to /rtx-kit, which covers only name-level facts (DDGI is a probe-based multi-bounce solution, ReSTIR GI resamples multi-bounce indirect lighting paths, NRD's ReBLUR/ReLAX denoisers for low ray-per-pixel signals). Re-source from fetchable deep pages: the RTXGI repo's docs/ files (DDGIVolume.md, Integration.md, Algorithms.md), NVIDIA's NRD documentation (for 'demodulate albedo first' and the motion-vector/normal/roughness/hit-distance inputs), and ReSTIR GI material (for reuse across pixels and frames); re-verify or drop SVGF, 'temporal hysteresis only', cascades/scrolling volumes, the 0.25/1 rpp and ~100-300 rays-per-probe budget figures, and the ~0.5 s convergence target.",
+  "attestation_sha256": "c4acc1cbceb245675ba869342a54838aa8fb8b167dcad761360be5af9306c892"
+}
