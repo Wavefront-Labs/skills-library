@@ -1,0 +1,175 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-forensics-incident-response.log-analysis.testing-detections-with-atomic-red-team",
+    "version": "2",
+    "sha256": "3d047bd4ada931dbf99ad5ef3cbc7467cf6995ebca2ccc101a98ef27573363c1"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://github.com/redcanaryco/atomic-red-team",
+      "fetched_at": "2027-01-01T21:40:27Z",
+      "http_status": 200,
+      "content_sha256": "f5d90e3d688fb9805419fa497dfcbf0f4208155b8046bd11e3ebfe875d3f6bcb"
+    },
+    {
+      "url": "https://github.com/redcanaryco/invoke-atomicredteam/wiki",
+      "fetched_at": "2027-01-01T21:40:27Z",
+      "http_status": 200,
+      "content_sha256": "a8be0b2ef29d5bf981e98f73024463a51b8dda5a1627999eb4855594f6a21a8f"
+    },
+    {
+      "url": "https://attack.mitre.org/",
+      "fetched_at": "2027-01-01T21:40:28Z",
+      "http_status": 200,
+      "content_sha256": "3657eb9557317d1def90a4f4de329a7cba6e2b59af303fd5135c81dc7a0272a7"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicredteam.ps1' -UseBasicParsing)\nInstall-AtomicRedTeam -getAtomics -Force\nImport-Module \"$HOME\\AtomicRedTeam\\invoke-atomicredteam\\Invoke-AtomicRedTeam.psd1\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three fetched pages contains the IEX/IWR download command, Install-AtomicRedTeam -getAtomics -Force or the $HOME\\AtomicRedTeam module path; 'Installing Invoke AtomicRedTeam' and 'Import the Module' are only sidebar page titles on the wiki Home."
+    },
+    {
+      "claim": "Invoke-AtomicTest T1059.001 -ShowDetailsBrief           # list tests for PowerShell",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Invoke-AtomicTest, -ShowDetailsBrief and -TestNumbers appear on none of the three fetched pages; 'List Atomic Tests' is only a sidebar page title on the wiki Home, and the ATT&CK homepage never shows the T1059.001 ID in its text."
+    },
+    {
+      "claim": "Invoke-AtomicTest T1059.001 -TestNumbers 1 -ShowDetails # full commands, inputs, cleanup",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Invoke-AtomicTest, -TestNumbers and -ShowDetails appear on none of the three fetched pages; 'Execute Atomic Tests (Local)' is only a sidebar page title on the wiki Home."
+    },
+    {
+      "claim": "Invoke-AtomicTest T1059.001 -TestNumbers 1 -CheckPrereqs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "-CheckPrereqs appears on none of the three fetched pages; 'Check or Get Prerequisites for Atomic Tests' is only a sidebar page title on the wiki Home."
+    },
+    {
+      "claim": "Invoke-AtomicTest T1059.001 -TestNumbers 1 -GetPrereqs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "-GetPrereqs appears on none of the three fetched pages; 'Check or Get Prerequisites for Atomic Tests' is only a sidebar page title on the wiki Home."
+    },
+    {
+      "claim": "Invoke-AtomicTest T1059.001 -TestNumbers 1               # execute",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Invoke-AtomicTest execution syntax appears on none of the three fetched pages; 'Execute Atomic Tests (Local)' is only a sidebar page title on the wiki Home."
+    },
+    {
+      "claim": "Invoke-AtomicTest T1059.001 -TestNumbers 1 -Cleanup      # undo",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "-Cleanup appears on none of the three fetched pages; 'Cleanup After Executing Atomic Tests' is only a sidebar page title on the wiki Home."
+    },
+    {
+      "claim": "Invoke-AtomicTest T1053.005 -TestNumbers 1 -InputArgs @{ \"task_command\" = \"calc.exe\" }   # override an input argument",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "-InputArgs, task_command and calc.exe appear on none of the three fetched pages; 'Specify Custom Input Arguments' is only a sidebar page title on the wiki Home."
+    },
+    {
+      "claim": "Linux/macOS tests run with PowerShell Core or by copying commands from the YAML",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions PowerShell Core or running tests on Linux/macOS; the atomic-red-team README only mentions contributing to linux atomics from GitHub Codespaces, and its 'execute atomic tests directly from the command line' line says nothing about platforms or YAML."
+    },
+    {
+      "claim": "commands from the YAML (`atomics/T*/T*.yaml`)",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/redcanaryco/invoke-atomicredteam/wiki",
+      "evidence_quote": "Inside of each of these \"T#\" folders you'll find a yaml file that defines the attack procedures for each atomic test",
+      "note": "The wiki Home states the atomics folder holds a T# folder per technique, each with a yaml file defining the attack procedures."
+    },
+    {
+      "claim": "Use the execution log (`Invoke-AtomicTest ... -LoggingModule Attire-ExecutionLogger`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "-LoggingModule and Attire-ExecutionLogger appear on none of the three fetched pages; 'Execution Logging' is only a sidebar page title on the wiki Home."
+    },
+    {
+      "claim": "(e.g. Sysmon 1 with `-enc`, 4688, EDR alert name)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Sysmon, event ID 1 and Windows event 4688 are absent from all three fetched pages, including the ATT&CK homepage."
+    },
+    {
+      "claim": "Run on a dedicated, snapshotted test endpoint enrolled in the same EDR/Sysmon/SIEM pipeline as\nproduction, with change approval and the SOC informed",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The wiki Home only recommends a test machine similar to the environment's build with the collection/EDR solution in place and the endpoint checking in; snapshotted endpoints, Sysmon/SIEM parity, change approval and informing the SOC are covered by no listed source."
+    },
+    {
+      "claim": "some tests create users, disable\ndefences or touch LSASS",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source says any atomic test creates users, disables defences or touches LSASS; the closest statement is the wiki Home's general warning 'Executing atomic tests may leave your system in an undesirable state.'"
+    },
+    {
+      "claim": "Antivirus may block parts of the atomics folder; use exclusions only on\nthe test host",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Antivirus' and 'exclusion' appear on none of the three fetched pages."
+    },
+    {
+      "claim": "Atomic tests are deliberately simple; a passing test does not prove detection of real-world",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source characterises atomic tests as deliberately simple or states what a passing test does not prove."
+    },
+    {
+      "claim": "detection gap; write or tune the rule (Sigma -> SIEM), retest",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Sigma appears on none of the three fetched pages."
+    },
+    {
+      "claim": "emulation frameworks (Caldera, VECTR for tracking)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Caldera and VECTR appear on none of the three fetched pages."
+    },
+    {
+      "claim": "using small, documented, ATT&CK-mapped tests, before an incident proves otherwise",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/redcanaryco/atomic-red-team",
+      "evidence_quote": "Atomic Red Team™ is a library of tests mapped to the MITRE ATT&CK® framework.",
+      "note": "The wiki Home independently says the atomics folder contains a folder for each technique defined in the MITRE ATT&CK framework."
+    }
+  ],
+  "coverage": "Every command line and flag in the skill was taken as a claim - the three-line Invoke-AtomicRedTeam setup block (IEX/IWR with -UseBasicParsing, Install-AtomicRedTeam -getAtomics -Force, Import-Module with the $HOME\\AtomicRedTeam path) and all seven Invoke-AtomicTest lines (-ShowDetailsBrief, -ShowDetails, -TestNumbers, -CheckPrereqs, -GetPrereqs, plain execution, -Cleanup, -InputArgs with task_command and calc.exe) - plus every number and identifier (T1059.001, T1053.005, TestNumbers 1, Sysmon event 1, 4688), the atomics/T*/T*.yaml path, the -LoggingModule Attire-ExecutionLogger setting, and the tool-behaviour statements (PowerShell Core on Linux/macOS, tests creating users/disabling defences/touching LSASS, antivirus blocking the atomics folder, the ATT&CK mapping, the dedicated snapshotted test endpoint, deliberately simple tests, Sigma, Caldera, VECTR); all three listed sources were fetched and read, and pure methodology advice (what to record per test, how to interpret outcomes, the self-check list) was not treated as a claim.",
+  "verdict": "fail",
+  "suggested_edits": "The core problem is that the wiki source is only the index page, so every command and flag is unverifiable. Replace it with the wiki sub-pages the skill restates: 'Installing Invoke AtomicRedTeam' (IEX/IWR download and Install-AtomicRedTeam -getAtomics -Force), 'Import the Module' (the $HOME\\AtomicRedTeam path), 'Execute Atomic Tests (Local)' (Invoke-AtomicTest with -ShowDetailsBrief, -ShowDetails, -TestNumbers, -CheckPrereqs, -GetPrereqs and plain execution), 'Specify Custom Input Arguments' (-InputArgs with task_command), 'Cleanup After Executing Atomic Tests' (-Cleanup) and 'Execution Logging' (-LoggingModule Attire-ExecutionLogger). Replace https://attack.mitre.org/ with the technique pages (https://attack.mitre.org/techniques/T1059/001/ and https://attack.mitre.org/techniques/T1053/005/) so the technique IDs appear in the page text, and add sources for Sysmon Event ID 1 and Windows event 4688 (Microsoft Learn or MITRE ATT&CK data sources), for Linux/macOS execution via PowerShell Core, for Sigma, and for Caldera and VECTR; then bump version and re-review.",
+  "attestation_sha256": "6b03f7a480654fbdee416354b132410ba04bf411b7db22804a08e4c5be3cf522"
+}
