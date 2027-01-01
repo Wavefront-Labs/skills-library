@@ -1,0 +1,77 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.ar-vr-development.unity-xr.xr-origin-camera-offset",
+    "version": "2",
+    "sha256": "2a2a44aca459e27245139bcf11b0eca7126af3dadfb92f178eef7b0a0e79b480"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://docs.unity3d.com/Manual/XR.html",
+      "fetched_at": "2027-01-01T01:49:24Z",
+      "http_status": 200,
+      "content_sha256": "8211e764005d622311642b4b58c7093ab65a3cc6ca77f407ecfb6b5950a63faf"
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@latest",
+      "fetched_at": "2027-01-01T01:49:24Z",
+      "http_status": 200,
+      "content_sha256": "a30e1b6208c545f0530c7508e4b2427876da9b3a76ffcf01d42c6c2b2f048a96"
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@latest",
+      "fetched_at": "2027-01-01T01:49:24Z",
+      "http_status": 200,
+      "content_sha256": "bad2a22414134a59cbf58ec97d50f9d547eada2fc0964db9be4cf834b35197e6"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "- GameObject > XR > XR Origin (VR) creates Camera Offset, Main Camera with Tracked Pose Driver, and left/right controllers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The XR.html URL 302-redirects to the Unity 6.7 XR overview/TOC page, which never mentions XR Origin, Camera Offset or Tracked Pose Driver; both @latest package URLs are ~2.3KB 'Redirecting to latest version' stubs. Unlisted manual scene-setup pages cover the GameObject > XR menu and XR Origin (VR) controllers, but not this hierarchy."
+    },
+    {
+      "claim": "- Move the player by moving the XR Origin root, never the camera.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page says how to move the player; the unlisted manual XR Origin page does: 'you can move the XR Origin with a script to allow the user to teleport or navigate around the scene via controller input'."
+    },
+    {
+      "claim": "- Keep a single camera tagged MainCamera under the offset.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'MainCamera' appears in none of the three fetched pages; the closest unlisted statement is the manual XR Origin page's 'You should never have more than one active XR Origin in a scene', which is about XR Origins, not cameras."
+    },
+    {
+      "claim": "- Scaling the origin scales the world as perceived; avoid unless intentional.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page mentions scaling the XR Origin; neither do the unlisted manual scene-setup and XR Origin pages I checked."
+    },
+    {
+      "claim": "Head movement shifts the camera while the origin stays fixed.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed page describes head-movement behaviour; unlisted manual pages say 'When the user moves in the real world, these child GameObjects move relative to the XR Origin' and the parent 'doesn't move when the user walks around'."
+    }
+  ],
+  "coverage": "All five checkable statements in the skill were graded — the GameObject > XR menu path with the objects and components it creates, the move-the-origin rule, the single MainCamera-tagged camera rule, the scaling gotcha, and the head-movement self-check; the Goal line only restates the frontmatter description and was not graded.",
+  "verdict": "fail",
+  "suggested_edits": "Replace all three sources: docs.unity3d.com/Manual/XR.html now 302-redirects to the Unity 6.7 'XR' overview/TOC landing page (VR/MR/AR definitions plus a topic table, no XR Origin content), and both @latest package URLs are ~2.3KB 'Redirecting to latest version' stubs whose versioned targets (com.unity.xr.interaction.toolkit@3.7, com.unity.xr.arfoundation@6.7) are empty docfx 'Home Page' shells, so no listed source can support any claim. Cite the manual deep pages instead: https://docs.unity.com/en-us/engine/6000.7/manual/xr/configuring-project-for/scene-setup/scene-setup ('Add one of the XR Origin options to the scene with the GameObject > XR menu') and https://docs.unity.com/en-us/engine/6000.7/manual/xr/configuring-project-for/scene-setup/origin (XR Origin configurations table: XR Origin (VR) from the XR Interaction Toolkit 'Includes controller GameObjects set up for action-based input'; 'you can move the XR Origin with a script'; 'You should never have more than one active XR Origin in a scene'). The prefab hierarchy detail (Camera Offset child GameObject, Main Camera with Tracked Pose Driver) and the scaling gotcha still lack any source I could find and need one added or the lines trimmed; the manual also notes the XROrigin component 'has replaced the Camera Offset component', so verify the Camera Offset wording against the XR Interaction Toolkit prefab documentation before re-citing.",
+  "attestation_sha256": "e919248798ab77095999312617af5f7d3ec19b595a9c116c77b2ea2d9bd7fc0d"
+}
