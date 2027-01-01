@@ -1,0 +1,78 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.quantum-computing-software.quantum-error-correction-noise.qe-pec",
+    "version": "2",
+    "sha256": "30b0ea506609cce5e9f72017b609b175f57589cf742a16edbc7a6015afaab65b"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://quantum.cloud.ibm.com/docs/",
+      "fetched_at": "2026-12-02T01:43:00Z",
+      "http_status": 200,
+      "content_sha256": "5fe6c4771c1408e83720038e5ef72daa5e38de457cf93913c25126a7106c8253"
+    },
+    {
+      "url": "https://github.com/quantumlib/Stim",
+      "fetched_at": "2026-12-02T01:43:00Z",
+      "http_status": 200,
+      "content_sha256": "f866a80f1f39ce316ff8ae10fbdcf811f799591e07ec81cfffa284333486bf4f"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Invert a learned noise model by quasi-probability sampling and track the sampling overhead.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both listed sources lack the mechanism: the IBM docs root is a landing page with no 'quasi-probability' text anywhere, and the Stim repo page has zero error-mitigation content. IBM's PEC guide, which is not listed in sources:, is where the quasi-probability decomposition is described."
+    },
+    {
+      "claim": "Represent ideal operation as a signed combination of noisy implementable operations; sample and reweight.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither page states the mechanism: 'quasi-probability', 'implementable' and 'reweight' appear on neither source, and the IBM root's 'signed' hits are all 'designed'/'assigned' substrings. IBM's error-mitigation guide (unlisted) expresses the ideal circuit as a linear combination of implementable noisy circuits."
+    },
+    {
+      "claim": "Sampling overhead gamma^2 per layer product, exponential in depth.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states any overhead scaling: 'gamma' appears on neither page, and the IBM root's single 'sampling overhead' hit is an embedded search-index snippet about reducing PEC overhead with no scaling law. The unlisted IBM guide says the overhead scales quadratically with gamma, which in turn scales exponentially with circuit depth."
+    },
+    {
+      "claim": "Requires a precise noise model (e.g. sparse Pauli-Lindblad learning).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'sparse' and 'lindblad' appear on neither listed page; the IBM root has only TOC entries for noise modeling plus a NoiseLearner migration link, and its one PEC snippet mentions noise model terms without stating any precision requirement."
+    },
+    {
+      "claim": "Drift in the noise makes the cancelled bias return.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'drift' appears nowhere on either listed source; neither page discusses noise drift or the cancelled bias returning. IBM's error-mitigation and noise-modeling guides mention drift neither."
+    },
+    {
+      "claim": "Estimate overhead for a circuit of 50 two-qubit gates at gamma 1.05.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check exercise rather than a documented behaviour; neither listed page contains a gamma or overhead number to check the arithmetic against ('gamma' and '1.05' are absent from both)."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the whole file and taking every sentence that asserts a behaviour, mechanism or number: the description's quasi-probability inversion of a learned noise model with overhead tracking, all three PEC bullets (signed combination with sample-and-reweight, gamma^2 per-layer overhead exponential in depth, precise noise model via sparse Pauli-Lindblad learning), the noise-drift gotcha, and the self-check's 50 two-qubit-gate gamma-1.05 exercise; the file contains no commands, flags or settings, and the 'Probabilistic error cancellation' heading names the technique rather than asserting a fact.",
+  "verdict": "fail",
+  "attestation_sha256": "ecb9a82c211afe96a59c050e038d35a3f9f31927d2e5f3a9ede3102869fed39a",
+  "suggested_edits": "The claims broadly match IBM's PEC documentation, but neither listed source covers them: https://quantum.cloud.ibm.com/docs/ is the docs landing page (an error-mitigation card and TOC entries; its only PEC text is an embedded search-index snippet), and https://github.com/quantumlib/Stim is a Clifford/stabilizer-circuit simulator with no error-mitigation content at all. Replace the sources with the pages that state the facts: https://quantum.cloud.ibm.com/docs/guides/error-mitigation-and-suppression-techniques (PEC section: ideal circuit expressed as a linear combination of implementable noisy circuits, quasi-probability distribution with negative coefficients, sampling overhead as a multiplicative shot factor that scales quadratically with gamma which in turn scales exponentially with circuit depth, and a noise-learning requirement callout) and https://quantum.cloud.ibm.com/docs/guides/noise-modeling (NoiseLearner for constructing noise models for PEC workloads). The sparse Pauli-Lindblad example and the drift gotcha are covered by neither of those pages, so they need their own citation (sparse Pauli-Lindblad noise-learning literature or IBM's noise-learning API docs) or should be dropped; drop Stim entirely, it is a QEC simulator, not an error-mitigation tool."
+}

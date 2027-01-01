@@ -1,0 +1,210 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-privacy-hygiene.vpn-tools.encrypted-dns-on-the-router",
+    "version": "2",
+    "sha256": "9ab9a591fc5eb0c228e7edcea3f4d4d99e54128f5037bb28cb4528800ca68203"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://openwrt.org/docs/guide-user/services/dns/doh_dnsmasq_https-dns-proxy",
+      "fetched_at": "2027-01-01T09:03:10Z",
+      "http_status": 200,
+      "content_sha256": "fd93e9d5f954164888cda9fa448b31440c2b4ef72dbaa8bd9522d7d2bd4631ea"
+    },
+    {
+      "url": "https://docs.opnsense.org/manual/unbound.html",
+      "fetched_at": "2027-01-01T09:03:10Z",
+      "http_status": 200,
+      "content_sha256": "ecd3f368434c6c7def2603c2d50fc4d9a6610ea06925ff5c9990bf2d668621a6"
+    },
+    {
+      "url": "https://www.privacyguides.org/en/dns/",
+      "fetched_at": "2027-01-01T09:03:10Z",
+      "http_status": 200,
+      "content_sha256": "2fb0626860504c9e59010ed9370de7fdc395e13d221fa3e14916b265f518919d"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Devices keep sending plain DNS to the router on the LAN",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The architecture this summarises (LAN clients keep querying the router in plain DNS while upstream is encrypted) is documented on the OpenWrt DoH guide, which is bot-blocked: openwrt.org returns an Anubis anti-bot challenge (HTTP 200, ~3 KB, no article text) to both the web fetch tool and attest.py's urllib; the other two sources do not state it."
+    },
+    {
+      "claim": "the router forwards upstream over DoT (port 853)",
+      "verdict": "confirmed",
+      "source_url": "https://docs.opnsense.org/manual/unbound.html",
+      "evidence_quote": "Always enter port 853 here unless there is a good reason not to, such as when using an SSH tunnel.",
+      "note": "Port field of the Unbound DNS over TLS forwarding grid; the same section states DNS over TLS uses the same logic as Query Forwarding, except it uses TLS for transport."
+    },
+    {
+      "claim": "or DoH\n(443). The ISP sees encrypted queries",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Upstream DoH on port 443 is the subject of the bot-blocked OpenWrt https-dns-proxy guide; neither readable source mentions port 443 or the ISP's view of the traffic."
+    },
+    {
+      "claim": "the LAN hop is plain (acceptable on your own network)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Part of the dnsmasq/https-dns-proxy architecture on the bot-blocked OpenWrt page; the OPNsense manual only implies a plain local hop (Unbound listen port default 53) without stating it."
+    },
+    {
+      "claim": "`opkg install https-dns-proxy luci-app-https-dns-proxy`, pick a provider",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The opkg commands live on the bot-blocked openwrt.org page (Anubis challenge, no article text for any fetcher); no other listed source covers opkg or these packages."
+    },
+    {
+      "claim": "pick a provider; or Stubby/Unbound for DoT",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Stubby/Unbound DoT alternatives for OpenWrt belong to the bot-blocked openwrt.org source; not stated by the other two sources."
+    },
+    {
+      "claim": "Unbound DNS > enable DNS over TLS forwarding",
+      "verdict": "confirmed",
+      "source_url": "https://docs.opnsense.org/manual/unbound.html",
+      "evidence_quote": "DNS over TLS uses the same logic as Query Forwarding, except it uses TLS for transport.",
+      "note": "Services > Unbound DNS > DNS over TLS section, whose Enabled checkbox turns the feature on; the OPNsense manual is Unbound-specific and does not cover pfSense, which the skill row also names."
+    },
+    {
+      "claim": "add upstream with TLS hostname (e.g. `dns.quad9.net`)",
+      "verdict": "confirmed",
+      "source_url": "https://docs.opnsense.org/manual/unbound.html",
+      "evidence_quote": "Google 8.8.8.8 853 dns.google 8.8.4.4 2001:4860:4860::8888 2001:4860:4860::8844 Quad9 9.9.9.9 853 dns.quad9.net",
+      "note": "Public Resolvers table of the DNS over TLS section: the Verify CN column, described as the name to use for certificate verification of the TLS certificates, lists dns.quad9.net for Quad9 at 9.9.9.9 port 853."
+    },
+    {
+      "claim": "WAN > DNS > DNS Privacy Protocol = DNS-over-TLS, add server and TLS hostname",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three listed sources covers Asuswrt or Asuswrt-Merlin, so this menu-path claim could not be checked."
+    },
+    {
+      "claim": "Usually cannot; put your own router or a Pi-hole/AdGuard Home with DoH upstream behind it",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses ISP routers or placing Pi-hole/AdGuard Home behind them; privacyguides.org/en/dns/ only recommends public resolvers and filtering services."
+    },
+    {
+      "claim": "Set the router's DHCP to hand out the router (or Pi-hole) as the only DNS server.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The DHCP-to-router handout belongs to the setup documented on the bot-blocked OpenWrt guide; the OPNsense manual only registers DHCP leases in Unbound and never describes DHCP handing out DNS servers."
+    },
+    {
+      "claim": "Browsers with their own secure DNS (Chrome, Firefox, Edge) and Android Private DNS skip the router.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "privacyguides.org/en/dns/ never mentions Chrome, Edge or Android Private DNS (its only browser mention is that NextDNS DoH/DoT endpoints are available by default in Firefox and Chromium); the other sources do not cover client-side secure DNS."
+    },
+    {
+      "claim": "That is still\n  encrypted; disable them only if you want router-level filtering to apply.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses disabling client-side secure DNS so that router-level filtering applies."
+    },
+    {
+      "claim": "Some devices hard-code 8.8.8.8. Optionally redirect outbound port 53 to the router with a NAT rule",
+      "verdict": "confirmed",
+      "source_url": "https://docs.opnsense.org/manual/unbound.html",
+      "evidence_quote": "Should clients query other nameservers directly themselves, a NAT redirect rule to 127.0.0.1:53 (the local Unbound service) can be used to force these requests over TLS.",
+      "note": "OPNsense tip in the DNS over TLS section; it generalises hard-coded resolvers as clients querying other nameservers directly themselves (8.8.8.8 appears only as Google's row in the Public Resolvers table) and matches redirecting outbound port 53 back to the router's resolver."
+    },
+    {
+      "claim": "and block\n  known DoH endpoints if filtering matters.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions blocking DoH endpoints; the OPNsense tip only suggests blocking outbound DNS on port 53, which does not cover DoH."
+    },
+    {
+      "claim": "A VPN on a device uses the VPN's DNS instead.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this; privacyguides mentions VPNs only in site navigation and an Android VPN-slot note about RethinkDNS."
+    },
+    {
+      "claim": "run a resolver test (e.g. `https://on.quad9.net` or your provider's check page)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "on.quad9.net appears in none of the listed sources; privacyguides links quad9.net and docs.quad9.net but not the check page."
+    },
+    {
+      "claim": "`nslookup example.com` which should show the router as server.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes nslookup-based verification against the router."
+    },
+    {
+      "claim": "On the router, packet-capture port 53 on the WAN:\nthere should be none.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes packet-capturing port 53 on the WAN as a check; the closest OPNsense text is about blocking outbound port 53, not verifying its absence."
+    },
+    {
+      "claim": "DoT needs correct time; a router without RTC that boots before NTP can fail to resolve.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither readable source mentions clock or NTP requirements for TLS; the OPNsense manual's mentions of time concern log printing and query timeouts."
+    },
+    {
+      "claim": "Allow a bootstrap IP or\n  enable NTP by IP.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers bootstrap IPs or enabling NTP by IP."
+    },
+    {
+      "claim": "Encrypted DNS hides queries from the ISP",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither readable source states that encrypted DNS hides queries from the ISP; the Privacy Guides DNS overview page that discusses this is not among the listed sources (the listed page only recommends resolvers)."
+    },
+    {
+      "claim": "not the sites you connect to",
+      "verdict": "confirmed",
+      "source_url": "https://www.privacyguides.org/en/dns/",
+      "evidence_quote": "Encrypted DNS will not help you hide any of your browsing activity.",
+      "note": "Privacy Guides caveat on its DNS resolvers page: encrypted DNS does not hide browsing activity, i.e. the sites you connect to."
+    },
+    {
+      "claim": "(SNI and IPs remain visible)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source names SNI or IP addresses as what remains visible; privacyguides states the effect without the SNI/IP specifics."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill body line by line and listing every concrete fact as a verbatim fragment — the opkg and nslookup commands, every number and address (ports 853, 443 and 53, 8.8.8.8, dns.quad9.net, https://on.quad9.net), every menu-path setting and each behaviour — splitting compound sentences so each fact carries its own verdict (24 claims), while the goal line and frontmatter description are summaries with no commands or numbers and were not claimed separately; openwrt.org is bot-blocked (an Anubis anti-bot challenge page is served with HTTP 200 and no article text to the web fetch tool and attest.py's urllib alike), so the six claims whose natural source is the OpenWrt DoH guide (the OpenWrt row, DoH on 443, the plain-LAN-hop architecture and the DHCP handout) are gated, 13 claims are covered by no listed source, and 5 are confirmed by the OPNsense manual or Privacy Guides.",
+  "verdict": "fail",
+  "suggested_edits": "Replace the bot-blocked openwrt.org source (Anubis challenge for every fetcher) with a fetchable deep page or the https-dns-proxy GitHub README so the opkg commands, DoH-on-443 forwarding, plain-LAN-hop architecture, DHCP handout and Stubby/Unbound claims can be checked; add an Asuswrt-Merlin source for the WAN > DNS > DNS Privacy Protocol row; cite Quad9's own docs for the on.quad9.net check page; cite Privacy Guides' advanced DNS overview for the hides-queries-from-the-ISP/SNI caveat and the browser/Android Private DNS bypass claims; and either drop pfSense from the OPNsense row or cite pfSense documentation, since the OPNsense manual is Unbound-specific.",
+  "attestation_sha256": "c7917cd41d97ddc8bf816871de171cd6fd013504247f9427221c119b20df126d"
+}

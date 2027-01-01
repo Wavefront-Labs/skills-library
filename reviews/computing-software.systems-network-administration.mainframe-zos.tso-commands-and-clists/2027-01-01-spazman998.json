@@ -1,0 +1,72 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.mainframe-zos.tso-commands-and-clists",
+    "version": "2",
+    "sha256": "a7f5f284e20efe0d362ba69a252dddf8c1ce05b715afed8eb2abbe44cfa1d013"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [],
+  "claims": [
+    {
+      "claim": "Goal: run work from TSO READY or option 6.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it: the z/OS, CICS TS and Db2 roots are JavaScript product-landing shells whose only fetched text is the product title, and the fourth URL redirects to the z/OS 3.2.0 RACF multilevel-security topic. The unlisted z/OS 3.2.0 page 'Entering a TSO/E command' (https://www.ibm.com/docs/en/zos/3.2.0?topic=files-entering-tsoe-command, read with urllib plus an Accept header, HTTP 200) says a TSO/E command can be entered 'At the TSO/E READY prompt' and that 'on the TSO Command Processor panel (ISPF option 6), you can just enter the name of the TSO/E command'."
+    },
+    {
+      "claim": "ALLOC F(IN) DA('HLQ.DATA') SHR`, `LISTCAT LEVEL(HLQ)`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it. Unlisted pages (read via urllib with Accept header, HTTP 200): the z/OS 3.2.0 ALLOCATE command syntax page (https://www.ibm.com/docs/en/SSLTBW_3.2.0/com.ibm.zos.v3r2.ikjc500/allocsyn.htm) shows 'ALLOCATE ALLOC DATASET DSNAME ... FILE DDNAME ( name ) ... OLD SHR MOD NEW', and the List of TSO/E Commands (https://www.ibm.com/docs/en/zos/3.2.0?topic=commands-list-tsoe) gives 'ALLOCATE ALLOC Allocating data sets.' and 'LISTCAT LISTC Listing the data sets beginning with your prefix or the data sets in a particular catalog.'; the LISTDS command page adds 'Use the LISTCAT command to obtain more information about a VSAM data set'. LISTCAT's LEVEL operand was not checked on any page fetched."
+    },
+    {
+      "claim": "`STATUS`, `SUBMIT 'HLQ.JCL(JOB1)'`, `TSO LISTDS 'HLQ.DATA' MEMBERS`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it. Unlisted z/OS 3.2.0 pages (read via urllib with Accept header, HTTP 200): 'Use the STATUS command to have the status of batch jobs displayed at your terminal.' (subcommands-status-command); 'Use the SUBMIT command to submit one or more batch jobs for background processing.' (subcommands-submit-command); 'Use the LISTDS command to have the attributes of specific data sets displayed at your terminal.' (subcommands-listds-command), whose operands page (SSLTBW_3.2.0/com.ibm.zos.v3r2.ikjc500/lstdsco.htm) says 'MEMBERS specifies that you want a list of all the members of a partitioned data set, including aliases.'."
+    },
+    {
+      "claim": "Store execs in a library on SYSEXEC/SYSPROC",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it. Unlisted z/OS 3.2.0 pages (read via urllib with Accept header, HTTP 200): 'Search order for libraries' (https://www.ibm.com/docs/en/zos/3.2.0?topic=command-search-order-libraries) says 'TSO/E searches the system EXEC library (default ddname SYSEXEC) first, followed by the system CLIST library (ddname SYSPROC)', and 'EXEC command' (subcommands-exec-command) says a procedure library 'consists of partitioned data sets allocated to the specific file (SYSPROC or SYSEXEC) either dynamically by the ALLOCATE command or as part of the LOGON procedure'."
+    },
+    {
+      "claim": "invoke with `EX 'HLQ.EXEC(NAME)'`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it. Unlisted z/OS 3.2.0 'EXEC command' (https://www.ibm.com/docs/en/zos/3.2.0?topic=subcommands-exec-command, read via urllib with Accept header, HTTP 200): 'Explicit form: Enter EXEC or EX followed by the name of the data set that contains the CLIST or REXX exec.'; the List of TSO/E Commands gives 'EXEC EX Executes a CLIST or REXX exec.'."
+    },
+    {
+      "claim": "Use `%` prefix to force exec lookup.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it. Unlisted z/OS 3.2.0 'EXEC command' (https://www.ibm.com/docs/en/zos/3.2.0?topic=subcommands-exec-command, read via urllib with Accept header, HTTP 200): 'Extended implicit form: Enter a percent sign followed by the member name. TSO/E only searches the procedure library for the specified name. This form is faster because the system doesn't search for commands.' - matching the skill's 'force exec lookup' semantics."
+    },
+    {
+      "claim": "Verify: `LISTDS` shows the expected attributes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it. Unlisted z/OS 3.2.0 'LISTDS command' (https://www.ibm.com/docs/en/zos/3.2.0?topic=subcommands-listds-command, read via urllib with Accept header, HTTP 200): 'Use the LISTDS command to have the attributes of specific data sets displayed at your terminal.', listing volume serial, LRECL, BLKSIZE, RECFM, DSORG, creation/expiration dates and security attributes for non-VSAM data sets."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement at clause level: the goal line (TSO READY prompt and ISPF option 6), all five commands with their operands (ALLOC with F/DA/SHR, LISTCAT with LEVEL, STATUS, SUBMIT of a JCL member, TSO LISTDS with MEMBERS), the SYSEXEC/SYSPROC library statement, the EX invocation, the % prefix behaviour and the LISTDS verify item; the skill has no numbers, limits, settings or defaults beyond those. All four listed URLs were fetched and read (web_fetch and urllib with an Accept header, HTTP 200 each), but all four return HTTP 403 to attest.py's plain urllib fetcher (3/3 attempts, as do deep ibm.com paths), so none can remain in sources[] because check --refetch fails on any URL whose fetch raises; and none of the four pages covers any claim anyway - the z/OS, CICS TS and Db2 roots are JavaScript product-landing shells whose only fetched text is the product title, and the fourth redirects to the z/OS 3.2.0 RACF multilevel-security topic - leaving every claim unverifiable, with what the unlisted deep z/OS TSO/E pages say recorded in the notes.",
+  "verdict": "fail",
+  "suggested_edits": "The listed sources are the wrong pages for this skill: the z/OS, CICS TS and Db2 doc roots are JavaScript landing shells whose fetched text is only the product title (CICS TS and Db2 are unrelated products), and the fourth URL is a RACF topic page - replace them with deep z/OS TSO/E pages, which exist and cover the claims: 3.2.0?topic=files-entering-tsoe-command (READY prompt and ISPF option 6), 3.2.0?topic=subcommands-allocate-command plus SSLTBW_3.2.0/com.ibm.zos.v3r2.ikjc500/allocsyn.htm (ALLOC abbreviation, FILE/DDNAME and DATASET/DSNAME operands, SHR status), 3.2.0?topic=subcommands-listds-command plus SSLTBW_3.2.0/com.ibm.zos.v3r2.ikjc500/lstdsco.htm (attributes and the MEMBERS operand), 3.2.0?topic=subcommands-submit-command, 3.2.0?topic=subcommands-status-command, 3.2.0?topic=subcommands-exec-command (EX explicit form and the percent-sign extended implicit form) and 3.2.0?topic=command-search-order-libraries (SYSEXEC searched before SYSPROC); LISTCAT's LEVEL operand still needs a source (LISTCAT appears in the List of TSO/E Commands as 'Listing the data sets beginning with your prefix or the data sets in a particular catalog'). Blocker for any re-review: www.ibm.com returns HTTP 403 to attest.py's fetcher (plain wavefront-attest/1 user agent with no Accept header) on every path tested, root and deep alike, so no ibm.com source can pass check --refetch from this environment - promotion would need a human spot-check, an attest.py fix (send an Accept header), or the claim-relevant pages mirrored on a host the fetcher can read.",
+  "attestation_sha256": "f090d21eb5c165e510915d8ffa3748e3aef12458ec92491b61ef8d54db7161c7"
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.ocaml.using-ppx-deriving-and-attributes",
+    "version": "2",
+    "sha256": "4537140093caa37fa1d02b83839332b7e116ee49b4b920f8d1f2e9da6624981f"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://ocaml-ppx.github.io/ppxlib/",
+      "fetched_at": "2027-01-01T02:41:28Z",
+      "http_status": 200,
+      "content_sha256": "b43e5f2e375b750dc27e49952ab9a805b0b196158118a178a31b622b79a409c3"
+    },
+    {
+      "url": "https://ocaml.org/manual/",
+      "fetched_at": "2027-01-01T02:41:28Z",
+      "http_status": 200,
+      "content_sha256": "1c9c39caa3515b597054a8d9bc0f82a999f5861480735e775414c7bdab525176"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "(library (name m) (preprocess (pps ppx_deriving.show ppx_deriving.eq ppx_deriving.ord)))",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Dune stanzas are covered by neither listed source: 'dune', 'preprocess' and 'pps' appear zero times, the ppxlib URL is a three-line odoc package index and the manual URL redirects to the OCaml 5.5 chapter TOC; the (preprocess (pps ...)) stanza is documented at dune.readthedocs.io/en/stable/reference/preprocessing-spec.html, which the skill does not list."
+    },
+    {
+      "claim": "type color = Red | Green [@@deriving show, eq, ord]",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'deriving' and 'ppx_deriving' appear zero times in both fetched sources; the [@@deriving show, eq, ord] syntax is ppx_deriving material documented in its README (github.com/ocaml-ppx/ppx_deriving), not in either listed index page."
+    },
+    {
+      "claim": "name : string [@opaque]; c : color } [@@deriving show { with_path = false }]",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'opaque' and 'with_path' appear zero times in both fetched sources; both the [@opaque] field attribute and show's with_path = false option are ppx_deriving features."
+    },
+    {
+      "claim": "print_endline (show_color Red); Format.printf \"%a@.\" pp_t",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'show_color', 'pp_t' and 'format.printf' appear zero times in both fetched sources; the generated-function usage example is ppx_deriving behaviour."
+    },
+    {
+      "claim": "Generated: `pp_t`, `show_t`, `equal_t`, `compare_t`; for a type named `t` the functions are `pp`, `show`, `equal`, `compare`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither the ppxlib package index nor the manual TOC states any generated function names; 'pp_t', 'show_t', 'equal_t' and 'compare_t' appear zero times. The naming rule is ppx_deriving's documented convention."
+    },
+    {
+      "claim": "`[@@deriving x]` attaches to a type",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'deriving' appears zero times in both listed sources. The manual covers item-attribute attachment only in the deep chapter page ocaml.org/manual/attributes.html (second form attached to blocks such as type declarations), which the skill does not list."
+    },
+    {
+      "claim": "`[@attr]` attributes on expressions; `[@@attr]` on items; `[@@@attr]` floating",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'attribute' appears zero times in both listed sources; the manual root lists chapter titles only. The unlisted deep page ocaml.org/manual/attributes.html is consistent with the skill (first form postfix on algebraic categories incl. expressions, second on blocks, third floating), so the claim looks correct but is unsupported by the listed sources."
+    },
+    {
+      "claim": "`[%e]` extension nodes (e.g. `let%expect_test`, `[%expect]`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'extension node', 'expect_test' and '%expect' appear zero times in both listed sources (the manual TOC's 'Language extensions' is a chapter title only). Extension nodes are documented at the unlisted ocaml.org/manual/extensionnodes.html and let%expect_test/[%expect] at github.com/janestreet/ppx_expect (both probed 200 during this review)."
+    },
+    {
+      "claim": "`ppx_jane` bundles Jane Street ppxes (sexp, compare, hash, inline_test, ...)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'ppx_jane', 'sexp' and 'inline_test' appear zero times in both fetched sources. janestreet/ppx_jane's README (live) says it includes 'all standard ppx rewriters' but does not enumerate sexp/compare/hash/inline_test, so the specific list also needs a source naming the components."
+    },
+    {
+      "claim": "derive only what you use; ppx adds build time and obscures errors",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source contains any guidance on ppx build-time costs or error obscuring; the ppxlib page's entire text is a package list ('index ocaml package documentation ppxlib 0.38.0 ppxlib-bench 0.38.0 ppxlib-tools 0.38.0')."
+    },
+    {
+      "claim": "Run `dune describe pp file.ml` or `ocamlfind ppx_tools/rewriter` to see expanded code (use `dune describe pp` where available).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'dune', 'describe' and 'ocamlfind' appear zero times in both listed sources; I also found no dune docs page for 'dune describe pp' (the dune.readthedocs.io stable landing does not mention a describe subcommand), so this bullet needs a source or softening."
+    },
+    {
+      "claim": "`show_color Red` prints the constructor name",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'show_color' appears zero times in both fetched sources; the self-check behaviour depends on ppx_deriving.show's output format, documented in the unlisted ppx_deriving README."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the dune (preprocess (pps ppx_deriving.show/eq/ord)) stanza, every OCaml code line (variant deriving show/eq/ord, the @opaque field with show { with_path = false }, the show_color/Format.printf pp_t usage), the generated pp_t/show_t/equal_t/compare_t naming sentence, the complete attribute-forms syntax line ([@@deriving on a type, [@attr]/[@@attr]/[@@@attr] levels, [%e] extension nodes with let%expect_test/[%expect] examples), the ppx_jane bundle list, the build-time rule of thumb, both code-inspection commands (dune describe pp, ocamlfind ppx_tools/rewriter) and the show_color self-check - excluding only the title; both listed URLs were fetched and read with the web fetch tool and with attest.py's own urllib fetcher.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but no listed source covers any claim: ocaml-ppx.github.io/ppxlib/ is a three-line odoc package index (ppxlib, ppxlib-bench, ppxlib-tools 0.38.0) and ocaml.org/manual/ redirects to the OCaml 5.5 chapter TOC whose only adjacent entries are the chapter titles '11. The OCaml language' and '12. Language extensions'. Re-source with deep pages, all probed live (200) during this review: the [@@deriving] syntax, plugin names, generated pp_/show_/equal_/compare_ naming, [@opaque] and show { with_path = false } from the ppx_deriving README at https://github.com/ocaml-ppx/ppx_deriving (fetched page contains with_path, opaque, show_, equal_, compare_, pp_, '[@@deriving]' and dune preprocess guidance); the dune stanza from https://dune.readthedocs.io/en/stable/reference/preprocessing-spec.html (documents (preprocess (pps ...))); attribute forms and extension nodes from https://ocaml.org/manual/attributes.html and https://ocaml.org/manual/extensionnodes.html (first form postfix on algebraic categories including expressions, second form attached to blocks such as type declarations, third form floating - matching the skill); let%expect_test/[%expect] from https://github.com/janestreet/ppx_expect; ppx_jane from https://github.com/janestreet/ppx_jane, whose README says it 'including all standard ppx rewriters' without enumerating sexp/compare/hash/inline_test, so either add a source naming the components or soften that list. The 'dune describe pp' / 'ocamlfind ppx_tools/rewriter' bullet has no documentation page I could find (note ocaml-ppx.github.io/ppx_deriving/ is itself just another package index) - source it from command help output or soften it. Pin versioned manual URLs (e.g. ocaml.org/manual/5.5/attributes.html) so refetch stays stable across manual releases.",
+  "attestation_sha256": "4de69c1aa23364544df8faf4700e75332ce0a4719808a50e298d6f5bccbc14bc"
+}

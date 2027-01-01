@@ -1,0 +1,71 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.ar-vr-development.webxr.xrwebgllayer-framebuffer",
+    "version": "2",
+    "sha256": "5ff53abf4729a758a499c9bac0d5cb92ef8a0b21b2cdc96077d98340a8deb392"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.w3.org/TR/webxr/",
+      "fetched_at": "2027-01-01T08:40:05Z",
+      "http_status": 200,
+      "content_sha256": "c758e6883a5968727f1c498273c687136aba370c3e89577025e82ba0b5d9badc"
+    },
+    {
+      "url": "https://immersiveweb.dev/",
+      "fetched_at": "2027-01-01T08:40:05Z",
+      "http_status": 200,
+      "content_sha256": "143f7b03936bfae9813eaf615599a8929c1c68da045de6ec413756ac1a4f2b22"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "`new XRWebGLLayer(session, gl)`, `session.updateRenderState({baseLayer})`; make the GL context `xrCompatible: true`.",
+      "verdict": "confirmed",
+      "source_url": "https://www.w3.org/TR/webxr/",
+      "evidence_quote": "const gl = glcanvas . getContext ( \"webgl\" , { xrCompatible : true }); loadWebGLResources (); XRSession . updateRenderState ({ baseLayer : new XRWebGLLayer ( XRSession , gl ) });",
+      "note": "Spec section 11.2 example, which demonstrates the whole bullet; the prose also states 'To set the XR compatible boolean at context creation time, the xrCompatible context creation attribute must be set to true when requesting a WebGL context' and the IDL defines 'constructor(XRSession session, XRWebGLRenderingContext context, optional XRWebGLLayerInit layerInit = {})'."
+    },
+    {
+      "claim": "In the frame callback bind `layer.framebuffer`",
+      "verdict": "confirmed",
+      "source_url": "https://www.w3.org/TR/webxr/",
+      "evidence_quote": "XRSession . requestAnimationFrame (( time , xrFrame ) => { const viewer = xrFrame . getViewerPose ( xrReferenceSpace ); gl . bindFramebuffer ( XRWebGLLayer . framebuffer );",
+      "note": "Spec render-loop example: inside the session frame callback it binds the layer's framebuffer; the framebuffer is declared in the IDL as '[SameObject] readonly attribute WebGLFramebuffer? framebuffer' on XRWebGLLayer."
+    },
+    {
+      "claim": "for each view set the viewport from `layer.getViewport(view)`",
+      "verdict": "confirmed",
+      "source_url": "https://www.w3.org/TR/webxr/",
+      "evidence_quote": "getViewport() queries the XRViewport the given XRView should use when rendering to the layer",
+      "note": "Spec section 11.2 prose; the same section adds 'authors should use getViewport() for each XRView rather than assuming a layout', and the render-loop example calls gl.viewport(x, y, width, height) with the viewport each getViewport() call returns."
+    },
+    {
+      "claim": "Drive animation with `session.requestAnimationFrame`, not window.rAF.",
+      "verdict": "confirmed",
+      "source_url": "https://www.w3.org/TR/webxr/",
+      "evidence_quote": "The primary way an XRSession provides information about the tracking state of the XR device is via callbacks scheduled by calling requestAnimationFrame() on the XRSession instance",
+      "note": "Spec section 4.3 Animation Frames; the same section also states that callbacks run with window's requestAnimationFrame() 'should not be relied upon by the user for rendering XR content' and that developers 'must not rely on window requestAnimationFrame() callbacks to schedule XRSession requestAnimationFrame() callbacks'."
+    },
+    {
+      "claim": "Contexts not created xrCompatible need `gl.makeXRCompatible()`.",
+      "verdict": "confirmed",
+      "source_url": "https://www.w3.org/TR/webxr/",
+      "evidence_quote": "To set the XR compatible boolean after the context has been created, the makeXRCompatible() method is used",
+      "note": "Spec section 11.2; the IDL adds 'partial interface mixin WebGLRenderingContextBase { [NewObject] Promise<undefined> makeXRCompatible(); }' and the async example calls 'await gl.makeXRCompatible()' before updateRenderState."
+    }
+  ],
+  "coverage": "Claims were chosen by splitting the skill's four instruction bullets into their concrete facts, so that every command, flag, setting and behaviour in the file is listed exactly once: the XRWebGLLayer(session, gl) constructor with session.updateRenderState({baseLayer}) and the xrCompatible: true context flag (bullet 1, kept whole because the spec example proves it as one step), binding layer.framebuffer in the frame callback and per-view viewports from layer.getViewport(view) (bullet 2, split into its two facts), session.requestAnimationFrame rather than window.rAF (bullet 3), and the gl.makeXRCompatible() gotcha for contexts not created xrCompatible; the goal line and self-check restate these bullets and were not claimed separately, and the skill states no numbers, defaults or limits of its own. All five facts were confirmed against the W3C WebXR spec, while immersiveweb.dev is a landing page whose text supports none of them.",
+  "verdict": "pass",
+  "suggested_edits": "Optional: https://immersiveweb.dev/ is a marketing/landing page with framework quick-starts but no API reference, so it supports none of the claims (all evidence comes from the W3C spec); a future version could replace it with a deep page such as MDN's XRWebGLLayer reference or the WebXR samples' render-loop sample.",
+  "attestation_sha256": "5a007f852da5d263c99ebc0dcb8480129719dee726b3c13085b8a9014ab3560f"
+}

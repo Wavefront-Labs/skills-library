@@ -1,0 +1,169 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-forensics-incident-response.incident-response-process.proving-exfiltration-to-personal-cloud-storage",
+    "version": "2",
+    "sha256": "182df7e5af0f0bd61b6a7045eb03fa4d0f111d4b5df664f5ae132b1bde997b51"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.sans.org/posters/windows-forensic-analysis/",
+      "fetched_at": "2027-01-01T00:11:20Z",
+      "http_status": 200,
+      "content_sha256": "b9391acc20644c7435c30fb5afe3b80a344b93301cadc8da50ef59bff72467bd"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1567/002/",
+      "fetched_at": "2027-01-01T00:11:20Z",
+      "http_status": 200,
+      "content_sha256": "8cb5d35b508c086b502f89cef24e8412cbf27f7cfd4bb7fcb6924ba00a928a30"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Upload requests (POST/PUT, large request bytes) to storage domains, with user and time",
+      "verdict": "confirmed",
+      "source_url": "https://attack.mitre.org/techniques/T1567/002/",
+      "evidence_quote": "Unusual processes (e.g., powershell.exe, excel.exe) accessing large local files and subsequently initiating HTTPS POST requests to domains associated with cloud storage services (e.g., dropbox.com, drive.google.com, box.com)",
+      "note": "The core behaviour is confirmed - uploads to cloud storage leave as HTTPS POST requests to storage domains after access to large local files, and a second analytic on the same page adds 'HTTPS PUT/POST requests to known storage services'. The proxy/SWG log fields 'large request bytes' and 'with user and time' are stated by neither source."
+    },
+    {
+      "claim": "App activity: \"upload file\" to unsanctioned app, file names sometimes",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source covers a CASB or Defender for Cloud Apps: the MITRE page's 'Defender perspective' entries are network/file-read detection analytics, and the SANS URL is a poster landing page. 'Upload file' app activity, unsanctioned apps and file names appear in neither page."
+    },
+    {
+      "claim": "Browser history (Chromium `History` db)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Chromium, Chrome and a History database are named in neither source; the SANS page's visible text is only the poster title, PDF size, date and author."
+    },
+    {
+      "claim": "file picker use is not stored, but `downloads` table and visited URLs are",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Chromium History database schema (its downloads table), file-picker behaviour and upload-page visits are stated by neither source."
+    },
+    {
+      "claim": "Dropbox `.dropbox` / `instance1` databases",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MITRE names Dropbox only as an exfiltration destination in procedure examples ('Zirconium has exfiltrated stolen data to Dropbox'), never as a local sync-client database; the SANS landing page has no artifact detail."
+    },
+    {
+      "claim": "Google Drive for desktop `metadata_sqlite_db`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MITRE's detection strategy mentions only 'cloud storage APIs (Dropbox sync, iCloud, Google Drive client) in unexpected contexts'; the metadata_sqlite_db artifact is in neither source."
+    },
+    {
+      "claim": "OneDrive personal logs listing synced file names",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MITRE lists OneDrive exfiltration procedure examples ('Chimera has exfiltrated stolen data to OneDrive accounts') but no OneDrive log locations, and the SANS page is a landing page."
+    },
+    {
+      "claim": "EDR file read events by browser process right before upload",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The closest MITRE text is the detection analytics 'correlation between file reads in sensitive directories and high outbound traffic volume to known storage APIs' and 'sensitive file reads by non-standard applications followed by unusual encrypted uploads', but neither source mentions EDR products or browser processes."
+    },
+    {
+      "claim": "`RecentDocs`, jump lists for the browser showing file paths opened in the file picker",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "RecentDocs and jump lists are exactly the SANS Windows Forensic Analysis poster's territory, but the listed SANS URL is a landing page whose only download link is 'Login to download', and the page text states none of the poster content; MITRE covers no Windows artifacts."
+    },
+    {
+      "claim": "Personal webmail sends are only in proxy/browser; corporate mail with attachments to personal addresses in message trace",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "T1567/002 covers cloud storage services only - webmail and message trace appear nowhere on the MITRE page, and the SANS page is a poster landing page."
+    },
+    {
+      "claim": "Identify candidate time windows from proxy upload volume spikes per user.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Investigation method stated by neither source; the nearest MITRE text is the detection analytic correlating file reads with 'high outbound traffic volume to known storage APIs', which is not a per-user proxy volume method."
+    },
+    {
+      "claim": "OpenSaveMRU `OpenSavePidlMRU` in NTUSER.DAT shows files chosen in open/save dialogs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Registry artifacts are poster content, but the SANS PDF is login-gated so the landing page states nothing, and the claim appears nowhere on the MITRE technique page."
+    },
+    {
+      "claim": "Match file sizes to upload request sizes (approximate; TLS and encoding overhead)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source discusses correlating file sizes with upload request sizes, or TLS and encoding overhead."
+    },
+    {
+      "claim": "Check for staging: archives created shortly before (zip/7z), renamed extensions",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MITRE documents compression staging with different tools ('detect chained events where tar/gzip is executed to compress files followed by HTTPS PUT/POST requests to known storage services'), but zip/7z and renamed extensions appear in neither source."
+    },
+    {
+      "claim": "TLS inspection off means proxy logs show only domain and bytes, not file names",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source discusses TLS inspection or what proxy logs record without it; MITRE's M1021 mitigation mentions web proxies only for enforcing policy against 'unauthorized external services'."
+    },
+    {
+      "claim": "Corporate OneDrive vs personal OneDrive share domains",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MITRE lists OneDrive procedure examples but never distinguishes corporate from personal OneDrive or their domains; the tenant/account check appears in neither source."
+    },
+    {
+      "claim": "Get legal sign-off before examining any personal account data",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Legal sign-off guidance is stated by neither source."
+    },
+    {
+      "claim": "For each claimed exfiltrated file, cite at least two independent artefacts",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "User-facing verification rule; the two-independent-artefact standard and the OpenSaveMRU-plus-proxy-upload example appear in neither source."
+    },
+    {
+      "claim": "Dropbox, OneDrive personal, WeTransfer or webmail account, by the user, at a time",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "From the Goal line. MITRE documents exfiltration to cloud storage including Dropbox, OneDrive and Google Drive, and its detection strategy names dropbox.com and drive.google.com, but WeTransfer and webmail appear nowhere on the page, and neither source frames personal accounts or attribution 'by the user'."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement - the Goal line's destination list, all six evidence-source rows with every named artifact (proxy POST/PUT upload requests, CASB upload-file activity, the Chromium History db and its downloads table, the Dropbox .dropbox/instance1 and Google Drive metadata_sqlite_db databases and the OneDrive sync logs, EDR file-read events, RecentDocs and jump lists, and the webmail/message-trace row), all four method steps including the OpenSavePidlMRU claim, all three gotchas and the two-independent-artefacts verify rule - noting the skill contains no commands, flags or numbers to enumerate; both listed URLs were fetched with the web fetch tool and re-fetched with attest.py's urllib fetcher, the SANS URL being a poster landing page whose only download link is login-gated and whose visible text names no artifact, and the MITRE URL being the T1567/002 technique page, which covers attacker behaviour and network-side detection (HTTPS POST/PUT to storage domains) but not one Windows, browser, sync-client, CASB or mail artifact, so only the proxy-row claim is confirmable and the other 18 are unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the SANS source is a landing page whose poster PDF sits behind 'Login to download', so it can never support the Windows-artifact claims, and the MITRE technique page covers only the exfiltration behaviour and network detection. Before promotion, re-source each claim with a page the attest fetcher can read (probed fetchable during this review: https://learn.microsoft.com/en-us/defender-cloud-apps/discovered-apps, which says to 'unsanction or block discovered apps', and https://learn.microsoft.com/en-us/defender-cloud-apps/activity-filters for app activity types) plus public deep references for the Chromium History db and its downloads table, the Dropbox .dropbox/instance1 and Google Drive for desktop metadata_sqlite_db artifacts and OpenSavePidlMRU (forensicswiki.xyz failed SSL verification and timed out to the attest fetcher, and winreg-kb has no OpenSaveMRU page, so other references are needed); keep the MITRE page as the source for the proxy POST/PUT row. Claims unlikely to be supported by any fetchable source tied to these two - WeTransfer and webmail destinations, file-size matching with TLS/encoding overhead, corporate-vs-personal OneDrive domains, legal sign-off and the two-artefact standard - need their own sources or should be dropped.",
+  "attestation_sha256": "14bf780e1bee319b165f2a8d3a0c14ee7a12b03c76e09162e555f2f567027296"
+}

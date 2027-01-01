@@ -1,0 +1,224 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.it-support-helpdesk.device-provisioning.disabling-accounts-and-revoking-sessions",
+    "version": "3",
+    "sha256": "9c7bef14ae9e252e494e705baba6c2c2accf7f79555c7aea25c6d13f18fd9537"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "fetched_at": "2027-01-01T10:47:00Z",
+      "http_status": 200,
+      "content_sha256": "2a97e47373bbc9a7821538b9df0ccc2a6d947b58e608c5e0f37387e4a687a5cf"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.users.actions/revoke-mgusersigninsession",
+      "fetched_at": "2027-01-01T10:47:00Z",
+      "http_status": 200,
+      "content_sha256": "05af8b6a8146cda5b110ec6aa2ad9e24bffb923e0ac3327f719d72f124a5d658"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/disable-adaccount",
+      "fetched_at": "2027-01-01T10:47:00Z",
+      "http_status": 200,
+      "content_sha256": "47f4d50f9fc427a3bd00f5819953f10f0e3e140e9ad17d077e68042cb6f95159"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Agree the exact time with HR. Routine leavers: end of last working day.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Timing advice; no listed source covers it. users-revoke-access lists 'employee termination' among its scenarios but prescribes no timing."
+    },
+    {
+      "claim": "Hostile or\nsensitive exits: disable while the person is in the meeting being told.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers hostile-exit timing; nearest is 'In some scenarios, there could be a period between the initiation of access revocation and when access is effectively revoked.'"
+    },
+    {
+      "claim": "Hybrid: `Disable-ADAccount -Identity jsmith` (AD is the source)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "Disable the user in Active Directory. Refer to Disable-ADAccount . Disable-ADAccount -Identity johndoe",
+      "note": "Quote is the hybrid section's on-premises step plus its code example (the space before the code is tag-induced). The hybrid section recommends that 'a hybrid environment with on-premises Active Directory synchronized with Microsoft Entra ID' take these on-premises actions, and the Disable-ADAccount reference lists -Identity as a mandatory position-0 parameter."
+    },
+    {
+      "claim": "then a delta sync so\n     Entra follows (`Start-ADSyncSyncCycle -PolicyType Delta`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions Start-ADSyncSyncCycle, -PolicyType, delta synchronization or Entra Connect; the ADSync module cmdlet is documented on pages not cited in sources."
+    },
+    {
+      "claim": "Reset the password too.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "Reset the user's password twice in the Active Directory.",
+      "note": "The page even prescribes resetting twice: 'The reason for changing a user's password twice is to mitigate the risk of pass-the-hash, especially if there are delays in on-premises password replication.'"
+    },
+    {
+      "claim": "Cloud-only: `Update-MgUser -UserId jsmith@contoso.com -AccountEnabled:$false`",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "Disable the user in Microsoft Entra ID. Refer to Update-MgUser . $User = Get-MgUser -Search UserPrincipalName:'johndoe@contoso.com' -ConsistencyLevel eventual Update-MgUser -UserId $User.Id -AccountEnabled:$false",
+      "note": "Quote is the step sentence plus the page's code block (the space before the code is tag-induced); the cmdlet, -UserId and -AccountEnabled:$false flags match exactly, only the example value differs ($User.Id, resolved from UPN johndoe@contoso.com)."
+    },
+    {
+      "claim": "2. **Revoke sessions**: `Revoke-MgUserSignInSession -UserId jsmith@contoso.com`",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "Revoke the user's Microsoft Entra ID refresh tokens. Refer to Revoke-MgUserSignInSession . Revoke-MgUserSignInSession -UserId $User.Id",
+      "note": "Quote is the step sentence plus the page's code block; the module reference lists -UserId as mandatory and its example comment says '# A UPN can also be used as -UserId.', which covers passing jsmith@contoso.com directly."
+    },
+    {
+      "claim": "(or Entra\n   portal > user > Revoke sessions)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "On the user Overview page, select Revoke sessions",
+      "note": "Preceding portal steps on the page: 'Browse to Entra ID > Users > All users, and then select the user', then 'Under Account status, select Edit' and 'In Properties, clear Account enabled'."
+    },
+    {
+      "claim": "Refresh tokens die at once",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.users.actions/revoke-mgusersigninsession",
+      "evidence_quote": "Invalidates all the refresh tokens issued to applications for a user (and session cookies in a user's browser), by resetting the signInSessionsValidFromDateTime user property to the current date-time",
+      "note": "Resetting signInSessionsValidFromDateTime to the current date-time is the immediate invalidation the skill describes; the same page adds the user is required 'to sign in again to all applications that they consented to previously, independent of device.'"
+    },
+    {
+      "claim": "existing access tokens can\n   live up to about an hour",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "By default, access tokens issued by Microsoft Entra ID last for 1 hour.",
+      "note": "The page adds 'For applications using access tokens, the user loses access when the access token expires.'"
+    },
+    {
+      "claim": "unless the app supports continuous access evaluation",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "CAE allows admins to revoke the session tokens and access tokens for applications that are CAE capable",
+      "note": "From the best-practices bullet 'Use Continuous Access Evaluation (CAE) in Microsoft Entra ID'; the token section adds that CAE 'helps ensure invalidation of access tokens in near real time'."
+    },
+    {
+      "claim": "**Remove authentication methods** (Authenticator, phone, FIDO2)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers removing authentication methods; users-revoke-access only links to 'Remove or Delete a former employee' in Next steps, and Authenticator, phone and FIDO2 appear nowhere in the three pages."
+    },
+    {
+      "claim": "and disable or delete\n   their registered devices",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "For repeatable response actions, bulk response, or disabling the user's registered devices, open PowerShell, connect to Microsoft Graph with the required scopes (see Prerequisites ), and take the following actions",
+      "note": "The following step is 'Disable the user's devices. Refer to Get-MgUserRegisteredDevice.' with code 'Update-MgDevice -DeviceId $_.Id -AccountEnabled:$false'; deleting devices is not mentioned, only disabling."
+    },
+    {
+      "claim": "so personal devices lose app access",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states what disabling a registered device does to app access; nearest are Revoke-MgUserSignInSession's sign-in-again effect and Intune's corporate-data wipe, neither about disabled devices."
+    },
+    {
+      "claim": "retire/wipe corporate apps on personal devices (MAM selective\n   wipe)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "evidence_quote": "If the device is unmanaged, you can wipe the corporate data from managed apps",
+      "note": "'wipe the corporate data from managed apps' links to the Intune selective-wipe page (apps-selective-wipe), the MAM selective wipe the skill names; managed devices are instead 'reset to factory settings'."
+    },
+    {
+      "claim": "remove ActiveSync partnerships if used",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ActiveSync appears in no listed source."
+    },
+    {
+      "claim": "remove admin roles, PIM eligibility, break-glass knowledge, and\n   rotate any shared secrets they knew",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "PIM, admin roles, break-glass knowledge and secret rotation appear in no listed source."
+    },
+    {
+      "claim": "SaaS apps with local accounts, vendor portals, social media, domain registrar, cloud\n  consoles with separate logins.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "users-revoke-access supports the general category ('deprovision users to apps that don't support automatic provisioning and deprovisioning', apps that 'allow users to sign in directly without a Microsoft Entra or Windows Server AD token') but never names SaaS local accounts, vendor portals, social media, domain registrars or separate cloud-console logins."
+    },
+    {
+      "claim": "API keys, personal access tokens, service accounts they owned, SSH keys on servers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "API keys, personal access tokens, service accounts and SSH keys appear in no listed source."
+    },
+    {
+      "claim": "VPN certificates, Wi-Fi certificates, door badges, building alarm codes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of these appear in any listed source."
+    },
+    {
+      "claim": "Keep an app inventory with owners so the leaver checklist lists these.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions an app inventory; nearest is 'Ensure admins and application owners can quickly run the required manual tasks to deprovision the user from these apps when needed.'"
+    },
+    {
+      "claim": "Mailbox and OneDrive handling (see leaver-mailbox-and-onedrive-retention), device return\n(see recovering-and-wiping-returned-devices), licence removal after retention is set.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Cross-references to sibling skills plus licence-removal advice; mailbox, OneDrive and licence handling lives in 'Remove or Delete a former employee', a Next-steps link on users-revoke-access but not a listed source."
+    },
+    {
+      "claim": "Disabling only in Entra for a synced user gets overwritten at the next sync.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "users-revoke-access directs hybrid disables to on-premises AD first but never states that an Entra-only disable of a synced user is overwritten at the next sync."
+    },
+    {
+      "claim": "Group membership removal can trigger data loss in some apps; disable first, clean\n  groups later per retention policy.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Group membership and data loss from removal appear in no listed source; the only data-loss warning on users-revoke-access is 'Data on the device can't be recovered after a wipe.'"
+    },
+    {
+      "claim": "Sign-in logs show only failed attempts after the disable time, no active sessions remain",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Sign-in logs are mentioned on no listed source."
+    },
+    {
+      "claim": "and the leaver checklist is signed off with each app owner's confirmation",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Process step; no listed source covers checklist sign-off."
+    }
+  ],
+  "coverage": "Claims were chosen by splitting every section of the skill into atomic facts so that all four commands with every flag (Disable-ADAccount -Identity, Start-ADSyncSyncCycle -PolicyType Delta, Update-MgUser -UserId and -AccountEnabled:$false, Revoke-MgUserSignInSession -UserId), the one-hour number, and every behaviour, gotcha and process recommendation appears exactly once, with 'Reset the password too.' the only claim under five words because extending it would mix verdicts.",
+  "verdict": "fail",
+  "suggested_edits": "Re-source rather than correct: the three listed pages cover the hybrid disable, cloud disable, session revocation and token lifetimes accurately, but none covers Start-ADSyncSyncCycle (cite the Entra Connect sync reference), removing authentication methods (cite the authentication-methods or former-employee-removal page), ActiveSync partnership removal (cite Exchange/Intune MAM docs), admin-role/PIM cleanup (cite Entra PIM), the Entra-overwrite-on-next-sync gotcha (cite the Entra Connect account-updates doc), group-removal data loss, or sign-in-log verification (cite the sign-in-logs page); Update-MgUser's own module reference would also document the -UserId/-AccountEnabled:$false form directly instead of only the users-revoke-access code block.",
+  "attestation_sha256": "50363c2e7a66bd535b57c1ab997efdb95a72f995842fd852ef0ae426ed83c892"
+}

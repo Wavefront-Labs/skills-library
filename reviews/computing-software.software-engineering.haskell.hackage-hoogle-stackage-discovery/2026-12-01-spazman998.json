@@ -1,0 +1,196 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.haskell.hackage-hoogle-stackage-discovery",
+    "version": "2",
+    "sha256": "57f8270075613448dc67edc7417e382737e85d3c5d73da54dccaebdc17c82f73"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "url": "https://hackage.haskell.org/",
+      "fetched_at": "2026-12-02T00:08:13Z",
+      "http_status": 200,
+      "content_sha256": "765301918fef562170ee5bd78c46983c83b97854f6f7105ce80b726b4f5b60c4"
+    },
+    {
+      "url": "https://www.stackage.org/",
+      "fetched_at": "2026-12-02T00:08:13Z",
+      "http_status": 200,
+      "content_sha256": "e84edfe3e86b5ca8f113ab0b6713d0c0fed7b8c425afb8f0c6cfa26bd53c6484"
+    },
+    {
+      "url": "https://hoogle.haskell.org/",
+      "fetched_at": "2026-12-02T00:08:15Z",
+      "http_status": 200,
+      "content_sha256": "704647c264249f487d2f4ff0b45b114f2597ce287f39c5834988d8dc6d2db85d"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "find the right library function or package quickly and judge its health.",
+      "verdict": "confirmed",
+      "source_url": "https://hoogle.haskell.org/",
+      "evidence_quote": "Hoogle is a Haskell API search engine, which allows you to search the Haskell libraries on Stackage by either function name, or by approximate type signature",
+      "note": "'Find the right library function' is what Hoogle's function-name/type search over Haskell libraries provides and 'package' what Hackage ('the Haskell community's central package archive') hosts; 'judge its health' is the skill's own framing, not a statement any source makes."
+    },
+    {
+      "claim": "**Hoogle** (hoogle.haskell.org): search by name or type",
+      "verdict": "confirmed",
+      "source_url": "https://hoogle.haskell.org/",
+      "evidence_quote": "Hoogle is a Haskell API search engine, which allows you to search the Haskell libraries on Stackage by either function name, or by approximate type signature",
+      "note": "The welcome text names both search modes; the page's database list starts 'set:stackage set:haskell-platform set:included-with-ghc', matching 'the Haskell libraries on Stackage'."
+    },
+    {
+      "claim": "e.g. `[a] -> Int` or `(a -> b) -> [a] -> [b]`",
+      "verdict": "confirmed",
+      "source_url": "https://hoogle.haskell.org/",
+      "evidence_quote": "Example searches: map (a -> b) -> [a] -> [b] ord a => [a] -> [a]",
+      "note": "(a -> b) -> [a] -> [b] appears verbatim among the page's example searches (next to 'ord a => [a] -> [a]' and 'data.set.insert +bytestring'); '[a] -> Int' itself is not on the page but is the same shape of type-signature query."
+    },
+    {
+      "claim": "local copy: `cabal install hoogle`, `hoogle generate`, `hoogle search 'Map k v -> [k]'`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three commands appears on any listed source: 'Map k v' has no hits and 'generate'/'install' occur only inside package names on Hoogle's database list. The homepage says only 'the Hoogle manual contains more details, including further details on search queries, how to install hoogle as a command line application', and that manual (wiki.haskell.org/Hoogle) is not a listed source."
+    },
+    {
+      "claim": "**Hackage** (hackage.haskell.org): package page, versions",
+      "verdict": "confirmed",
+      "source_url": "https://hackage.haskell.org/",
+      "evidence_quote": "Hackage: The Haskell package repository Hackage is the Haskell community's central package archive of open source software.",
+      "note": "The same page links 'browse packages'/'package downloads', lists a 'preferred and deprecated version information' view, and adds 'Hackage has been online since January 2007 and is constantly growing.'"
+    },
+    {
+      "claim": "Haddock, changelog, bounds, reverse dependencies, build matrix (are the docs and builds green?)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'haddock', 'changelog', 'bound' and 'build matrix' appear nowhere on the Hackage homepage; the only related text is the site-wide 'all packages with reverse dependencies' index, which is not a package-page feature. No listed source describes what a Hackage package page shows."
+    },
+    {
+      "claim": "Search by tag or keyword.",
+      "verdict": "confirmed",
+      "source_url": "https://hackage.haskell.org/",
+      "evidence_quote": "package downloads browse packages search packages recent uploads supplementary views: packages by category tags",
+      "note": "Keyword search is the homepage search box (the page's schema.org SearchAction targets 'hackage.haskell.org/packages/search?terms={search_term_string}') and 'packages by category tags' is the tag view."
+    },
+    {
+      "claim": "**Stackage** (stackage.org): curated sets of packages that build together (LTS and Nightly)",
+      "verdict": "confirmed",
+      "source_url": "https://www.stackage.org/",
+      "evidence_quote": "Stackage provides consistent sets of Haskell packages, known to build together and pass their tests before becoming Stackage nightly snapshots and LTS ( long term support ) releases",
+      "note": "The page's heading is 'Stable Haskell package sets — a distribution of compatible Haskell packages from Hackage that build together' and the About text adds that packages are 'chosen at a version to make the set self-consistent', which is the curation the skill means."
+    },
+    {
+      "claim": "a package listed in an LTS is a good sign of maintenance",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "stackage.org shows LTS snapshots are actively published ('lts 24.69 for ghc-9.10.3, published 2 days ago') and calls the sets stable and consistent, but no listed source links LTS membership to a package's maintenance."
+    },
+    {
+      "claim": "**Haskell Discourse**, Reddit r/haskell, \"haskell.foundation\" tooling pages, and `awesome-haskell` lists for survey articles.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Discourse' and 'awesome-haskell' appear nowhere in the three pages; 'reddit' occurs only as the package name 'reddit-scrape' on Hoogle's database list, and 'haskell foundation' only in the Hackage/Stackage footers as supporter/service provider - none describe these resources."
+    },
+    {
+      "claim": "Recent uploads and bounds supporting current GHC/base.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Hackage's homepage does offer a 'recent uploads' view and stackage.org lists 'latest releases per ghc version', but the word 'bounds' appears on no listed source, so the item's core (bounds supporting current GHC/base) is uncovered."
+    },
+    {
+      "claim": "Reverse dependencies from well-known packages (popularity and stability signal).",
+      "verdict": "confirmed",
+      "source_url": "https://hackage.haskell.org/",
+      "evidence_quote": "supplementary views: packages by category tags all packages with reverse dependencies",
+      "note": "The homepage's supplementary views include 'all packages with reverse dependencies', the feature the item relies on; 'well-known packages' and the popularity/stability reading are the skill's interpretation, not source text."
+    },
+    {
+      "claim": "Documentation: Haddock coverage, examples, changelog.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'haddock' and 'changelog' appear on none of the three fetched pages - the single 'haddock' on Hoogle's page is the package name 'haddock-library' in its database list - so no listed source covers this item."
+    },
+    {
+      "claim": "Dependencies footprint (`cabal build --dry-run` or `cabal-plan`): fewer is better for libraries.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither command appears on any listed source ('cabal'/'cabal-plan' occur on Hoogle's page only as package names in the database list, and the Hackage homepage mentions cabal-install only for downloading and installing packages); 'fewer is better' is the skill's judgement."
+    },
+    {
+      "claim": "License (BSD-3-Clause, MIT, Apache-2.0, GPL/LGPL implications).",
+      "verdict": "confirmed",
+      "source_url": "https://hoogle.haskell.org/",
+      "evidence_quote": "license:apache license:bsd-2-clause license:bsd-2-clause-or-apache-2.0 license:bsd-2-clause-patent license:bsd-3-clause license:bsd-3-clause-and-gpl-2.0-or-later license:bsd-3-clause-and-mit-and-isc license:bsd-3-clause-or-apache-2.0 license:bsd2 license:bsd3",
+      "note": "The names check out as Hoogle's per-package licence facets (license:bsd-3-clause, license:mit, license:apache, license:gpl and license:lgpl are all in the list); the 'implications' guidance (permissive vs copyleft) is the skill's own, stated by no source."
+    },
+    {
+      "claim": "Tests present, issue tracker responsive, CI badge.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "stackage.org says sets are 'known to build together and pass their tests', but package-level tests, issue-tracker responsiveness and CI badges appear on no listed source; the Hackage homepage's 'issue tracker' link is for the Hackage site itself."
+    },
+    {
+      "claim": "Names suggest nothing: check what a package really does (`mtl` vs `transformers`, `lens` vs `microlens`, `text` vs `text-short`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "All six packages exist on Hoogle's database list (package:mtl, package:transformers, package:lens, package:microlens, package:text, package:text-short), but no listed source contrasts what they do; the advice is the skill's own."
+    },
+    {
+      "claim": "Type-based search needs correct type variable shapes; Hoogle shows `package:module` so import from where the type lives.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Hoogle's example searches include module-qualified ('data.set.insert') and package-scoped ('+bytestring') queries and its database list uses 'package:...' names, but no listed source states that results display 'package:module' or anything about type variable shapes; query syntax lives in the unlisted manual."
+    },
+    {
+      "claim": "Abandoned packages may still be on Stackage for a while; check last release date.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source says anything about abandoned packages on Stackage; the Hackage homepage's 'abandoning a package' link is about maintainers giving a package up (administrative issues), not about packages lingering in Stackage sets."
+    },
+    {
+      "claim": "Prefer boot packages and Stackage LTS packages for applications.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'boot packages' appears nowhere (the closest is Hoogle's 'package:ghc-boot' database entry); stackage.org recommends 'the stack tool, which makes using stackage snapshots easy and convenient' but states no preference for LTS or boot packages in applications."
+    },
+    {
+      "claim": "Hoogle search tried before writing a utility.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "A skill-internal self-check step; no listed source documents it."
+    },
+    {
+      "claim": "Chosen packages are in the target LTS (`stack build` resolves without extra-deps) or show recent releases.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'extra-deps' appears nowhere; stackage.org says 'stack makes using stackage easy' and recommends the stack tool for using its snapshots, but no listed source describes stack build's resolution for packages in the target LTS."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the goal line, Hoogle's name-or-type search with both type-signature examples and the three local commands (cabal install hoogle, hoogle generate, hoogle search 'Map k v -> [k]'), Hackage's package-page features (versions, Haddock, changelog, bounds, reverse dependencies, build matrix) and tag/keyword search, Stackage's curated build-together sets with LTS and Nightly plus the LTS-maintenance judgement, the community-resource pointers, all six vetting-checklist items (recent uploads and bounds, reverse dependencies, Haddock documentation, cabal build --dry-run and cabal-plan, the licence names, tests/issue tracker/CI badge), all four gotchas (the mtl/transformers name trap, the package:module display, abandoned packages on Stackage, the boot/LTS preference) and both self-check lines - every command, flag, behaviour and named setting in the file is claimed; the skill contains no numbers or limits to check.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but all six commands (cabal install hoogle, hoogle generate, hoogle search 'Map k v -> [k]', cabal build --dry-run, cabal-plan, stack build without extra-deps), the Hackage package-page features (Haddock, changelog, bounds, build matrix), the package:module result display and the community pointers are unverifiable against the three homepage sources. Add the Hoogle manual (linked from the homepage as 'The Hoogle manual', wiki.haskell.org/Hoogle) to cover the local Hoogle commands, the package:module display and the type-variable-shape rules; add a concrete Hackage package page (e.g. hackage.haskell.org/package/mtl) to cover what package pages actually show (Haddock, changelog, bounds, reverse dependencies, build matrix); cite stack documentation (or the stackage FAQ) for the target-LTS / extra-deps resolution behaviour; and either cite or drop the Haskell Discourse, r/haskell, haskell.foundation and awesome-haskell pointers, the LTS-maintenance rule and the boot-packages preference, none of which appear on the listed pages. The confirmed claims (Hoogle's name-or-type search with the (a -> b) -> [a] -> [b] example, Hackage as the package repository with tag/keyword search and reverse-dependency views, Stackage's build-together LTS/Nightly sets, and the licence names as Hoogle facets) are accurate against these pages.",
+  "attestation_sha256": "4a5505c655b04c57c1ec3f39c546a7a60a3c816df5a5137bc581a0f8e9d6c14a"
+}

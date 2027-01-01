@@ -1,0 +1,175 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.patch-management.risk-avoidance-by-decommissioning",
+    "version": "2",
+    "sha256": "5557d493fdf3fb07a0b20a38160c64d317c031daa2fcc9fa30a13b2291f04b47"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/39/final",
+      "fetched_at": "2026-12-02T05:43:31Z",
+      "http_status": 200,
+      "content_sha256": "c7ec9675b8e06268cb361401fd45c34876b9b6a4156ac9935a1cf6a8ab7d4cc6"
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/88/r1/final",
+      "fetched_at": "2026-12-02T05:43:32Z",
+      "http_status": 200,
+      "content_sha256": "cd8c9e7fdd2fb9ac7994a881f5f34133c3e02cdb69db274d422ea0cff5974dbe"
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
+      "fetched_at": "2026-12-02T05:43:32Z",
+      "http_status": 200,
+      "content_sha256": "0de022f222f23a120bfc48dca0f448390c058cc5e837ea88df08b808f00ef7ae"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Risk avoidance by removal or decommission",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's core framing. The SP 800-39 page is the risk-management publication, but 'avoid', 'avoidance', 'decommission' and 'removal' appear zero times in it and zero times in the other two fetched pages, so no listed source covers the framing."
+    },
+    {
+      "claim": "The cheapest patch is uninstalling the thing.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The headline behaviour. 'uninstall' appears zero times in all three fetched pages, and the SP 800-40 Rev. 4 abstract defines patching as identifying, prioritizing, acquiring, installing and verifying patches without mentioning removal, so no listed source covers it."
+    },
+    {
+      "claim": "Use when software is unused, duplicated, or the host serves nothing that matters.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The when-to-use rule. 'unused' and 'duplicated' appear zero times in all three fetched pages, which contain no candidate-selection guidance, so no listed source covers it."
+    },
+    {
+      "claim": "Apps with no launches in 90 days (software metering, EDR process telemetry, `Get-WinEvent` app logs).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 90-day threshold and its three detection sources. '90', 'metering', 'EDR' and 'Get-WinEvent' appear zero times in all three fetched pages, so the number and the telemetry tools are unverifiable."
+    },
+    {
+      "claim": "Runtimes left behind by uninstalled apps (old Java, .NET Core runtimes, Python 2, Flash remnants).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The orphaned-runtime candidates. 'Java', '.NET', 'Python' and 'Flash' appear zero times in all three fetched pages, so no listed source covers the examples."
+    },
+    {
+      "claim": "Servers with no inbound connections for 30+ days (NetFlow, firewall logs, `ss -tn` sampling).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 30+ day inactivity threshold and its evidence sources. '30', 'NetFlow' and 'ss' appear zero times in all three fetched pages, so the number and the command are unverifiable."
+    },
+    {
+      "claim": "Features/roles enabled but unused (IIS on file servers, SMBv1, Telnet client).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The unused-feature examples. 'IIS', 'SMB' and 'Telnet' appear zero times in all three fetched pages, so no listed source covers them."
+    },
+    {
+      "claim": "Get-NetTCPConnection -State Established | Group-Object RemoteAddress | Sort-Object Count -desc",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Windows dependency-check command with its -State flag and Sort-Object Count -desc ordering. 'Get-NetTCPConnection' and 'Group-Object' appear zero times in all three fetched pages, which contain no PowerShell content, so the command is unverifiable."
+    },
+    {
+      "claim": "```sh\nss -tnp state established\n```",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Linux dependency-check command. 'ss' appears zero times in all three fetched pages, which contain no shell commands at all, so the command and its -tnp state established filter are unverifiable."
+    },
+    {
+      "claim": "Check CMDB relationships, scheduled tasks/cron on other hosts referencing the name, DNS query logs for the hostname.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The cross-system dependency checks. 'CMDB', 'cron' and 'DNS' appear zero times in all three fetched pages, so no listed source covers them."
+    },
+    {
+      "claim": "Stop services / shut down VM (do not delete) for 2-4 weeks.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The scream-test duration and do-not-delete rule. 'scream', '2-4' and 'week' appear zero times in all three fetched pages, which describe no such test, so the behaviour is unverifiable."
+    },
+    {
+      "claim": "Uninstall via the deployment tool so it does not get reinstalled (remove from baselines and app assignments).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The uninstall-via-deployment-tool rule. 'uninstall', 'deployment' and 'baselines' appear zero times in all three fetched pages, so no listed source covers it."
+    },
+    {
+      "claim": "disable then delete AD computer object, remove DNS records, DHCP reservations, monitoring, backup jobs, scanner assets, licences, CMDB status Retired.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The host retirement checklist. 'Active Directory', 'DNS', 'DHCP', 'CMDB' and 'Retired' appear zero times in all three fetched pages, so no listed source covers the checklist."
+    },
+    {
+      "claim": "Sanitise or destroy disks per NIST SP 800-88.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Partially covered only: the SP 800-88 Rev. 1 page is titled 'Guidelines for Media Sanitization' and says the guide 'will assist organizations and system owners in making practical sanitization decisions', but it never mentions destroy, destruction, disposal or disks, and it marks r1 withdrawn on September 26, 2025 and superseded by SP 800-88 Rev. 2."
+    },
+    {
+      "claim": "Close vulnerability findings by asset removal in the scanner (purge, not just stop scanning).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The scanner purge rule. 'scanner', 'purge' and 'findings' appear zero times in all three fetched pages, so no listed source covers it."
+    },
+    {
+      "claim": "Month-end/quarter-end/year-end jobs: a 2-week scream test can miss them; check job schedules.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 2-week scream-test blind spot. 'scream' and '2-week' appear zero times in all three fetched pages, which never discuss periodic jobs or test durations, so the number and behaviour are unverifiable."
+    },
+    {
+      "claim": "Shared libraries: removing a runtime other apps load breaks them silently.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The shared-library warning. 'shared' and 'runtime' appear zero times in all three fetched pages, so no listed source covers it."
+    },
+    {
+      "claim": "Firewall rules and service accounts linger; remove them too.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The lingering-artifact warning. 'firewall' and 'service account' appear zero times in all three fetched pages, so no listed source covers it."
+    },
+    {
+      "claim": "Software absent on rescan, findings closed by removal, no reinstall after next deployment cycle, and change record closed with the retirement checklist.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The verify step's success criteria. 'rescan', 'reinstall' and 'retirement' appear zero times in all three fetched pages, so no listed source covers them."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every command, flag, number and behavioural instruction: the title's risk-avoidance-by-removal framing; the 'cheapest patch is uninstalling' claim and its when-to-use rule; the four candidate bullets with their 90-day, 30+ day, software-metering/EDR/Get-WinEvent, NetFlow/firewall-log/ss -tn and IIS/SMBv1/Telnet details; both dependency-check commands (Get-NetTCPConnection -State Established | Group-Object RemoteAddress | Sort-Object Count -desc and ss -tnp state established) plus the CMDB/cron/DNS checks; the 2-4 week do-not-delete scream test; the deployment-tool uninstall with baseline removal; the AD/DNS/DHCP/CMDB retirement checklist; the NIST SP 800-88 sanitisation line; the scanner purge rule; all three gotchas including the 2-week scream-test blind spot; and the rescan/reinstall verify step. All three listed sources were fetched with the web fetch tool and with attest.py's urllib fetcher; each is a CSRC publication landing page carrying only title, dates, authors, abstract and keywords, and the only skill term any of them contains is 'sanitization' (9 times, on the SP 800-88 Rev. 1 page), so none of the commands, numbers, thresholds or checklist behaviours is covered by a listed source.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the three listed sources are CSRC publication landing pages (title, abstract, keywords) rather than the guidance itself, and the only skill term they contain is 'sanitization', so every operational claim - both commands, the 90-day / 30+ day / 2-4 week / 2-week thresholds, the scream test, the AD/DNS/DHCP/CMDB retirement checklist and the scanner purge rule - has no coverage. Fixes: (1) the skill's sources list SP 800-88 Rev. 1, whose own page states it was 'Withdrawn on September 26, 2025. Superseded by SP 800-88 Rev. 2' - swap in the current revision's page https://csrc.nist.gov/pubs/sp/800/88/r2/final (probed fetchable with the attest fetcher, HTTP 200, and its abstract covers 'sanitization and disposal') or cite the r1 PDF at https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r1.pdf (probed fetchable, HTTP 200) where destruction is actually documented, since neither landing page ever says 'destroy'; (2) for the risk-avoidance framing, the SP 800-39 landing page never uses 'avoid', 'decommission' or 'removal' - cite the publication itself (https://doi.org/10.6028/NIST.SP.800-39, linked from that page) where the risk responses are defined; (3) the commands and thresholds are practitioner guidance with no NIST coverage: cite Microsoft Learn for Get-NetTCPConnection and the iproute2 ss(8) manual for the two commands, or present the thresholds and the retirement checklist explicitly as local practice rather than sourced facts.",
+  "attestation_sha256": "82ee927acda3e3160d5820007f36aaf50996f5de09bfa7e659a15ca3bbb32b8c"
+}

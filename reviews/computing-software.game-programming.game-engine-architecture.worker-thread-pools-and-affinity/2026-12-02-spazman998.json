@@ -1,0 +1,148 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.game-programming.game-engine-architecture.worker-thread-pools-and-affinity",
+    "version": "2",
+    "sha256": "5e9e0dbc25563ffa6a3a84ddf3e4c90ff6d490fe218b17b0f11c4471180e8cd9"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/multiple-processors",
+      "fetched_at": "2026-12-02T06:34:21Z",
+      "http_status": 200,
+      "content_sha256": "86ee4a0a24aef9caa5d49575f61531e1519b89529276e27b847d7d8912362bd8"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getlogicalprocessorinformationex",
+      "fetched_at": "2026-12-02T06:34:21Z",
+      "http_status": 200,
+      "content_sha256": "caebf3eb39d10364701f86309ce339e8ccaba169b7df08aabd7d11755cb9db81"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Start from physical cores, not logical: `GetLogicalProcessorInformationEx(RelationProcessorCore)`",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getlogicalprocessorinformationex",
+      "evidence_quote": "When this function is called with a relationship type of RelationProcessorCore , it returns a PROCESSOR_RELATIONSHIP structure for every active processor core in every processor group in the system.",
+      "note": "The function page confirms the RelationProcessorCore relationship returns a structure for every active processor core, and adds that 'a 32-bit caller can use the total count of PROCESSOR_RELATIONSHIP structures to determine the actual number of active processor cores on the system', which supports starting from physical cores."
+    },
+    {
+      "claim": "`/sys/devices/system/cpu/*/topology` or `hwloc` on Linux.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'hwloc', '/sys/devices' and 'topology' appear zero times in both fetched pages, which document only Windows APIs, so the Linux sysfs topology path and hwloc are covered by no listed source."
+    },
+    {
+      "claim": "`std::thread::hardware_concurrency()` returns logical processors.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'hardware_concurrency' appears zero times in both fetched pages; page 2 documents GetLogicalProcessorInformationEx and logical-processor relationships but never the C++ standard function or what it returns."
+    },
+    {
+      "claim": "Typical: workers = cores - 1 (main) - 1 (render) or cores - 2 with the main thread also executing jobs.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'worker' appears zero times in both fetched pages, which give no worker-pool sizing formula and never state the cores - 1 or cores - 2 numbers."
+    },
+    {
+      "claim": "Leave headroom for audio, streaming I/O, and the OS/driver threads.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'audio' and 'streaming' appear zero times in both fetched pages, which never discuss reserving cores for audio, streaming I/O or OS/driver threads."
+    },
+    {
+      "claim": "Consoles: pin one worker per core; cores are fixed and some are reserved for the OS.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'console' appears zero times in both fetched pages, which never describe console core layouts or cores reserved for the OS."
+    },
+    {
+      "claim": "hard affinity often hurts (OS can't move threads off busy cores, other apps compete).",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/procthread/multiple-processors",
+      "evidence_quote": "Setting thread affinity should generally be avoided, because it can interfere with the scheduler's ability to schedule threads effectively across processors.",
+      "note": "Page 1 also says thread affinity 'forces a thread to run on a specific subset of processors' and that it 'can decrease the performance gains produced by parallel processing'; the 'other apps compete' wording is the page's scheduling-interference rationale, not a quoted sentence."
+    },
+    {
+      "claim": "soft hints: `SetThreadIdealProcessor`, or leave affinity unset and only set priorities.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/procthread/multiple-processors",
+      "evidence_quote": "This does not guarantee that the ideal processor will be chosen but provides a useful hint to the scheduler.",
+      "note": "Page 1 documents SetThreadIdealProcessor ('use the setthreadidealprocessor function to specify a preferred processor for a thread') as a scheduler hint and says affinity 'should generally be avoided', supporting leaving affinity unset; 'only set priorities' (SetThreadPriority) appears on neither page."
+    },
+    {
+      "claim": "latency-critical threads (main, render) on P-cores.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'p-core', 'e-core' and 'hybrid' appear zero times in both fetched pages, which never mention hybrid Intel P/E core placement."
+    },
+    {
+      "claim": "uses Thread Director with QoS: `SetThreadInformation(ThreadPowerThrottling)` marks threads\n  efficiency-oriented (EcoQoS -> E-cores). Background streaming/compilation threads can be EcoQoS.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'setthreadinformation', 'powerthrottling', 'ecoqos' and 'thread director' appear zero times in both fetched pages, so the SetThreadInformation(ThreadPowerThrottling) call, the EcoQoS to E-core mapping and Thread Director are covered by no listed source."
+    },
+    {
+      "claim": "two hyperthreads share a core",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Page 2 documents logical processors that 'share a single processor core' (the RelationProcessorCore row), which matches hyperthread siblings sharing a core, but neither page uses 'hyperthread' or 'SMT' and neither states the count of two, so the specific SMT claim is covered by no listed source."
+    },
+    {
+      "claim": "heavy SIMD workers on both siblings may run slower than\n  one; benchmark using physical-core-only pools.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'siblings' and 'simd' appear zero times in both fetched pages, which give no benchmarking guidance comparing SMT sibling pools with physical-core-only pools."
+    },
+    {
+      "claim": "Audio mixing thread high priority (`THREAD_PRIORITY_TIME_CRITICAL` or MMCSS \"Pro Audio\"/\"Games\"\n  via `AvSetMmThreadCharacteristics`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'thread_priority_time_critical', 'mmcss', 'avsetmm' and 'pro audio' appear zero times in both fetched pages; page 1 only notes in passing that 'scheduling is still determined by thread priority', with no priority levels or MMCSS classes."
+    },
+    {
+      "claim": "Asset loading below normal.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'below normal' appears zero times in both fetched pages, which never document a priority level for asset loading."
+    },
+    {
+      "claim": "Workers normal; a worker blocked waiting for a low-priority thread causes priority inversion;\n  avoid locks shared across priority levels.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'worker', 'inversion' and 'low-priority' appear zero times in both fetched pages, which never discuss priority inversion or locks shared across priority levels."
+    },
+    {
+      "claim": "Profile (Tracy, PIX, VTune) on 4-, 8- and 16-core plus hybrid machines; check workers are busy\n  and main/render threads aren't preempted at frame-critical times.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'tracy', 'pix', 'vtune' and 'frame' appear zero times in both fetched pages, which give no profiling guidance for 4-, 8- or 16-core machines."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every command, API, flag, number and behaviour: the GetLogicalProcessorInformationEx(RelationProcessorCore) call with the /sys topology and hwloc alternatives, std::thread::hardware_concurrency() returning logical processors, the cores - 1 / cores - 2 worker formulas, audio/streaming/OS headroom, console per-core pinning with OS-reserved cores, the hard-affinity warning, the SetThreadIdealProcessor soft hint, P-core placement, Thread Director with SetThreadInformation(ThreadPowerThrottling) and EcoQoS, the two-hyperthreads-per-core SMT statement and its slower-on-both-siblings behaviour, THREAD_PRIORITY_TIME_CRITICAL, MMCSS Pro Audio/Games via AvSetMmThreadCharacteristics, below-normal asset loading, normal workers with priority inversion and cross-priority locks, and Tracy/PIX/VTune profiling on 4-, 8- and 16-core machines; only the Goal line's general advice asserts nothing checkable and was left out. Both listed URLs were fetched with the web fetch tool and with attest.py's urllib fetcher: page 1 documents that setting thread affinity should generally be avoided and that SetThreadIdealProcessor is only a hint to the scheduler, and page 2 documents RelationProcessorCore returning a structure for every active processor core, so exactly those three claims are confirmed; every other command, number and behaviour is covered by no listed source.",
+  "verdict": "fail",
+  "attestation_sha256": "df66d8810d41f35a1f6ba9ec09348b330c5179ca58197331837726f639a42923",
+  "suggested_edits": "Nothing is contradicted, but the two listed pages cover only the core-count API and affinity advice, and cannot support a docs-check of the rest of the skill. Add the deep pages that document the remaining APIs, all probed fetchable with attest.py's fetcher during this review: https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities and https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreadpriority for THREAD_PRIORITY_TIME_CRITICAL and the priority levels (below normal); https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service for the MMCSS 'Pro Audio' and 'Games' task names, plus https://learn.microsoft.com/en-us/windows/win32/api/avrt/nf-avrt-avsetmmthreadcharacteristicsa for the function (the undecorated AvSetMmThreadCharacteristics URL 404s); https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreadinformation and https://learn.microsoft.com/en-us/windows/win32/procthread/quality-of-service for ThreadPowerThrottling and EcoQoS (note: 'Thread Director' appears on neither page, so cite Intel docs or soften that word); https://learn.microsoft.com/en-us/windows/win32/procthread/priority-inversion for the inversion and cross-priority-lock guidance; and https://hwloc.readthedocs.io/en/latest/ for hwloc. Still uncovered by anything I could fetch: std::thread::hardware_concurrency() (cppreference.com 403s the attest fetcher), the /sys/devices/system/cpu/*/topology sysfs path (docs.kernel.org sysfs-devices-system-cpu URL 404s), the cores - 1 / cores - 2 formulas, console cores reserved for the OS (vendor documentation is NDA-gated), the 'two hyperthreads' SMT count and the slower-on-both-siblings benchmark advice, and the Tracy/PIX/VTune profiling claim - cite vendor pages for those or soften the wording."
+}

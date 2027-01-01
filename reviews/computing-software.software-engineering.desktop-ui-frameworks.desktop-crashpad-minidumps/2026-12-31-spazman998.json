@@ -1,0 +1,85 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.desktop-ui-frameworks.desktop-crashpad-minidumps",
+    "version": "2",
+    "sha256": "7743add47573c20d898933b5a93433eed02fc04d8a5759086e2cb091763d5d37"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://docs.sentry.io/platforms/",
+      "fetched_at": "2026-12-31T23:58:05Z",
+      "http_status": 200,
+      "content_sha256": "ee25e9cac25f1e26e08ae0e51e28e4fbd4abb640cbb5392e8d25ae84638257c9"
+    },
+    {
+      "url": "https://chromium.googlesource.com/crashpad/crashpad/",
+      "fetched_at": "2026-12-31T23:58:05Z",
+      "http_status": 200,
+      "content_sha256": "d34bbad82818f3074598f76565a2120deb265492f34d68e5ec2d30b0703a12b2"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Electron: crashReporter.start({ submitURL: 'https://crash.example.com/upload', uploadToServer: true })",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Sentry platforms index lists Electron only as a JavaScript desktop guide; crashReporter.start and its submitURL/uploadToServer options appear in neither listed source."
+    },
+    {
+      "claim": "Qt/C++: Sentry Native or Crashpad; keep PDB/dSYM files per release",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The platforms index lists a Qt guide under the native platform and the Crashpad repo page says 'Crashpad is a crash-reporting system', but neither source states the Qt/C++ recommendation or any PDB/dSYM guidance."
+    },
+    {
+      "claim": "Tauri/Rust: sentry crate + panic hook, or minidumper for native crashes",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The platforms index lists Rust as a platform name only; the sentry crate, panic hook and minidumper are documented in neither source."
+    },
+    {
+      "claim": "Symbolicate: minidump-stackwalk dump.dmp symbols/   or  upload symbols with sentry-cli debug-files upload",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source mentions minidump-stackwalk, sentry-cli, debug files or symbol paths."
+    },
+    {
+      "claim": "Without matching symbol files for the exact build, dumps show only addresses",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source mentions symbol files or what unmatched symbols leave in a dump."
+    },
+    {
+      "claim": "archive symbols at release time",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source gives any guidance on archiving or uploading symbols."
+    },
+    {
+      "claim": "A forced crash arrives on the server with a readable stack.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "User-facing verification step; described by neither source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement - the Electron crashReporter.start call with its submitURL and uploadToServer options, the Qt/C++ Sentry-Native-or-Crashpad recommendation with its keep-PDB/dSYM-files-per-release clause, the Tauri/Rust sentry-crate-plus-panic-hook and minidumper alternatives, both symbolication commands (minidump-stackwalk dump.dmp symbols/ and sentry-cli debug-files upload), both clauses of the symbols gotcha (unmatched symbols leave only addresses; archive symbols at release time) and the forced-crash/readable-stack verify step - leaving out only the Goal line and the frontmatter description, which assert nothing beyond the body; both listed URLs were fetched with the web fetch tool and re-fetched with attest.py's urllib fetcher, and they are a Sentry platform index whose visible text lists only SDK names (its embedded navigation JSON names Electron, Qt, Rust, Google Breakpad, Google Crashpad and Minidumps guides but documents no command, flag or behaviour) and the Crashpad Gitiles repo landing page, whose only substantive sentence is that Crashpad is a crash-reporting system, so between them they state none of the skill's claims and every claim is unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but both listed sources are top-level landing pages that state none of the skill's claims - docs.sentry.io/platforms/ is the platform index (visible text lists only SDK names) and chromium.googlesource.com/crashpad/crashpad/ is the Gitiles repo landing page (its only substantive sentence is 'Crashpad is a crash-reporting system.') - so the docs-check cannot be satisfied as sourced. Replace sources with the deep pages that document each claim, all probed fetchable with attest.py's fetcher during this review: https://www.electronjs.org/docs/latest/api/crash-reporter documents crashReporter.start with a submitURL option and uploadToServer behaviour; https://docs.sentry.io/platforms/native/guides/qt/ documents the Qt Sentry Native SDK with the Crashpad backend and dSYM/debug information files; https://docs.sentry.io/platforms/native/guides/minidumps/ states that 'Sentry can process Minidump crash reports, a memory dump used on Windows and by open-source libraries like Breakpad or Crashpad' and that 'In order to receive symbolicated stack traces, you have to upload debug information to Sentry'; https://docs.rs/crate/minidump-stackwalk/latest documents 'USAGE minidump-stackwalk [FLAGS] [OPTIONS] <minidump> [--] [symbols-path]...'; https://docs.sentry.io/platforms/rust/ says sentry::init() 'starts a Sentry client with a default set of integrations, such as panic reporting'; https://docs.rs/minidumper/latest/minidumper/ documents the minidumper crate; for sentry-cli debug-files upload cite https://docs.sentry.io/platforms/native/guides/minidumps/data-management/debug-files/ (debug information files and their upload), since https://docs.sentry.io/cli/debug-files/ redirects to the JavaScript-only cli.sentry.dev.",
+  "attestation_sha256": "640d4b3fcb8b1ef277f7b17b8f993f9a5837a302b7821c58bc6a998add0bb7a1"
+}

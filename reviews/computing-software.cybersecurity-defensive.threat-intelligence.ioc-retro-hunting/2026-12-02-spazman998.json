@@ -1,0 +1,177 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.threat-intelligence.ioc-retro-hunting",
+    "version": "2",
+    "sha256": "d64fa3f84a1e0b38e2114a6514fcd6bd8ecb6010c2d9323eb12adb7fe1c96c15"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/use-matching-analytics-to-detect-threats",
+      "fetched_at": "2026-12-02T02:21:21Z",
+      "http_status": 200,
+      "content_sha256": "5da055a47594958d5413f21414dd1569317b9edf89263a6e8aec00ffd423649d"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "only catches indicators seen after the IOC entered your platform",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this limitation: the readable Sentinel page documents the built-in Microsoft Defender Threat Intelligence Analytics rule matching indicators with CEF, Windows DNS, syslog and other tables, but never contrasts real-time with historical coverage (neither 'real-time' nor any form of 'retro'/'histor' appears in its text)."
+    },
+    {
+      "claim": "usually reported weeks to months after the activity",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source gives a reporting delay. CISA's advisories page, readable only via web_fetch because it 403s to attest.py's fetcher, contains no timeline statement (its advisory definitions say only 'recent, ongoing, or high-impact'); the Sentinel page does not discuss intrusion reporting."
+    },
+    {
+      "claim": "New CISA/vendor advisory or ISAC report relevant to your sector or technology stack",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The CISA advisories URL 403s to attest.py's urllib fetcher (User-Agent wavefront-attest/1, 3 attempts), so it cannot stay in sources[] or be cited. web_fetch did read it: a searchable listing of 5,126 advisories with sector, vendor and release-year facets whose Cybersecurity Advisory definition includes indicators of compromise, supporting this trigger but not attestable here."
+    },
+    {
+      "claim": "New IOCs from your own incidents (search the whole estate, not just the affected host)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Practice trigger advice; no listed source discusses estate-wide searches after own-incident IOCs."
+    },
+    {
+      "claim": "High-confidence feed additions (scheduled job)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Feed-trigger advice; no listed source covers scheduled jobs on feed additions ('scheduled' appears nowhere in the Sentinel page text)."
+    },
+    {
+      "claim": "As far as retention allows (hashes do not \"expire\")",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses file-hash lookback or expiry; the Sentinel page's matching covers domain, IP and URL indicators and never mentions hashes."
+    },
+    {
+      "claim": "Back to domain registration date or first-seen in passive DNS",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers domain lookback; 'registration' and 'passive DNS' appear in neither the fetched Sentinel page nor (per web_fetch) the CISA listing page."
+    },
+    {
+      "claim": "Days to weeks around the reported activity window (IPs get reassigned)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers IP lookback windows or reassignment; the Sentinel page matches IPv4 indicators in specific table fields but says nothing about activity windows or IP reassignment."
+    },
+    {
+      "claim": "URLs, user agents, JA4 | Report's activity window plus margin",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Sentinel page does match URL and domain indicators but says nothing about lookback windows; user agents and JA4 appear in no listed source."
+    },
+    {
+      "claim": "scheduled search joining the IOC lookup against summarised tables",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes user-scheduled IOC join searches: the Sentinel page's rule details are read-only and 'scheduled' is absent from its text; the Splunk ES page is blocked to both fetchers."
+    },
+    {
+      "claim": "| tstats ... where [| inputlookup new_iocs.csv | fields dest]",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "docs.splunk.com returns HTTP 403 to both the web_fetch tool and attest.py's urllib fetcher, so this Splunk search example could not be read at all; the URL is omitted from sources[] because check --refetch fails on any URL whose fetch raises."
+    },
+    {
+      "claim": "Sentinel query with `materialize()` of the indicator list over 90 days.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed Sentinel page (fetched, HTTP 200) contains no 'materialize', no sample query and no 90-day window anywhere in its text; it documents the built-in Microsoft Defender Threat Intelligence Analytics rule, so this claim is not covered by its cited source."
+    },
+    {
+      "claim": "Sentinel Search jobs/restore, Splunk frozen archives, S3/Athena,\n  Elastic searchable snapshots",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The readable Sentinel page mentions neither Search jobs nor archive restore; the listed Splunk page (403 to both fetchers) is the ES threat-intelligence administration guide, not core Splunk data-lifecycle docs for frozen archives; S3/Athena and Elastic searchable snapshots have no listed source."
+    },
+    {
+      "claim": "historical telemetry window of the EDR, often 30-180 days",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers EDR telemetry retention; the 30-180 day figure and EDR hunts appear in none of the sources."
+    },
+    {
+      "claim": "message trace/historical search for sender domains and subjects",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers email message trace; the Sentinel page lists Microsoft 365 as a supported data source for its matching rule but says nothing about message trace or historical email search."
+    },
+    {
+      "claim": "A hit predating the IOC publication is not automatically a compromise",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers hits predating IOC publication or how to triage them."
+    },
+    {
+      "claim": "Record negative results with the time range and sources searched",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Reporting practice advice; no listed source covers recording negative results or coverage/gap reporting."
+    },
+    {
+      "claim": "with results written back as sightings\n(MISP) or comments",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MISP is not among the listed sources; no listed source covers writing sightings or comments back to a threat intelligence platform."
+    },
+    {
+      "claim": "Retention shorter than the threat's dwell time makes \"no hits\" weak evidence",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers retention versus dwell time; 'dwell' appears in none of the fetched pages."
+    },
+    {
+      "claim": "IOC sets from advisories include defanged values (`hxxp`, `[.]`): normalise before matching",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The CISA listing page text read via web_fetch does not mention defanged indicators (defanging lives in the advisories themselves, not this index); the Splunk ES page 403s to both fetchers so its coverage could not be checked; no readable listed source documents defanged values."
+    },
+    {
+      "claim": "internal test domain resolved 60 days ago",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify self-check with a 60-day example; no listed source covers seeding known historic values into IOC lists."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every line that asserts a command, number or behaviour: the two intro claims (real-time matching's blind spot, the weeks-to-months reporting delay), all three When triggers, all four lookback-window table rows, the SIEM execution claim with the Splunk tstats/inputlookup search example and the Sentinel materialize()/90-day claim, the cold-data options (Sentinel Search jobs, Splunk frozen archives, S3/Athena, Elastic searchable snapshots), the EDR 30-180-day window, the email message-trace line, the hit-predating-publication and negative-results behaviours, the MISP sightings writeback, the dwell-time and defanged-values gotchas, and the 60-day verify seed; the file contains no flags or settings. CISA and Splunk were fetched too but return HTTP 403 to attest.py's fetcher, so only the Microsoft URL can remain in sources[].",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but no concrete claim could be confirmed: of the three listed sources only the Microsoft Sentinel matching-analytics page is fetchable by attest.py, and it documents the built-in Microsoft Defender Threat Intelligence Analytics rule (matching domain, IP and URL indicators against CEF, DNS, syslog and other live tables) with no materialize() query, 90-day window, Search jobs, retro or lookback content; www.cisa.gov/news-events/cybersecurity-advisories and docs.splunk.com/Documentation/ES/latest/Admin/Addthreatintelligence both return HTTP 403 to attest.py's urllib fetcher (the CISA page is readable only to a different client and is a searchable advisories listing whose advisory definition mentions indicators of compromise), so both URLs were omitted from sources[] and the claims they would cover are gated. Fix the sources: cite the Sentinel page that actually shows a materialize()-based indicator-matching query or drop the materialize()/90-day specifics, cite Splunk core docs for tstats/inputlookup and archived or frozen data instead of the ES threat-intelligence admin page, cite individual CISA advisories (which carry IOC tables) rather than the advisories index, and source or generalise the unsourced numbers (90 days, 30-180 days, 60 days) and the per-indicator lookback windows; MISP sightings and defanged-value handling also need a listed source.",
+  "attestation_sha256": "d1f1bf4b16b86e0fd749b82b304389d942b929dced5ddf3efe3f112efb6cb064"
+}

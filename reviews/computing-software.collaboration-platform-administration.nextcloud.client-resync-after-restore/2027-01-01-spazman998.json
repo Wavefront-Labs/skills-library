@@ -1,0 +1,153 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.collaboration-platform-administration.nextcloud.client-resync-after-restore",
+    "version": "2",
+    "sha256": "73fbaafe74f9a5963df369b49a6abddd8dd4728ad4afbee4779509015b23640b"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "fetched_at": "2027-01-01T12:04:00Z",
+      "http_status": 200,
+      "content_sha256": "53d51a8be8668c87ba662bac052e65f88e837585beb857ad1533807e1a210972"
+    },
+    {
+      "url": "https://docs.nextcloud.com/server/latest/admin_manual/occ_system.html",
+      "fetched_at": "2027-01-01T12:07:00Z",
+      "http_status": 200,
+      "content_sha256": "4978895edc2b93fe0f55fceec9200e0704e841ec22050e9a4e31e970f9993187"
+    },
+    {
+      "url": "https://docs.nextcloud.com/server/latest/admin_manual/occ_files.html",
+      "fetched_at": "2027-01-01T12:07:00Z",
+      "http_status": 200,
+      "content_sha256": "c49ef73b2feead283b08c9716180d8d5ad8a09108cb9d6cb9ab285fa8854a2c8"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Default behaviour: the server is the authoritative source.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "By default the Nextcloud server is considered the authoritative source for the data."
+    },
+    {
+      "claim": "When server and client differ, clients fetch from the server.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "If the data on the server and the client differs clients will default to fetching the data from the server."
+    },
+    {
+      "claim": "If the restored backup is older than the client state, clients may be more current than the server.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "If the recovered backup is outdated the state of the clients may be more up to date than the state of the server."
+    },
+    {
+      "claim": "Fix: run the fingerprint command after the restore.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "In this case also make sure to run the maintenance:data-fingerprint command afterwards.",
+      "note": "The page scopes this to the outdated-backup case, and its note adds the command is only recommended to prevent dataloss if the backup was outdated."
+    },
+    {
+      "claim": "sudo -E -u www-data php occ maintenance:data-fingerprint",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source only links the bare command name. The page it links, occ_system.html (fetched HTTP 200, listed in sources), shows the exact form 'sudo -E -u www-data php occ maintenance:data-fingerprint' and 'After restoring a backup of your data directory or the database, run this command once. It updates the ETag for all files, allowing sync clients to detect that files were modified'. Add it to the skill's sources to cover this claim."
+    },
+    {
+      "claim": "It changes the synchronisation algorithm to recover as much data as possible:",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "It changes the logic of the synchronisation algorithm to try and recover as much data as possible."
+    },
+    {
+      "claim": "files missing on the server are recovered from the clients",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "Files missing on the server are therefore recovered from the clients and in case of different content the users will be asked."
+    },
+    {
+      "claim": "where content differs, users are asked which version to keep",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "Files missing on the server are therefore recovered from the clients and in case of different content the users will be asked.",
+      "note": "The page's wording is 'the users will be asked' on different content; its note names the ask via 'The usage of maintenance:data-fingerprint can cause conflict dialogues and difficulties deleting files on the client.' 'Which version to keep' describes the conflict dialogue, not the page's literal wording."
+    },
+    {
+      "claim": "a rarer case where the database is newer than the data directory",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "This can also help in rare scenarios when the database is newer than the data directory."
+    },
+    {
+      "claim": "The fingerprint helps there too: the server restores data from clients and preserves the shares.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "The server will restore the data from the clients and preserve the shares."
+    },
+    {
+      "claim": "Until then the files would be visible but not accessible.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "Until then the files would be visible but not accessible."
+    },
+    {
+      "claim": "When files exist on disk but the database does not know them, run a scan to update the database:",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "A files:scan is required afterwards to update the database.",
+      "note": "The page states the scan for the database-newer-than-data case; the general trigger is on the linked occ_files.html (fetched HTTP 200): 'Scan for new or changed files and update the file cache', e.g. after copying files directly into the data directory."
+    },
+    {
+      "claim": "sudo -E -u www-data php occ files:scan --all",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source only links the bare name 'files:scan'. The page it links, occ_files.html (fetched HTTP 200, listed in sources), shows 'sudo -E -u www-data php occ files:scan --all' exactly. Add it to the skill's sources to cover this claim."
+    },
+    {
+      "claim": "(`--all` scans every user; scan a single user by passing their id instead.)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not covered by the listed source. occ_files.html (fetched HTTP 200, listed in sources) documents 'Run for all users, a specific user, or a specific path' with examples 'occ files:scan layla' and 'occ files:scan layla fred'. Add it to the skill's sources to cover this claim."
+    },
+    {
+      "claim": "run the fingerprint command, then scan if needed",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "A files:scan is required afterwards to update the database.",
+      "note": "'Afterwards' means after the maintenance:data-fingerprint run per the preceding paragraph; the page's section order (Restore folders, Restore database, then Synchronising with clients after data recovery) also matches the skill's sequence."
+    },
+    {
+      "claim": "and only then bring users back online",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source says anything about taking users offline or bringing them back online; the page's only maintenance-mode statement is 'This command does not require the server to be in maintenance mode.'"
+    },
+    {
+      "claim": "Check: a client that held a newer file than the backup prompts the user or uploads it, instead of deleting it.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nextcloud.com/server/latest/admin_manual/maintenance/restore.html",
+      "evidence_quote": "Files missing on the server are therefore recovered from the clients and in case of different content the users will be asked.",
+      "note": "Uploads = 'recovered from the clients' for files missing on the server; prompts = 'the users will be asked' on differing content; 'instead of deleting it' contrasts with the authoritative-server default in the page's first paragraph."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill body top to bottom and taking every command, flag, behaviour and ordered step as a verbatim substring: both occ commands in their sudo/-E/-u/www-data/php form, the --all and single-user-id usage, the server-authoritative default, the outdated-backup case, what the fingerprint changes (missing files recovered, users asked on differing content), the database-newer-than-data case (restores from clients, shares preserved, visible but not accessible), the scan trigger and purpose, the order-of-operations line split into its two checkable halves, and the closing self-check; the goal line and frontmatter description restate these facts and were not claimed separately. 13 of 17 claims are confirmed word-for-word against the listed source restore.html; the two occ commands, the --all/single-user note and the 'bring users back online' step appear only on the pages restore.html links to (occ_system.html and occ_files.html, both fetched HTTP 200 and listed in sources), which are not the skill's listed sources.",
+  "verdict": "fail",
+  "suggested_edits": "Add to sources: the two pages the skill's own source links to: https://docs.nextcloud.com/server/latest/admin_manual/occ_system.html (carries 'sudo -E -u www-data php occ maintenance:data-fingerprint' and 'After restoring a backup of your data directory or the database, run this command once. It updates the ETag for all files, allowing sync clients to detect that files were modified') and https://docs.nextcloud.com/server/latest/admin_manual/occ_files.html (carries 'sudo -E -u www-data php occ files:scan --all', 'Run for all users, a specific user, or a specific path' and 'Scan for new or changed files and update the file cache'); both fetched HTTP 200 on 2027-01-01, which would make every command and flag in the skill coverable. Drop or reword 'and only then bring users back online': no fetched Nextcloud page documents that step (restore.html only notes 'This command does not require the server to be in maintenance mode'). Optionally align 'users are asked which version to keep' with the page wording ('the users will be asked'; the page's note calls it 'conflict dialogues').",
+  "attestation_sha256": "cb1063e1d4b2ab049599aa3d7e18ef2651b2110f49303ecd6a128ac3d7ee0db4"
+}

@@ -1,0 +1,142 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.fortinet-fortios.fortigate-virtual-domains-vdoms",
+    "version": "2",
+    "sha256": "8a0724a88e70b080b56bb65eb168f9829d557d528f1c6f0b637b5edd5ba2458c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.0/administration-guide",
+      "fetched_at": "2027-01-01T03:37:04Z",
+      "http_status": 200,
+      "content_sha256": "5ebd46973b181e35e6ef8df5dff06cef9a6029c1dd3fe68561b088bd23dfdf84"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Goal: logical firewalls with separate policies and routing.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source is the guide TOC landing page (redirects to Getting started) with no VDOM text beyond TOC titles. The unlisted 597696/vdom-overview page says VDOMs 'can provide separate firewall policies and, in NAT mode, completely separate configurations for routing and VPN services'."
+    },
+    {
+      "claim": "config system global\n    set vdom-mode multi-vdom\nend",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no CLI text. The unlisted 32293/general-configurations page shows 'config system global / set vdom-mode multi-vdom / end' and adds 'You will be logged out of the device when the VDOM mode is enabled.'"
+    },
+    {
+      "claim": "config vdom\n    edit \"customer-a\"\n    next",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no CLI text. No fetched page shows a create-VDOM CLI snippet; unlisted 32293 documents VDOM creation in the GUI (System > VDOM) and only uses 'config vdom' + 'edit root' to enter an existing VDOM in its FortiGuard example."
+    },
+    {
+      "claim": "config system interface\n        edit \"port5\"\n            set vdom \"customer-a\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no CLI text. Unlisted 32293 shows 'config global / config system interface / edit <interface> / set vdom <VDOM_name>' and warns 'An interface can only be assigned to one of the VDOMs'."
+    },
+    {
+      "claim": "config system admin\n        edit \"ca-admin\"\n            set accprofile \"prof_admin\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no CLI text. Unlisted 32293 gives the per-VDOM admin CLI as 'config global / config system admin / edit <name> / set vdom <VDOM_name> / set password <password> / set accprofile <admin_profile>' and says these admins 'must use either the prof_admin administrator profile, or a custom profile'."
+    },
+    {
+      "claim": "set vdom \"customer-a\"\n            set password <PASSWORD>",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no CLI text. Unlisted 32293 shows the same set vdom / set password / set accprofile lines inside 'config global / config system admin' when creating a per-VDOM administrator."
+    },
+    {
+      "claim": "config system vdom-property\n        set session 100000\n        set ipsec-phase1 20",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no CLI text and the 7.4.0 VDOM pages cover per-VDOM resources via GUI only. The unlisted FortiOS 7.0.9 CLI reference page (cli-reference/102620/config-system-vdom-property) documents 'set session' as 'Maximum guaranteed number of sessions.' and 'set ipsec-phase1' as 'Maximum guaranteed number of VPN IPsec phase 1 tunnels.'; the 7.4.0 counterpart URL serves an empty shell."
+    },
+    {
+      "claim": "Resource limits are global (`config global; config system vdom-property`) per VDOM.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no such text. Unlisted 597696/vdom-overview: 'Global and per-VDOM resources can be configured when the FortiGate is in multi VDOM mode.' The skill's own code block enters 'config vdom' before 'config system vdom-property', contradicting this global-context prose; vdom-property sits under config global in the CLI reference."
+    },
+    {
+      "claim": "Everything under `config global` is system-wide (interfaces, HA, admin, firmware, FortiGuard); policies, routing, VPN are per-VDOM.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no such text. Unlisted 597696 says global settings 'include settings such as interfaces, firmware, DNS, some logging and sandboxing options' - interfaces and firmware match, but HA, admin and FortiGuard are not listed there; per-VDOM policies/routing/VPN matches its best-practices section."
+    },
+    {
+      "claim": "Enabling multi-vdom logs you out and moves existing config into `root`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no such text. Unlisted 32293: 'You will be logged out of the device when the VDOM mode is enabled.' Unlisted 597696: 'When multi VDOM mode is first enabled, all VDOM configurations will move to the root VDOM by default.'"
+    },
+    {
+      "claim": "Management VDOM defaults to `root`; the VDOM holding FortiGuard and DNS needs internet access.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no such text. Unlisted 32293: 'By default, the management VDOM is root.' and 'It is strongly recommended that the management VDOM have Internet access otherwise management-related services, such as FortiGuard updates and queries, will not work.'"
+    },
+    {
+      "claim": "VPN licensing and some security profiles are per VDOM; check feature support.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no such text. No fetched page states that VPN licensing is per VDOM; the guide TOC has a 'VDOM exceptions' entry under the HA chapter hinting some features differ, but the claim is not covered on any page fetched."
+    },
+    {
+      "claim": "A VDOM that has no interface/IP cannot be deleted until its objects are removed.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no such text. Unlisted 597696 only states 'The root VDOM cannot be deleted'; no fetched page describes deletion requirements for non-root VDOMs."
+    },
+    {
+      "claim": "diagnose sys vd list\nget system status",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no CLI text; 'diagnose sys vd' appears on none of the fetched pages, and the 7.4.0 VDOM pages do not show 'get system status' either."
+    },
+    {
+      "claim": "config global\nget system vdom-property",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no CLI text; 'get system vdom-property' appears on none of the pages fetched."
+    },
+    {
+      "claim": "Each VDOM lists its interfaces and resource usage.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no such text; no fetched page describes what a VDOM listing command outputs."
+    }
+  ],
+  "coverage": "Chosen to cover every command, flag and number in both code blocks (set vdom-mode multi-vdom, config vdom edit, config global, config system interface set vdom, config system admin with accprofile/vdom/password, config system vdom-property with set session 100000 and set ipsec-phase1 20, diagnose sys vd list, get system status, get system vdom-property) plus the goal line and every gotcha about scope, defaults, licensing and deletion; the single listed source is the guide TOC landing page and covers none of them.",
+  "verdict": "fail",
+  "suggested_edits": "Replace the single listed source (the administration-guide TOC landing page, which redirects to Getting started and holds no VDOM content) with deep pages: 7.4.0/administration-guide/597696/vdom-overview and 7.4.0/administration-guide/32293/general-configurations cover set vdom-mode multi-vdom, logout on enable, config moving to root, management VDOM defaulting to root plus its FortiGuard/internet requirement, per-VDOM admins (prof_admin profile) and interface assignment. For config system vdom-property (set session/set ipsec-phase1), diagnose sys vd list, get system status and get system vdom-property add CLI or diagnose references - e.g. docs.fortinet.com/document/fortigate/7.0.9/cli-reference/102620/config-system-vdom-property documents vdom-property as a global command with edit <name>, set session and set ipsec-phase1, while the 7.4.0 counterpart URL currently serves an empty shell. Also fix the resource-limit block: it enters config vdom/edit customer-a before config system vdom-property, but vdom-property is a global command, so it should read 'config global / config system vdom-property / edit customer-a / set session 100000 / set ipsec-phase1 20'. The CLI reference calls these 'Maximum guaranteed number of...' values (guarantees, not hard caps), which the skill's 'Resource limits' wording glosses over.",
+  "attestation_sha256": "f49ce0ef72f1b5c7ec39367f4352b1941cf0457d7e50dcbc8d98c72325575a55"
+}

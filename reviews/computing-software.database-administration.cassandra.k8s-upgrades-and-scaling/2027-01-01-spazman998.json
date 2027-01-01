@@ -1,0 +1,58 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.database-administration.cassandra.k8s-upgrades-and-scaling",
+    "version": "2",
+    "sha256": "116d3c93795d526b4c78c47bcfeb12e8f492592fbf2f2f57a606221f39b52561"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://cassandra.apache.org/doc/latest/",
+      "fetched_at": "2027-01-01T07:26:34Z",
+      "http_status": 200,
+      "content_sha256": "4fd7f54614affca929d0b5f3476637093632cbf99e4ea927b31088542a2eb4c7"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Change `size` to scale; the operator decommissions nodes with data streaming.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this: the fetched cassandra.apache.org/doc/latest/ is the documentation landing/TOC page, where 'kubernetes', 'size' and 'decommission' appear zero times, 'operator' occurs only as the CQL nav label 'Operators' and the 'operator's corner' tagline, and 'streaming' only as an Architecture nav label; docs.datastax.com/en/cql/ returns 404."
+    },
+    {
+      "claim": "Version bumps trigger rolling restarts; keep PDB maxUnavailable=1.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this: in the fetched Apache doc root's page text 'rolling', 'restart', 'pod', 'pdb', 'poddisruptionbudget' and 'maxunavailable' appear zero times (its version selector only switches documentation versions), and the DataStax CQL root returns 404 to the web fetch tool and to attest.py's urllib fetcher."
+    },
+    {
+      "claim": "Back up first with Medusa or snapshots.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this: 'medusa' and 'snapshot' appear zero times in the fetched Apache doc root, whose only 'backup' text is the Managing > Operating sidebar TOC label (the page carries no backup sentence at all), and docs.datastax.com/en/cql/ is dead (404 to every fetcher)."
+    },
+    {
+      "claim": "Verify: no stuck pods and schema agreement after changes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this: 'stuck', 'pod' and 'schema agreement' appear zero times in the fetched Apache doc root (its 'schema' matches are data-modeling TOC labels about creating schemas, not agreement between nodes), and the DataStax CQL root returns 404, so no listed page covers the verification step."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the `size`-scaling/decommission-with-streaming bullet, the version-bump rolling-restart bullet with PDB maxUnavailable=1, the Medusa-or-snapshots backup bullet and the schema-agreement verify line - excluding only the title, the intent-only Goal line and the closing draft-status note; both listed URLs were fetched and read, and since cassandra.apache.org/doc/latest/ is a landing/TOC page whose text contains none of the skill's commands, settings, numbers or behaviours while docs.datastax.com/en/cql/ 404s to the web fetch tool and to attest.py's urllib, the dead URL cannot remain in sources[] (check --refetch fails on any URL whose fetch raises), leaving no listed page that states any claim.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but nothing is sourced either: cassandra.apache.org/doc/latest/ is the database documentation landing/TOC page (no Kubernetes, operator size-scaling, decommission, rolling-restart, PDB, Medusa or schema-agreement text anywhere in its 49,873 bytes), and docs.datastax.com/en/cql/ is dead (404 to every fetcher, as is the whole docs.datastax.com/en/ path), so the skill needs new sources entirely. The claims describe the K8ssandra/cass-operator, not Apache Cassandra the database: re-source from docs.k8ssandra.io, probed fetchable (HTTP 200 to attest.py's urllib, reached via the k8ssandra.io/docs/ redirect) - its /tasks/scale/ and /install/upgrade/ sections cover scaling and upgrades (both probed 200, the upgrade page's text mentioning rolling updates) and /components/medusa/ and /tasks/backup-restore/ cover Medusa backups (/components/medusa/ probed 200 with 13 'medusa' mentions) - then verify the PDB maxUnavailable=1 recommendation against the operator's deployment guidance and the schema-agreement check against the Apache operating docs (or nodetool) pages, or soften those two items. Avoid cass-operator.github.io/docs/ (404) and thelastpickle.github.io/cassandra-medusa/ (DNS resolution fails).",
+  "attestation_sha256": "d740685be43b4d30aed32bda327513c20c93f249eb419db8601c6b92c9505239"
+}

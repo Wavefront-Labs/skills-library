@@ -1,0 +1,197 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.computer-graphics-engineering.gpu-optimisation.shader-loop-unrolling-and-constant-folding",
+    "version": "2",
+    "sha256": "1aff3e17dfa18eb3cb7764ecde5126de83b8804430ec29b55aba08b58712afdf"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-for",
+      "fetched_at": "2026-12-02T05:03:26Z",
+      "http_status": 200,
+      "content_sha256": "8adb687adf2611cea4c688e4ccf3b2545ff48956ec3505e29d5156eeb20a732d"
+    },
+    {
+      "url": "https://github.com/KhronosGroup/GLSL/blob/main/extensions/ext/GL_EXT_control_flow_attributes.txt",
+      "fetched_at": "2026-12-02T05:03:26Z",
+      "http_status": 200,
+      "content_sha256": "97557f8bef9feb4973e0454fce9a0b20f04306659323b3891f44f059cc4db419"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "[unroll] for (int i = 0; i < 8; i++) { ... }",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-for",
+      "evidence_quote": "Unroll the loop until it stops executing. Can optionally specify the maximum number of times the loop is to execute.",
+      "note": "The for statement page's attribute table lists unroll(x) for the for statement, unrolling the loop until it stops executing."
+    },
+    {
+      "claim": "[unroll(4)] for (...)                            // partial",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-for",
+      "evidence_quote": "Can optionally specify the maximum number of times the loop is to execute.",
+      "note": "unroll(x) documents an optional maximum number of iterations, which is the partial-unroll meaning of [unroll(4)]."
+    },
+    {
+      "claim": "[loop] for (int i = 0; i < n; i++) { ... }       // keep as a loop",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-for",
+      "evidence_quote": "Generate code that uses flow control to execute each iteration of the loop.",
+      "note": "The page's loop attribute row reads 'Generate code that uses flow control to execute each iteration of the loop', matching keep-as-a-loop."
+    },
+    {
+      "claim": "force (needs constant trip count)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The for statement page documents unroll(x) but never states a constant-trip-count requirement, and no other listed source covers it."
+    },
+    {
+      "claim": "GLSL with `GL_EXT_control_flow_attributes`:\n```glsl\n#extension GL_EXT_control_flow_attributes : require",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/KhronosGroup/GLSL/blob/main/extensions/ext/GL_EXT_control_flow_attributes.txt",
+      "evidence_quote": "Including the following line in a shader will control the language features described in this extension",
+      "note": "The extension text specifies the #extension GL_EXT_control_flow_attributes line for controlling the language features it describes."
+    },
+    {
+      "claim": "[[unroll]] for (int i = 0; i < 8; i++) { }",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/KhronosGroup/GLSL/blob/main/extensions/ext/GL_EXT_control_flow_attributes.txt",
+      "evidence_quote": "*unroll* | Loop | remove or reduce loop control flow",
+      "note": "The extension's attribute table lists unroll as relevant on Loop with intent 'remove or reduce loop control flow'; 'Loop' includes for loops."
+    },
+    {
+      "claim": "[[dont_unroll]] for (...) { }",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/KhronosGroup/GLSL/blob/main/extensions/ext/GL_EXT_control_flow_attributes.txt",
+      "evidence_quote": "*dont_unroll* | Loop | keep loop control flow",
+      "note": "The extension's attribute table lists dont_unroll as relevant on Loop with intent 'keep loop control flow'."
+    },
+    {
+      "claim": "MSL: `#pragma unroll` inside the function body (clang).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers Metal Shading Language or its #pragma unroll; the Microsoft page is HLSL and the extension text is GLSL."
+    },
+    {
+      "claim": "- Loop count from a `#define` or a `const int` folds; from a uniform it doesn't.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses constant folding of #define or const int loop counts versus uniforms."
+    },
+    {
+      "claim": "Vulkan `layout(constant_id = 0) const int KERNEL = 9;`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source documents this GLSL declaration. The Vulkan pipelines chapter, checked via its GitHub source (KhronosGroup/Vulkan-Docs chapters/pipelines.adoc) after docs.vulkan.org 403-blocked all fetchers, documents VkSpecializationInfo and constantID map entries but no GLSL layout syntax."
+    },
+    {
+      "claim": "give constant folding without separate source\n  variants; the driver folds at pipeline creation.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Source 403-blocked for web_fetch, curl and attest.py's urllib. Its GitHub source text reads 'Specialization constants are a mechanism whereby constants in a SPIR-V module can: have their constant value specified at the time the sname:VkPipeline is created', consistent with the claim."
+    },
+    {
+      "claim": "Metal\n  function constants, D3D: compile-time defines",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers Metal function constants or D3D compile-time defines."
+    },
+    {
+      "claim": "Dead branches on constant `bool`s disappear entirely.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers dead-branch elimination on constant bools."
+    },
+    {
+      "claim": "`float w[9]; ... w[i]` with non-constant `i` may go to scratch (slow) on some compilers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers dynamic array indexing spilling to scratch memory on some compilers."
+    },
+    {
+      "claim": "Unroll so\n`i` becomes constant, or use constant arrays in a uniform/constant buffer.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers unrolling to constant indices or using constant arrays in a uniform/constant buffer to avoid scratch."
+    },
+    {
+      "claim": "DXC: `-Fc out.asm` (DXIL), then RGA/vendor tools for ISA.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source documents the DXC command line or its -Fc flag; the Microsoft page covers only the HLSL for statement."
+    },
+    {
+      "claim": "Vulkan: `VK_KHR_pipeline_executable_properties` gives instruction counts and register usage at\n  runtime; RGA and Mali OC offline.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Source 403-blocked for web_fetch, curl and attest.py's urllib. Its GitHub source text says, extension-conditional, the compiler 'should capture statistics for the pipeline executables produced by the compile process which can: later be retrieved by calling vkGetPipelineExecutableStatisticsKHR'; 'instruction counts and register usage', RGA and Mali OC do not appear in the chapter."
+    },
+    {
+      "claim": "Forcing `[unroll]` on long loops with texture fetches can explode register pressure and lower\n  occupancy, making the shader slower overall.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers register pressure, occupancy or the texture-fetch unroll trade-off."
+    },
+    {
+      "claim": "Loops containing derivative operations must stay uniform; unrolling doesn't fix non-uniform\n  derivative use.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The GLSL extension text mentions no derivative operations or uniform control flow; no other listed source covers it."
+    },
+    {
+      "claim": "Some drivers ignore hints; the ISA is the truth.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The GLSL extension text calls the unroll/dont_unroll attributes 'strong requests to the consumer' rather than guarantees, which is consistent with, but does not state, some drivers ignoring them."
+    },
+    {
+      "claim": "Unrolled loops remove counter/branch overhead, let the compiler schedule fetches early, and turn\narray indexing into registers",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers these unrolling benefits; the Microsoft page only describes compiler fallback between rolled and unrolled loop forms."
+    },
+    {
+      "claim": "(dynamic indexing into local arrays may spill to scratch memory).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers scratch-memory spills from dynamic indexing into local arrays."
+    },
+    {
+      "claim": "Costs: code size, instruction cache pressure, and registers (lower occupancy).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers unrolling costs in code size, instruction cache pressure or occupancy."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every line that asserts a command, flag, attribute, number or behaviour: the two Why-paragraph behaviour sentences; the whole HLSL attribute block (the [unroll], [unroll(4)] and [loop] lines with their force-needs-constant-trip-count, partial and keep-as-a-loop comments); the whole GLSL block (the GL_EXT_control_flow_attributes extension with its #extension require line, the [[unroll]] and [[dont_unroll]] examples); the MSL #pragma unroll statement; every Make-bounds-constant bullet (the #define/const-int/uniform folding rule, the Vulkan layout(constant_id = 0) declaration with Metal function constants and D3D compile-time defines and the driver-folds-at-pipeline-creation claim, dead-branch elimination); the dynamic-indexing-to-scratch behaviour with its unroll/constant-array remedy; the whole Check-the-result block (DXC -Fc out.asm, VK_KHR_pipeline_executable_properties with instruction counts, register usage, RGA and Mali OC, and the compare-before/after line); and all three gotchas (register pressure and occupancy, derivative uniformity, drivers ignoring hints) - excluding only the title, headings, frontmatter and the Verify checklist, which are reader instructions rather than checkable claims; both fetchable listed sources were fetched and read with the web fetch tool and with attest.py's urllib fetcher (every quote tested against its norm() text), and the Vulkan pipelines chapter was dropped from sources[] because docs.vulkan.org returns 403 to web_fetch, curl with browser and curl user agents and attest.py's fetcher alike, so its two claims are gated with the 403 recorded in their notes.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted: the attribute core is confirmed on the two fetchable pages (Microsoft for [unroll]/[unroll(4)]/[loop], GL_EXT_control_flow_attributes.txt for [[unroll]]/[[dont_unroll]]). The fail is coverage: (1) the Vulkan pipelines chapter URL 403-blocked every fetcher used here (web_fetch, curl with browser/curl user agents, attest.py's urllib), so its specialization-constant and pipeline-executable claims could not be verified - the page is generated from KhronosGroup/Vulkan-Docs chapters/pipelines.adoc, readable on GitHub, which documents specializations applied at pipeline creation and (extension-conditional) vkGetPipelineExecutableStatisticsKHR but not the GLSL layout(constant_id) declaration - so cite a fetchable mirror or the GLSL specification for the declaration and add the VK_KHR_pipeline_executable_properties extension page for the statistics; (2) no listed source covers the constant-trip-count requirement of [unroll], MSL #pragma unroll, DXC -Fc out.asm, RGA/Mali OC, dynamic-indexing scratch spills, dead-branch elimination, the derivative-uniformity rule or the register-pressure/occupancy gotchas - add the HLSL attributes reference, the Metal Shading Language specification, DXC command-line documentation and vendor shader-optimization guides, or trim those claims.",
+  "attestation_sha256": "fea0e5d7e83f30b488d1fb8a47c8b38bb9bb61bdf4b01e2acff6f938e36f6729"
+}

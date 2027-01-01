@@ -1,0 +1,84 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.compiler-construction.instruction-selection",
+    "version": "2",
+    "sha256": "463492d6da24fddc4d0d83f118914342588ae9f05bf0018bee5d4bf4ebdcedcf"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://craftinginterpreters.com/",
+      "fetched_at": "2027-01-01T06:28:55Z",
+      "http_status": 200,
+      "content_sha256": "90acdc21820cf39ca8b9d210e565e352d77044ef0ab2c7e373b5dcb1ca37ec8a"
+    },
+    {
+      "url": "https://llvm.org/docs/",
+      "fetched_at": "2027-01-01T06:28:55Z",
+      "http_status": 200,
+      "content_sha256": "1904fb6774f421509b30ec041bea57e8c71f7772da702d1a2d69eca40ce3fc71"
+    },
+    {
+      "url": "https://llvm.org/docs/tutorial/",
+      "fetched_at": "2027-01-01T06:28:55Z",
+      "http_status": 200,
+      "content_sha256": "6dc75beb0fd572dfbb28cbab2423a34b2665da3dedc2a436fe8fea60073d9500"
+    },
+    {
+      "url": "https://mlir.llvm.org/docs/",
+      "fetched_at": "2027-01-01T06:28:55Z",
+      "http_status": 200,
+      "content_sha256": "5c5346edcfec5d46a64f876c1fc90799ae431a021b23c6e190d9a5fa582ac47f"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Goal: map IR to instructions.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Tree/DAG pattern matching with cost (BURG)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "macro expansion with peephole cleanup",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Use addressing modes and fused instructions (LEA, FMA).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "LLVM uses SelectionDAG/GlobalISel.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    },
+    {
+      "claim": "Verify: generated assembly for sample expressions is compact and correct.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": ""
+    }
+  ],
+  "coverage": "I extracted every concrete claim in the skill body and checked each against the full text of all four fetched sources: the IR-to-instructions goal, both selection strategies (Tree/DAG pattern matching with cost (BURG); macro expansion with peephole cleanup), the addressing-mode and fused-instruction advice including the LEA and FMA instruction names, the LLVM SelectionDAG/GlobalISel claim, and the assembly-verification behaviour.",
+  "verdict": "fail",
+  "suggested_edits": "All four listed sources are landing/TOC pages and none covers any claim: llvm.org/docs/ and llvm.org/docs/tutorial/ mention GlobalISel only as navigation titles ('Global Instruction Selection', 'Porting GlobalISel to a New Target') and never mention SelectionDAG, BURG, cost models, peephole or macro expansion; craftinginterpreters.com/ is a book landing page about tree-walking and bytecode interpreters (no native-code instruction selection at all); mlir.llvm.org/docs/ is a TOC whose 'Pattern Rewriting: Generic DAG-to-DAG' entry only name-matches the DAG half. Re-source with deep pages: https://llvm.org/docs/GlobalISel/index.html and https://llvm.org/docs/CodeGenerator.html (SelectionDAG instruction selection, selection phases) for 'LLVM uses SelectionDAG/GlobalISel', https://llvm.org/docs/WritingAnLLVMBackend.html plus the TableGen/MIR-pattern and peephole docs for the two selection strategies, an x86 reference for LEA/FMA and addressing modes, and a BURS/BURG source (e.g. the iburg paper) for '(BURG)'; drop or replace craftinginterpreters.com/, and if MLIR should stay use the deep pattern-rewriting page.",
+  "attestation_sha256": "21b996816838c5b1f84b28b26d2ca40490ebd52929383287ab485501c8406a69"
+}

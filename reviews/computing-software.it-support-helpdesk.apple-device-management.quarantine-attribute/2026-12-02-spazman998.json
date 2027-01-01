@@ -1,0 +1,84 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.it-support-helpdesk.apple-device-management.quarantine-attribute",
+    "version": "2",
+    "sha256": "a1c4eca5622cffc0874e4a6551a6e2339ded11888616b49fe1829a7e5ec51af5"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web",
+      "fetched_at": "2026-12-02T04:30:00Z",
+      "http_status": 200,
+      "content_sha256": "8e76c16632254731699c0fcc7a40afd28ee947b30beae9f4a6d18d53278a4762"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution",
+      "fetched_at": "2026-12-02T04:30:00Z",
+      "http_status": 200,
+      "content_sha256": "42b4ba25bd11140b728c9a9644843c91232782b9faf6ae6e9df34fa947caac67"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "View: `xattr -l file`; delete flag: `xattr -d com.apple.quarantine file`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source documents xattr: the readable Gatekeeper page contains no occurrence of 'xattr' (or 'quarantine') anywhere in its text, and the notarization page, read through Apple's machine-readable markdown rendition, never names xattr either, so the xattr -l view command and the xattr -d delete command with the com.apple.quarantine attribute could not be checked."
+    },
+    {
+      "claim": "Files installed by MDM or the installer command generally lack quarantine.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it: the readable Gatekeeper page never mentions quarantine or MDM-installed files lacking it (its only device-management wording is about restricting Gatekeeper policy overrides), and the notarization page's markdown rendition has no MDM text and names installer packages only as notarization deliverables."
+    },
+    {
+      "claim": "Browsers and AirDrop add it",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The developer.apple.com URL returns 200 but a JavaScript-required shell with no article text for the fetcher; Apple's markdown rendition for automated tools says 'In macOS 10.15 and later, apps can load quarantined plug-ins — those downloaded from the internet or transferred with AirDrop — only if the plug-in is notarized', covering internet downloads and AirDrop but never naming browsers."
+    },
+    {
+      "claim": "Gatekeeper evaluates at first launch.",
+      "verdict": "confirmed",
+      "source_url": "https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web",
+      "evidence_quote": "Therefore by default, all software in macOS is checked for known malicious content the first time it’s opened, regardless of how it arrived on the Mac"
+    },
+    {
+      "claim": "For scripts, `xattr -dr com.apple.quarantine /path` is a last resort.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it: neither the readable Gatekeeper page nor the notarization page's markdown rendition ever mentions xattr, so the recursive xattr -dr com.apple.quarantine command and its last-resort use for scripts could not be checked."
+    },
+    {
+      "claim": "stripping quarantine on untrusted downloads bypasses user warnings",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it: the readable Gatekeeper page describes Gatekeeper's first-open approval prompt for downloaded software but never mentions the quarantine attribute or removing it, and the notarization page's markdown rendition never discusses stripping the attribute either."
+    },
+    {
+      "claim": "`xattr -l` lists no quarantine on a deployed app.\n- App launches silently.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it: the verify expectations depend on the quarantine attribute and the xattr -l command, neither of which appears in the readable Gatekeeper page or the notarization page's markdown rendition, so a deployed app listing no quarantine and launching silently could not be checked."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every command, flag and behaviour: the xattr -l view command, the xattr -d com.apple.quarantine delete command, the xattr -dr com.apple.quarantine recursive command for scripts, the MDM- or installer-installed-files behaviour, the browsers-and-AirDrop behaviour, the Gatekeeper first-launch behaviour, the gotcha that stripping quarantine bypasses user warnings, and the two verify expectations, excluding only the title, the goal line, section labels, frontmatter description and pure advice lines that assert nothing checkable about macOS; both listed sources were fetched with the web fetch tool and with attest.py's urllib fetcher, the Apple Platform Security Gatekeeper page being fully readable static HTML while the developer.apple.com notarization URL returns 200 but a JavaScript-required shell whose article text is only available through the markdown rendition Apple points automated tools to, which was read to judge coverage.",
+  "verdict": "fail",
+  "suggested_edits": "Every xattr command in the skill is unverifiable from the listed sources, and so is the MDM/installer behaviour: neither the Apple Platform Security Gatekeeper page nor the notarization page (in any rendition) mentions xattr, the com.apple.quarantine attribute, or MDM/installer-installed files lacking the attribute. Fix the sources: (1) add a source documenting the xattr(1) command and the com.apple.quarantine attribute, e.g. the macOS xattr man page or Apple's 'Safely open apps on your Mac' support article (verify it actually names the attribute before citing); (2) add a source stating that apps installed by MDM or the installer command do not get the quarantine attribute, e.g. Apple MDM or MDM-vendor documentation; (3) cite the machine-readable markdown URL (https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution.md) instead of, or alongside, the HTML page, because attest.py's fetcher receives a JavaScript-required shell from the HTML URL while the .md URL serves the article text verbatim; (4) if the 'Browsers' wording is kept, cite a source that names browsers specifically, since the notarization page only says 'downloaded from the internet or transferred with AirDrop'.",
+  "attestation_sha256": "aac27d493f0f5ac7f1abb6ebfdae9519468a9416f9cf3ec8448d721e2dcffe0d"
+}

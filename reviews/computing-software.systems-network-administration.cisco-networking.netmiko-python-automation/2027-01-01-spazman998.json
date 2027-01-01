@@ -1,0 +1,183 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.cisco-networking.netmiko-python-automation",
+    "version": "2",
+    "sha256": "8916ab5637f48db9fcda99a9e505ea4c338b847f66424c251e2e5541b7544629"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://github.com/ktbyers/netmiko",
+      "fetched_at": "2027-01-01T11:23:23Z",
+      "http_status": 200,
+      "content_sha256": "7f52bd7924dbcc84a8312ae975ca31e5de78945b8c183165d5a9c1984fdcf848"
+    },
+    {
+      "url": "https://github.com/networktocode/ntc-templates",
+      "fetched_at": "2027-01-01T11:23:23Z",
+      "http_status": 200,
+      "content_sha256": "89cc65c8a8f7af82c57d1d9fd9eed91b992f7fb3a4dd0340f19e001bba2f68ae"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Netmiko wraps Paramiko SSH with per-platform prompt handling.",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ktbyers/netmiko",
+      "evidence_quote": "Multi-vendor library to simplify Paramiko SSH connections to network devices",
+      "note": "Repo About description (also the page title). The README's Why Netmiko? section adds that Netmiko works 'across a very broad set of platforms' while 'abstracting away low-level state control (i.e. eliminate low-level regex pattern matching to the extent practical)', and its example calls net_connect.find_prompt()."
+    },
+    {
+      "claim": "from netmiko import ConnectHandler\ndev = {\"device_type\": \"cisco_ios\", \"host\": \"10.0.0.5\", \"username\": \"netops\",",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ktbyers/netmiko",
+      "evidence_quote": "from netmiko import connecthandler cisco_881 = { \"device_type\" : \"cisco_ios\" , \"host\" : \"10.10.10.10\" , \"username\" : \"test\" ,",
+      "note": "README Getting started example, prefaced by 'Supported device_types can be found in ssh_dispatcher.py, see CLASS_MAPPER keys.'; the dict continues with password, \"port\": 8022 (# optional, defaults to 22) and \"secret\" (# optional, defaults to '')."
+    },
+    {
+      "claim": "\"password\": os.environ[\"NET_PASS\"], \"secret\": os.environ.get(\"ENABLE_PASS\", \"\"),",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ktbyers/netmiko",
+      "evidence_quote": "\"password\" : \"password\" , \"port\" : 8022 , # optional, defaults to 22 \"secret\" : \"secret\" , # optional, defaults to '' }",
+      "note": "README device dictionary: both keys appear, and the secret entry documents the empty-string default that the skill's os.environ.get(\"ENABLE_PASS\", \"\") mirrors."
+    },
+    {
+      "claim": "\"secret\": os.environ.get(\"ENABLE_PASS\", \"\"),\n       \"fast_cli\": False}",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fast_cli parameter is documented on neither listed page; the README example dict contains only device_type, host, username, password, port and secret."
+    },
+    {
+      "claim": "with ConnectHandler(**dev) as conn:",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ktbyers/netmiko",
+      "evidence_quote": "Use ConnectHandler as a context manager (a with block) so the SSH session is always disconnected when the block ends, even if a command raises an exception.",
+      "note": "README prose in Getting started; the same section adds that without a with block you must call net_connect.disconnect() when you are finished."
+    },
+    {
+      "claim": "with ConnectHandler(**dev) as conn:\n    conn.enable()",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The context-manager form is confirmed by README prose (previous claim), but the enable() method itself appears nowhere on either listed source page; netmiko documents it in EXAMPLES.md and the API docs, which are not listed sources."
+    },
+    {
+      "claim": "out = conn.send_command(\"show ip interface brief\", use_textfsm=True)   # list of dicts",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README shows net_connect.send_command(\"show ip int brief\") returning raw output, but the use_textfsm argument and the structured list-of-dicts return are documented on neither listed page."
+    },
+    {
+      "claim": "if i[\"status\"] == \"up\" and i[\"proto\"] != \"up\":\n            print(i[\"interface\"])",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "status, proto and interface are ntc-templates TextFSM field names for the cisco_ios show ip interface brief template; neither listed page documents any template or its field names."
+    },
+    {
+      "claim": "`use_textfsm=True` uses ntc-templates (pip install ntc-templates).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The netmiko README never states that use_textfsm uses ntc-templates (its only TextFSM mention is a 'Netmiko and TextFSM' tutorial link), and the ntc-templates README never mentions Netmiko or a pip install line (installation is delegated to its external docs site)."
+    },
+    {
+      "claim": "Without a template you get\nraw text.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source states the no-template fallback. The netmiko README example does print an unparsed 'Interface IP-Address OK? Method Status Protocol ...' table, which is consistent with the claim but is not a statement of it."
+    },
+    {
+      "claim": "device_type examples: `cisco_ios`, `cisco_xe`, `cisco_nxos`, `cisco_asa`, `arista_eos`,\n`juniper_junos`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Only cisco_ios is shown (in the README example dict); cisco_xe, cisco_nxos, cisco_asa, arista_eos and juniper_junos appear on neither page - the README defers the device_type list to ssh_dispatcher.py CLASS_MAPPER keys and PLATFORMS.md, separate files that are not listed sources."
+    },
+    {
+      "claim": "out = conn.send_config_set(cmds, cmd_verify=True)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The method itself is shown in the README example (output = net_connect.send_config_set(config_commands), under 'Execute configuration change commands (will automatically enter into config mode)'), but the cmd_verify argument is documented on neither listed page."
+    },
+    {
+      "claim": "if \"% Invalid\" in out or \"% Incomplete\" in out:\n        raise RuntimeError(out)\n    conn.save_config()",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither the '% Invalid'/'% Incomplete' error strings nor the save_config() method appear on either listed page; the README's config example output ends at the device prompt with no error handling."
+    },
+    {
+      "claim": "For files: `send_config_from_file(\"ntp.txt\")`. Long-running commands: `send_command(...,\nread_timeout=300)`; interactive prompts: `send_command_timing` or `expect_string=r\"confirm\"`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "send_config_from_file, read_timeout, send_command_timing and expect_string are all absent from both listed pages; netmiko documents them in EXAMPLES.md and the class reference, which are not listed sources."
+    },
+    {
+      "claim": "from concurrent.futures import ThreadPoolExecutor\ndef job(host):",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Python standard library (concurrent.futures); neither listed source is a Python language reference."
+    },
+    {
+      "claim": "with ConnectHandler(**{**dev, \"host\": host}) as c:",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ktbyers/netmiko",
+      "evidence_quote": "Establish an SSH connection to the device by passing in the device dictionary.",
+      "note": "README Getting started; the example opens 'with ConnectHandler(**cisco_881) as net_connect:' where cisco_881 is the device dictionary containing the host key, which is what the skill's per-host dict merge relies on."
+    },
+    {
+      "claim": "return host, c.send_command(\"show version | i uptime\")",
+      "verdict": "confirmed",
+      "source_url": "https://github.com/ktbyers/netmiko",
+      "evidence_quote": "output = net_connect . send_command ( \"show ip int brief\" ) print ( output )",
+      "note": "README 'Execute show commands.' example: send_command takes an arbitrary show command inside a with block, which is what the skill's job() does per device."
+    },
+    {
+      "claim": "with ThreadPoolExecutor(max_workers=20) as ex:\n    for host, res in ex.map(job, hosts):",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Python standard library; max_workers=20 and ex.map are covered by no listed source (the word 'concurrent' appears on neither page)."
+    },
+    {
+      "claim": "Keep workers moderate (TACACS servers and VTY line limits).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "TACACS and VTY appear on neither listed page ('tacacs' 0 hits, 'vty' 0 hits in both pages' text)."
+    },
+    {
+      "claim": "Use `reload in` / revert timers on changes that can cut management access.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The IOS 'reload in' command is documented on neither page; the only 'reload' strings on the netmiko page are GitHub UI chrome ('Reload to refresh your session')."
+    },
+    {
+      "claim": "set `session_log` only to a\n  protected path (it captures passwords typed).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The session_log parameter and its password-capturing behaviour appear on neither listed page; the single 'session_log' hit on the netmiko page is an unrelated GitHub UI feature-flag string."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete command, flag, setting, number, limit and behaviour - the Paramiko/prompt-handling sentence, every device-dictionary key (device_type, host, username, password, secret, fast_cli), the with/enable() usage, send_command with use_textfsm=True plus its status/proto/interface fields, the use_textfsm/ntc-templates and raw-text statements, all six device_type examples, send_config_set(cmds, cmd_verify=True), the % Invalid/% Incomplete check, save_config(), send_config_from_file, read_timeout=300, send_command_timing, expect_string, ThreadPoolExecutor with max_workers=20, the TACACS/VTY worker-limit advice, the reload-in advice and the session_log password-capture behaviour - while pure workflow advice (dry-run, pre-condition checks, credentials-from-environment prose) and the Verify checklist, which assert no product behaviour, were not claimed; both listed sources were fetched and read in full, and all six confirmed claims are evidenced from the netmiko README because the ntc-templates README text supports none of them.",
+  "verdict": "fail",
+  "suggested_edits": "Add netmiko's EXAMPLES.md and/or the readthedocs class reference plus PLATFORMS.md (or ssh_dispatcher.py) as sources so that enable(), save_config(), send_config_from_file(), send_command_timing, expect_string, read_timeout, cmd_verify, fast_cli, session_log and the cisco_xe/cisco_nxos/cisco_asa/arista_eos/juniper_junos device types can be evidenced, and cite the ntc-templates docs pages (which carry the pip install line and TextFSM usage with Netmiko) instead of the repo root, whose README no longer mentions Netmiko at all; the current two repo-root sources cannot pass docs-check because 15 of 21 claims, including most of the skill's API surface, are not on either page.",
+  "attestation_sha256": "cb1334ed130c340a428974ce8017ca6590e468ead5d26007be98e527b51e810d"
+}

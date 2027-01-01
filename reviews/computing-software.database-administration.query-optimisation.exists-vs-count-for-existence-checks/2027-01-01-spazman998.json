@@ -1,0 +1,146 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.database-administration.query-optimisation.exists-vs-count-for-existence-checks",
+    "version": "2",
+    "sha256": "a94a09621b73377ce8f7d89fc86eef169e90bf193a50eb009ff38b1e95cfbd56"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS",
+      "fetched_at": "2027-01-01T07:40:00Z",
+      "http_status": 200,
+      "content_sha256": "f0db5f545222ee1e1dc885acad345be856db8a852b6b14035e27d1a1cbe05d06"
+    },
+    {
+      "url": "https://use-the-index-luke.com/sql/partial-results/top-n-queries",
+      "fetched_at": "2027-01-01T07:36:00Z",
+      "http_status": 200,
+      "content_sha256": "6058c9f89abe724f9605c9e983339a296ff08f0cfcffbb79c6baa41e21d136a8"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/exists-transact-sql",
+      "fetched_at": "2027-01-01T07:40:30Z",
+      "http_status": 200,
+      "content_sha256": "3bc48cb3aec8900d9bfe056e63b3d38f6391c511ec21bfc460aa740824ce2b00"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "COUNT must find **all** matching rows.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states COUNT's execution behaviour: 'count' appears once in the PostgreSQL page (a news headline) and on the Microsoft page only inside 'accounts'/'accountant' sample-output surnames and 'topic' footer text; neither page contrasts COUNT(*) with EXISTS."
+    },
+    {
+      "claim": "For a customer with 50,000 open orders, that is 50,000 index entries (and maybe heap visits) to answer a yes/no question.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Illustrative numbers with no counterpart in any fetched source; no page mentions heap visits or index-entry counts for existence checks."
+    },
+    {
+      "claim": "SELECT EXISTS (SELECT 1 FROM orders WHERE customer_id = 42 AND status = 'open');",
+      "verdict": "confirmed",
+      "source_url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS",
+      "evidence_quote": "another common convention is to write EXISTS(SELECT 1 FROM ... WHERE ...) or some other dummy constant",
+      "note": "PostgreSQL documents the EXISTS (subquery) syntax with boolean true/false results and the EXISTS(SELECT 1 ...) convention quoted; the bare select-list placement of the command is not itself exemplified on the page."
+    },
+    {
+      "claim": "SELECT 1 FROM orders WHERE customer_id = 42 AND status = 'open' LIMIT 1;",
+      "verdict": "confirmed",
+      "source_url": "https://use-the-index-luke.com/sql/partial-results/top-n-queries",
+      "evidence_quote": "MySQL and PostgreSQL use the limit clause to restrict the number of rows to be fetched.",
+      "note": "The page's MySQL/PostgreSQL example uses LIMIT 10 rather than LIMIT 1; the documented clause effect (restricting the number of rows fetched) is the same."
+    },
+    {
+      "claim": "TOP 1 / FETCH FIRST 1 ROW ONLY",
+      "verdict": "confirmed",
+      "source_url": "https://use-the-index-luke.com/sql/partial-results/top-n-queries",
+      "evidence_quote": "All of the above shown SQL queries are special because the databases recognize them as top-N queries.",
+      "note": "The page documents limit (MySQL/PostgreSQL), top (SQL Server) and fetch first (SQL:2008, available in IBM Db2, PostgreSQL, SQL Server 2012 and Oracle 12c) as one top-N feature; its examples use N=10 and the spelling FETCH FIRST 10 ROWS ONLY."
+    },
+    {
+      "claim": "Execution stops at the first match.",
+      "verdict": "confirmed",
+      "source_url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS",
+      "evidence_quote": "The subquery will generally only be executed long enough to determine whether at least one row is returned, not all the way to completion."
+    },
+    {
+      "claim": "With an index on `(customer_id, status)` it is a single index probe.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes index probes for existence checks: the PostgreSQL page never mentions indexes here, and use-the-index-luke's top-N discussion covers pipelined ORDER BY, not composite-key probes without sorting."
+    },
+    {
+      "claim": "SELECT c.* FROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.status = 'open');",
+      "verdict": "confirmed",
+      "source_url": "https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS",
+      "evidence_quote": "The subquery can refer to variables from the surrounding query, which will act as constants during any one evaluation of the subquery",
+      "note": "PostgreSQL documents correlated EXISTS subqueries - its own example is SELECT col1 FROM tab1 WHERE EXISTS (SELECT 1 FROM tab2 WHERE col2 = tab1.col2) - so the quoted sentence covers the correlation the command relies on."
+    },
+    {
+      "claim": "Optimisers turn this into a semi-join (stop per customer at the first order).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'semi' appears zero times in all three fetched pages; PostgreSQL documents only the result semantics (the example 'produces at most one output row for each tab1 row, even if there are several matching tab2 rows') and never states an optimiser transformation."
+    },
+    {
+      "claim": "some optimisers (SQL Server often, Oracle sometimes) rewrite `count > 0` automatically, PostgreSQL and MySQL generally do not.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'rewrite' appears zero times on the PostgreSQL and Microsoft pages (once on use-the-index-luke, in an unrelated sidebar blog title); no page mentions COUNT(*) > 0 or any optimiser rewriting it, so the whole rewrite matrix is uncovered."
+    },
+    {
+      "claim": "For \"show 99+\" UI badges, cap the work: `SELECT count(*) FROM (SELECT 1 FROM t WHERE ... LIMIT 100) s;`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The capped-count pattern (counting a LIMIT 100 subquery) appears in no fetched source; use-the-index-luke never combines COUNT with LIMIT and neither other page shows it."
+    },
+    {
+      "claim": "Django `.exists()`, SQLAlchemy `session.query(q.exists()).scalar()` / `select(exists().where(...))`, Rails `.exists?`, EF `.Any()` all generate EXISTS/LIMIT 1.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No ORM documentation is listed: 'django' and 'sqlalchemy' appear zero times in all three fetched pages, and none states what these ORM methods generate."
+    },
+    {
+      "claim": "Using `.count() > 0` or loading rows defeats it.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source compares .count() > 0 with EXISTS or discusses loading rows."
+    },
+    {
+      "claim": "`EXPLAIN ANALYZE` for the EXISTS version shows `actual rows=1` on the index scan (`Limit` or semi-join stops early) versus thousands for the COUNT version",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'explain' appears zero times in the PostgreSQL subquery-expressions page and the Microsoft page; use-the-index-luke shows Db2/Oracle plan tables only, with no EXPLAIN ANALYZE output or 'actual rows' for an EXISTS query."
+    },
+    {
+      "claim": "latency becomes independent of how many rows match.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source ties latency to matching-row count for existence checks; use-the-index-luke states the analogous property only for pipelined top-N queries ('the response time of a pipelined top-N query is always the same; this is almost independent of the table size')."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: both recommended commands (the SELECT EXISTS form and the SELECT 1 ... LIMIT 1 form) with their dialect-spelling comment, the correlated-predicate command, the capped-count command, every number (50,000 orders / 50,000 index entries, LIMIT 100) and every behaviour claim (COUNT reading all matches, execution stopping at the first match, the single index probe, the semi-join transformation, the SQL Server/Oracle/PostgreSQL/MySQL count > 0 rewrite matrix, ORM-generated EXISTS, .count() > 0 defeating it, EXPLAIN ANALYZE actual rows=1, latency independent of matches) - excluding only the title, the frontmatter description and pure advice sentences whose factual content is already covered by the listed claims.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but 10 of 15 claims are uncovered by the listed sources: the PostgreSQL page covers only EXISTS's early stop, correlation and the SELECT 1 convention; the use-the-index-luke top-N page never mentions EXISTS or COUNT (it does confirm the LIMIT/TOP/FETCH FIRST dialect spellings); the Microsoft page states only T-SQL existence semantics ('Returns TRUE if a subquery contains any rows'), which no skill claim needs. Re-source rather than reword: keep the PostgreSQL source (it confirms early stopping), add ORM vendor references for Django .exists(), SQLAlchemy Query.exists(), Rails ActiveRecord .exists? and EF Core Any() (docs.djangoproject.com/en/stable/ref/models/querysets/#exists probed fetchable today, HTTP 200, recommending exists() as more efficient; the others not probed), consider PostgreSQL's queries-limit.html (probed 200, section 7.6 LIMIT and OFFSET, though it does not name FETCH FIRST) for the LIMIT 1 command, and either find sources that state the rewrite matrix (SQL Server often/Oracle sometimes rewriting count > 0, PostgreSQL and MySQL not), the semi-join transformation, the 50,000-index-entry rationale, the capped-count query, the single index probe and the EXPLAIN ANALYZE actual rows=1 verification, or drop/soften those claims, since none of the current sources say any of it.",
+  "attestation_sha256": "017311af96b22e7558c2ce850d0c335f7ba582306aa2a3abab7f2c02bd5160ee"
+}

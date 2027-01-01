@@ -1,0 +1,166 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.d.d-inline-asm-x86-syntax",
+    "version": 2,
+    "sha256": "af98fb3773369a9522c18003299aed002bd5dd020903a3b1660c2e5040ca96d9"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://dlang.org/spec/spec.html",
+      "fetched_at": "2026-12-02T05:29:34Z",
+      "http_status": 200,
+      "content_sha256": "d1f7f89c5d9fd4cf6ff495f3112d28ccedaebe757d143de13a23c3202b57dcbd"
+    },
+    {
+      "url": "https://dlang.org/phobos/index.html",
+      "fetched_at": "2026-12-02T05:29:34Z",
+      "http_status": 200,
+      "content_sha256": "e371905499f1b15067b3642214579ddb3e7042a01202bb162202ab89e23a2306"
+    },
+    {
+      "url": "https://dub.pm/",
+      "fetched_at": "2026-12-02T05:29:34Z",
+      "http_status": 200,
+      "content_sha256": "4fc315deec768de6f1e512a4b49a3a5bc316514c35a1c7a919125935133ef5b9"
+    },
+    {
+      "url": "https://ddili.org/ders/d.en/index.html",
+      "fetched_at": "2026-12-02T05:29:35Z",
+      "http_status": 200,
+      "content_sha256": "d807fd5a278ed9a4d2ba27c5a2b30ce8e9ef7013554363d626fdc9db68b2e0e2"
+    },
+    {
+      "url": "https://dlang.org/articles.html",
+      "fetched_at": "2026-12-02T05:29:37Z",
+      "http_status": 200,
+      "content_sha256": "5144f4e1e108f4bf3325c703ac486df6f31dddf312961a56edf6c31293e25db8"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "asm pure nothrow @nogc { naked; mov RCX, RSI; mov RAX, RDI; rol RAX, CL; ret; }",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The example asm statement with its attribute prefixes and naked body. No listed source documents the asm statement or its attributes: 'naked' appears zero times in all five fetched pages, and 'asm' appears only inside DMD compiler module names (dmd.iasm) in the Phobos index sidebar."
+    },
+    {
+      "claim": "SysV args in RDI, RSI",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The SysV x86-64 argument registers stated in the example's comment. 'SysV' and 'Win64' never appear as words in any of the five fetched pages and 'RDI'/'RSI' never appear as words either, so no listed source covers the calling-convention comment."
+    },
+    {
+      "claim": "Syntax is Intel order (destination first)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Intel operand order, destination first. 'Intel' appears zero times in every fetched page; the spec's own table of contents links a chapter titled 'D x86 Inline Assembler' but contains no assembler documentation itself, so no listed source covers operand order."
+    },
+    {
+      "claim": "labels `L1:`; `align`, `db`/`dw`/`dd`/`dq` data directives",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Assembler labels and data directives. 'L1', 'db', 'dw', 'dd' and 'dq' never appear as words in any of the five fetched pages (the 'dd' substring occurs only inside 'ddili' URLs) and 'align' never appears as a word, so no listed source covers them."
+    },
+    {
+      "claim": "`asm { naked; }` removes prologue/epilogue (you write `ret`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The naked attribute removing the function prologue/epilogue. 'naked', 'prologue' and 'epilog' appear zero times in all five fetched pages, so no listed source covers this behaviour."
+    },
+    {
+      "claim": "Locals and parameters are addressable by name in non-naked asm (`mov EAX, x;`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Locals and parameters addressable by name in non-naked asm. 'EAX' and 'addressable' appear zero times in all five fetched pages, which contain no inline-assembler content, so no listed source covers it."
+    },
+    {
+      "claim": "use `[RBP+offset]` only in naked",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "RBP-offset addressing in naked functions. 'RBP' and 'naked' appear zero times in all five fetched pages, so no listed source covers it."
+    },
+    {
+      "claim": "ABI: SysV (Linux/macOS) args RDI, RSI, RDX, RCX, R8, R9; Win64 RCX, RDX, R8, R9",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The SysV and Win64 argument registers. 'SysV', 'Win64', 'RDI', 'RSI', 'RDX', 'RCX', 'R8' and 'R9' never appear as words in any of the five fetched pages - the 'sysv'/'win64' substrings on the Phobos index sit inside DMD compiler module names (argtypes_sysv_x64, sections_win64) - so no listed source covers the ABI."
+    },
+    {
+      "claim": "callee-saved RBX, RBP, R12-R15 (and RDI, RSI on Win64); return in RAX/XMM0",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Callee-saved registers and RAX/XMM0 return values. 'callee', 'RBX', 'RBP', 'R12-R15', 'RAX' and 'XMM0' appear zero times in all five fetched pages, so no listed source covers the register conventions."
+    },
+    {
+      "claim": "Attributes after `asm` (`pure nothrow @nogc @trusted`) assert safety",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Attributes on the asm statement. The only occurrences of pure/nothrow/@nogc/@trusted in the five fetched pages are the book index's chapter-title keyword list 'More Functions inout pure nothrow @nogc @safe @trusted @system CTFE __ctfe', which says nothing about asm statements, so no listed source covers it."
+    },
+    {
+      "claim": "asm is `@system` by default",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The @system default for asm statements. The only '@system' in the five fetched pages is inside that same book-index chapter-title keyword list, which makes no statement about asm, so no listed source covers the default."
+    },
+    {
+      "claim": "Guard: `version (D_InlineAsm_X86_64) {...} else {portable fallback}` (and `D_InlineAsm_X86`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The version identifiers D_InlineAsm_X86_64 and D_InlineAsm_X86. Neither appears in any of the five fetched pages (the spec table of contents lists only chapter titles, not version identifiers), so no listed source covers the guard."
+    },
+    {
+      "claim": "Prefer `core.bitop` (`bsf`, `bsr`, `bswap`, `popcnt`, `rol`, `ror`), `core.simd` and intrinsics first",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Partially covered only: the Phobos index lists both modules with one-line descriptions ('core.bitop Low level bit manipulation', 'core.simd SIMD intrinsics') but names none of the six functions - bsf, bsr, bswap, popcnt, rol and ror appear zero times in all five fetched pages - and no listed source states the prefer-first guidance, so the function list and the recommendation are unverifiable."
+    },
+    {
+      "claim": "dmd asm is not available on ARM or in LDC (LDC uses `ldc.llvmasm`/`__asm`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "dmd-only availability of the x86 inline assembler and LDC's alternatives. 'LDC', 'llvmasm' and '__asm' appear zero times in all five fetched pages and 'ARM' never appears as a word (only as the DMD compiler module name 'arm' in the Phobos index), so no listed source covers the claim."
+    },
+    {
+      "claim": "The optimizer cannot see through asm blocks.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Optimizer visibility into asm blocks. 'optimizer' appears zero times in all five fetched pages, which contain no compiler-behaviour documentation, so no listed source covers it."
+    },
+    {
+      "claim": "unittest comparing asm result with the portable implementation across random inputs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The verify step's unittest comparison. 'unittest' appears only in the book index's 'Unit Testing unittest' chapter title and in DUB's testing documentation, and no listed source describes comparing asm output against a portable implementation, so the step is unverifiable."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every command, flag, setting, number, limit and behaviour: the example asm statement with its attribute prefixes, naked body and 'SysV args in RDI, RSI' comment; the Intel operand order with labels, align and db/dw/dd/dq directives; naked's prologue/epilogue removal with the hand-written ret; locals-by-name versus [RBP+offset] addressing; both ABI register lists (SysV RDI, RSI, RDX, RCX, R8, R9 and Win64 RCX, RDX, R8, R9), the callee-saved set with RDI, RSI on Win64 and the RAX/XMM0 return; the asm attribute list and the @system default; both version guard identifiers D_InlineAsm_X86_64 and D_InlineAsm_X86; the core.bitop/core.simd function list; the dmd/LDC/ARM availability statement with ldc.llvmasm/__asm; the optimizer limitation; and the unittest verify step. All five listed sources were fetched with the web fetch tool and with attest.py's urllib fetcher and are landing pages - the spec table of contents, the Phobos module index, the DUB introduction, the book's chapter index and the articles index - containing no inline-assembler, ABI or version-identifier documentation; the only overlaps are the module names core.bitop and core.simd (Phobos index one-liners, no functions) and the book index's attribute-keyword chapter title, so every claim is unverifiable against the listed sources and the verdict is fail.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but all five listed sources are landing pages: the spec table of contents, the Phobos module index, the DUB introduction, the book's chapter index and the articles index, none of which document the inline assembler, the x86-64 ABI, the version identifiers or core.bitop's functions. Swap them for deep pages, all probed fetchable with the attest fetcher during this review: https://dlang.org/spec/iasm.html - the 'D x86 Inline Assembler' chapter linked from the spec TOC - covers the syntax claims ('the convention is that for two operand instructions the source is the right operand and the destination is the left operand'), labels (its L1 example), align, the db/ds/di/dl/df/dd/de and dw/dq data directives, naked ('Causes the compiler to not generate the function prolog and epilog sequences'), stack variables by name ('Stack variables (variables local to a function and allocated on the stack) are accessed via the name of the variable indexed by EBP' and 'If naked is used, this no longer holds') and the attribute rules ('@safe is not allowed as an attribute, as the compiler does no safety checking of assembly statements', 'asm statement is assumed to be @system'); https://dlang.org/spec/version.html covers the guards ('D_InlineAsm_X86 Inline assembler for X86 is implemented', 'D_InlineAsm_X86_64 Inline assembler for X86-64 is implemented'); https://dlang.org/library/core/bitop.html documents all six named functions (bsf, bsr, bswap, popcnt, rol, ror) and https://dlang.org/library/core/simd.html documents core.simd. Still uncovered after that swap: the SysV/Win64 argument-register orders and the callee-saved set, which live in the platform ABI documents (the x86-64 psABI and Microsoft's x64 calling-convention docs) rather than any dlang page, and the LDC/ldc.llvmasm and optimizer notes, which need LDC's own documentation or the spec's wording on asm and optimisation - cite those sources or soften the wording. Also drop https://dub.pm/, which is about the package manager and is unrelated to the skill's subject.",
+  "attestation_sha256": "bcbfad4ab3bec7ff70bc17af2f92a8e842cca9e4d0da496dcf1a04f47b834b78"
+}

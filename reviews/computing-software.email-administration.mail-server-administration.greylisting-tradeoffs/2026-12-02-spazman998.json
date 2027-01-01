@@ -1,0 +1,100 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.email-administration.mail-server-administration.greylisting-tradeoffs",
+    "version": "2",
+    "sha256": "1608738deda365cd1f9c6750b9c858e6aee50b68618377ccae304dd8a4f1126c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://www.postfix.org/documentation.html",
+      "fetched_at": "2026-12-02T00:26:44Z",
+      "http_status": 200,
+      "content_sha256": "9debf39c2684cba95e1f08adac2772b0574de4a8ebcbb1e3ba9f20e4552e0415"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Benefit: removes bots that never retry; cost: first-message delay (minutes to hours).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page is a table-of-contents index of Postfix documentation link titles; 'greylisting', 'grey', 'delay' and 'retry' appear nowhere in its text, so neither the never-retry benefit nor the minutes-to-hours cost is covered by the listed source."
+    },
+    {
+      "claim": "Modern spammers often retry; greylisting alone catches less than it used to (unconfirmed, measure in your logs).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses spammers' retry behaviour or greylisting's catch rate - the skill itself flags the line as unconfirmed; the closest text on the page is the link title 'zombie blocking with postscreen'."
+    },
+    {
+      "claim": "Alternatives: postscreen tests and Rspamd's greylisting module scored only for suspicious mail.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page's only postscreen mention is the link title 'zombie blocking with postscreen', which describes no postscreen tests; Rspamd (a separate product) appears nowhere on this postfix.org index, so neither alternative's behaviour is covered."
+    },
+    {
+      "claim": "Measure: count greylisted then passed vs never returned from your logs for a week.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'greylisted' and 'week' appear nowhere on the page; the only logging-related text is the link title 'postfix logging to file or stdout', and the page contains no log-analysis or measurement guidance."
+    },
+    {
+      "claim": "Allowlist transactional senders you depend on.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'allowlist', 'whitelist' and 'transactional' appear nowhere in the page text; the relay/access-control link titles ('per-client/user/etc. access', 'address verification') mention no sender allowlisting."
+    },
+    {
+      "claim": "Consider enabling greylisting only for messages that already score as suspicious.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source connects greylisting to message scoring; 'suspicious' and 'score' appear nowhere on the page, so the conditional-greylisting behaviour is uncovered."
+    },
+    {
+      "claim": "Users complain about delayed signup mail; add allow rules, do not disable blindly.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page says nothing about delayed mail, user complaints or allow rules; greylisting is not mentioned anywhere on this documentation index."
+    },
+    {
+      "claim": "Compare spam-folder rate and complaint tickets before and after.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'spam' appears nowhere on the page and no listed source mentions spam-folder rates, complaint tickets or a before/after comparison; the page contains only documentation link titles."
+    },
+    {
+      "claim": "Written from the cited documentation; not run end to end here, so confirm option names against your Postfix/Dovecot version.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Dovecot appears nowhere on this postfix.org page, and the page names no greylisting options (only link titles); the skill states no command or option that either MTA's documentation on this page could confirm."
+    },
+    {
+      "claim": "Change one thing at a time in staging and keep a copy of the previous config.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Staging and rollback advice internal to the skill; no listed source covers it (the page is a documentation index with no operational guidance)."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every line that asserts a behaviour or a number: all three Considerations bullets (greylisting removing bots that never retry at a minutes-to-hours first-message delay, modern spammers retrying, postscreen tests and Rspamd's greylisting module for suspicious mail), all three Steps (log measurement over a week, allowlisting transactional senders, greylisting only suspicious-scoring messages), the delayed-signup failure mode, the spam-folder-rate verify line and both Notes lines (Postfix/Dovecot option names, one change at a time in staging); the file contains no commands, flags or named settings, and the goal line is advice, not a factual claim.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but every claim is unverifiable because the sole listed source, postfix.org/documentation.html, is a table-of-contents page whose text is documentation link titles only - its single relevant item is 'zombie blocking with postscreen' - and it never mentions greylisting, delays, retries, allowlists, Rspamd, Dovecot, spam-folder rates or message scoring. Cite pages that actually state the claims: the Postfix postscreen README (linked from this very page as 'zombie blocking with postscreen') for postscreen's tests, Rspamd's greylisting-module documentation (rspamd.com) for the module and its score-based use, and a greylisting reference (e.g. greylisting.org or the Postgrey homepage) for the never-retry benefit and the minutes-to-hours first-message delay. Also reword the 'written from the cited documentation' note, since this source covers none of the greylisting claims, and reconsider the Dovecot reference, which no Postfix page covers. The measured steps, allowlist advice and rollback notes are sound practice but need a source or removal for the skill to be verifiable.",
+  "attestation_sha256": "4ae55e1b37c23357cbc030a2844f1591280cc8828db9de1c9291aebefcf3a8b8"
+}

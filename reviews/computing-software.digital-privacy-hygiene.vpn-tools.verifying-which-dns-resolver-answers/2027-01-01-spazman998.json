@@ -1,0 +1,146 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-privacy-hygiene.vpn-tools.verifying-which-dns-resolver-answers",
+    "version": "2",
+    "sha256": "f563a0d727859bff5fc98f501919d74faa3b5f84f00e2435e9a1e895ada71b3e"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://one.one.one.one/help/",
+      "fetched_at": "2027-01-01T01:30:00Z",
+      "http_status": 200,
+      "content_sha256": "a4742546d649d728202c72fed57b53677b2a9dd64fbf6bda2ff7fcae96a2994a"
+    },
+    {
+      "url": "https://test.nextdns.io/",
+      "fetched_at": "2027-01-01T01:30:00Z",
+      "http_status": 200,
+      "content_sha256": "b6a305a87911f4367b7b80ea3852e7dd6b30cec579774ff84511835318bcedee"
+    },
+    {
+      "url": "https://docs.quad9.net/",
+      "fetched_at": "2027-01-01T01:30:00Z",
+      "http_status": 200,
+      "content_sha256": "7dec0809fd939b34da2122ddd496228a74cb6a7a77d7cee55b24c42caad72707"
+    },
+    {
+      "url": "https://www.dnsleaktest.com/",
+      "fetched_at": "2027-01-01T01:30:00Z",
+      "http_status": 200,
+      "content_sha256": "10ff05be0d40cae389fc60ac59c56a0eef13b5d2cc4562b7285957d5174c7e01"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "- Cloudflare: `one.one.one.one/help` shows \"Using DNS over HTTPS/TLS\" yes/no.",
+      "verdict": "confirmed",
+      "source_url": "https://one.one.one.one/help/",
+      "evidence_quote": "Using DNS over HTTPS (DoH) Checking... Using DNS over TLS (DoT)",
+      "note": "The page's Debug Information section has the two status rows 'Using DNS over HTTPS (DoH)' and 'Using DNS over TLS (DoT)' (the skill combines them as \"HTTPS/TLS\"); in the fetched HTML each row's value is the placeholder 'Checking...', filled in client-side, so literal Yes/No values are not in the page text."
+    },
+    {
+      "claim": "- NextDNS: `test.nextdns.io` shows status ok, protocol (DOH/DOT) and profile.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "test.nextdns.io as fetched is a 194-byte JavaScript shell whose only content is an XMLHttpRequest to a per-fetch random subdomain plus document.write(xhr.responseText); the status/protocol/profile fields render client-side after the test runs, so the fetched page text contains none of them."
+    },
+    {
+      "claim": "- Quad9: `on.quad9.net` says yes/no.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "on.quad9.net is not a listed source, and the docs.quad9.net root is a landing/TOC page that never mentions it; Quad9's FAQs deep page (https://docs.quad9.net/FAQs/, not listed) documents both the on.quad9.net check and the protocol test."
+    },
+    {
+      "claim": "- dnsleaktest.com extended test lists resolver IPs and owners.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The landing page text is only nav links, a visitor-IP greeting and 'What's the difference?'; the Standard/Extended test buttons are form input value attributes (not page text), and nothing fetched says the extended test lists resolver IPs and owners."
+    },
+    {
+      "claim": "dig +short txt proto.on.quad9.net                       # Quad9: doh / dot / udp",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source contains 'proto.on.quad9.net' or any dig command. The unlisted Quad9 FAQs page documents this exact command with responses do53-udp (53/UDP - Plaintext), do53-tcp (53/TCP - Plaintext), doh (443/TCP - DNS over HTTPS), dot (853/TCP - DNS over TLS), dnscrypt-udp (UDP - DNSCrypt), dnscrypt-tcp (TCP - DNSCrypt)."
+    },
+    {
+      "claim": "dig +short TXT o-o.myaddr.l.google.com @ns1.google.com   # returns the resolver IP that reached Google",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "o-o.myaddr.l.google.com, ns1.google.com and this dig usage appear in none of the four listed sources."
+    },
+    {
+      "claim": "dig +short TXT whoami.ds.akahelp.net                     # Akamai: shows resolver (\"ns\") IP",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "whoami.ds.akahelp.net appears in none of the listed sources."
+    },
+    {
+      "claim": "nslookup -type=txt o-o.myaddr.l.google.com ns1.google.com   # Windows equivalent",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions nslookup, Windows, or that it is the equivalent of the dig command."
+    },
+    {
+      "claim": "Look up the returned IP's owner (whois/ipinfo): ISP name = not using your chosen resolver.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "whois/ipinfo lookups and the ISP-implies-wrong-resolver interpretation are stated by none of the listed sources."
+    },
+    {
+      "claim": "| Resolver = ISP | OS/browser setting not applied, or router intercepting port 53 |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers this interpretation; the docs.quad9.net root never mentions port 53 or interception (its unlisted FAQs page has a 'My ISP is transparently redirecting DNS. Now what?' section)."
+    },
+    {
+      "claim": "| Resolver = VPN provider while connected | Good |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Interpretation advice; no listed source states that the VPN provider's resolver is the good outcome while connected."
+    },
+    {
+      "claim": "| Mixed results | Some queries leak (IPv6, another interface) |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses mixed results, IPv6 or another-interface leaks."
+    },
+    {
+      "claim": "- The browser may use its own DoH while the OS uses plaintext; test both in browser and terminal.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions browser-vs-OS DoH divergence or plaintext; the word 'plaintext' appears in none of the four fetched pages."
+    },
+    {
+      "claim": "- Some routers/ISPs transparently redirect port 53; encrypted DNS (DoT/DoH) bypasses that.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The docs.quad9.net root says only 'Quad9 supports DNS over TLS (DoT), DNS over HTTPS (DoH), and DNSCrypt.' — it never states that routers/ISPs redirect port 53 or that encrypted DNS bypasses redirection."
+    }
+  ],
+  "coverage": "Every command, flag and behaviour in the skill body was graded: all four CLI lines with their claimed outputs, all four resolver test pages, the whois/ipinfo interpretation step, all three Interpreting table rows and both Gotchas (14 claims). The Goal sentence and frontmatter description express intent, not checkable facts, and were not graded.",
+  "verdict": "fail",
+  "suggested_edits": "Replace the docs.quad9.net TOC root with https://docs.quad9.net/FAQs/: its 'How Do I Confirm I'm Using Quad9?' and 'Protocol Test - Confirm on which Protocol Quad9 received your query' sections document on.quad9.net and 'dig +short txt proto.on.quad9.net' (responses do53-udp, do53-tcp, doh, dot, dnscrypt-udp, dnscrypt-tcp — update the comment '# Quad9: doh / dot / udp' accordingly), and 'My ISP is transparently redirecting DNS. Now what?' supports the port-53 gotcha. For dnsleaktest cite https://www.dnsleaktest.com/what-is-the-difference.html (the Extended test 'performs 6 rounds of 6 queries for a total of 36 queries' and 'ensures that all DNS servers are discovered') instead of the JS-shell landing page. test.nextdns.io renders status/protocol/profile client-side, so it can never yield a refetchable quote — keep it as a tool link or source the field list elsewhere. The Google o-o.myaddr.l.google.com and Akamai whoami.ds.akahelp.net echo commands have no listed source at all and need sources or trimming.",
+  "attestation_sha256": "e689569770383fe9af99ccf8aa2aea01178bbd0c569fd681b5c5f9ad59d58573"
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.firmware-embedded-development.device-driver-development.uart-baud-rate-error-budget",
+    "version": "2",
+    "sha256": "e46d3ff0bd5da18a79fde08030b595f813980f131f6649bf7c53098a98f3a12c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf",
+      "fetched_at": "2027-01-01T02:24:57Z",
+      "http_status": 200,
+      "content_sha256": "fb84858d0b12c695a12b13f0c74b962d81210247d440c7a24c0ed23dfabfdfaf"
+    },
+    {
+      "url": "https://www.st.com/resource/en/application_note/an4908-stm32-usart-automatic-baud-rate-detection-stmicroelectronics.pdf",
+      "fetched_at": "2027-01-01T02:24:57Z",
+      "http_status": 200,
+      "content_sha256": "07e00b32e3117a5732fe3dfc28668877232a5ecad99160220b4499188c34b9ec"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "The receiver resyncs on the start-bit edge, then samples each bit at its centre.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The ATmega328P datasheet covers this (19.8.1 clock recovery synchronizes to the incoming start bit; 19.8.2 bit level decided by majority voting of the three samples in the center of the received bit) but is a PDF whose Flate-compressed text attest.py cannot quote; the Analog Devices article that frames it this way is Akamai-blocked to every fetcher used."
+    },
+    {
+      "claim": "the stop bit sample (9.5 bit-times after the edge for 8N1)\nmust still fall inside the stop bit.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This framing belongs to the blocked Analog Devices article (Akamai 403 'Access Denied' / read timeouts to every fetcher used); the ATmega328P datasheet instead derives tolerance from its Rslow/Rfast equations (max total error +4.58/-4.54% for 8 data bits, Table 19-2), so no readable listed source states the 9.5 bit-time figure."
+    },
+    {
+      "claim": "Theoretical total mismatch limit ≈ 0.5/9.5 ≈ 5.3 %;",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Would come from the blocked Analog Devices article; the readable-but-unquotable ATmega328P Table 19-2 gives max total error +4.58/-4.54% for 8 data bits (already including sampling granularity), not 5.3%, so no listed source text confirms the 5.3% figure."
+    },
+    {
+      "claim": "budget **≤ ±2 % total**, i.e. about **±1 % per side**\nwhen both ends are your design, or keep your own end ≤ 1 % against an unknown peer.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The ±2%/±1% budget is the blocked Analog article's territory; the ATmega328P datasheet instead recommends ±2.0% maximum receiver error per receiver for 8-bit frames (Table 19-2), a less strict per-side figure than the skill's ±1%, so the skill is conservative but no listed source states this budget."
+    },
+    {
+      "claim": "Longer frames (9 data bits, parity, 2 stop bits matter less) reduce the margin.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Direction matches the unquotable ATmega328P datasheet: Table 19-2 recommended max receiver error falls from ±2.0% (8 data bits) to ±1.5% (9 or 10 bits) and 'The receiver ignores the second stop bit'; no readable listed source states the claim."
+    },
+    {
+      "claim": "**Divisor rounding**: actual = f_clk / (oversampling × divisor).",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Matches the ATmega328P datasheet Table 19-1 (BAUD = fOSC/(16(UBRRn+1)) asynchronous normal mode, fOSC/(8(UBRRn+1)) double speed), an unquotable PDF; the only HTML listed source (Analog Devices) is blocked."
+    },
+    {
+      "claim": "Example ATmega328P at 16 MHz, 115200: UBRR = 16e6/(16×115200) − 1 = 7.68 → 8 gives\n   111 111 baud (−3.5 %, too much);",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Exactly matches the unquotable ATmega328P datasheet Table 19-12 (fosc = 16MHz, 115.2k, U2Xn = 0: UBRRn = 8, error −3.5%; 16e6/(16×9) = 111111 baud) and the Table 19-1 formula, but attest.py cannot match quotes in compressed PDF bytes."
+    },
+    {
+      "claim": "with U2X (8× oversampling) UBRR = 16 → 117 647 (+2.1 %).",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Exactly matches the unquotable ATmega328P datasheet Table 19-12 (fosc = 16MHz, 115.2k, U2Xn = 1: UBRRn = 16, error 2.1%; 16e6/(8×17) = 117647 baud) and Section 19.3.2 (U2X reduces the divisor 'from 16 to 8'); PDF text cannot be quoted for refetch."
+    },
+    {
+      "claim": "STM32 USART has a fractional divider (BRR with 4 fraction bits at 16×): usually < 0.1 %.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4908 Rev 10 programs the USARTx_BRR register and selects oversampling 8 or 16 via the OVER8 bit but never describes a fractional divider or fraction bits; that detail lives in the STM32 reference manuals, which are not listed sources."
+    },
+    {
+      "claim": "**Clock source accuracy**: crystal ±20-50 ppm (negligible);",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither PDF covers crystal accuracy in ppm (the ATmega328P datasheet specs crystal ESR and 0-16MHz oscillator ranges only) and the Analog Devices clock-accuracy article, the natural source, is Akamai-blocked, so the ±20-50 ppm figure could not be checked."
+    },
+    {
+      "claim": "internal RC (HSI, AVR RC) ±1-3 %\n   across temperature, sometimes worse uncalibrated.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The unquotable ATmega328P Table 28-1 gives factory calibration ±2% at 3V/25°C but ±14% across 2.7-5.5V and −40°C to +125°C, so '±1-3% across temperature' understates the AVR RC's full-range spread; HSI accuracy is stated by no listed source (AN4908 notes HSI inaccuracy without figures)."
+    },
+    {
+      "claim": "RC + divisor rounding can exceed budget.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this combined-error rule; the two PDFs document divisor rounding and RC accuracy separately and the Analog article is blocked."
+    },
+    {
+      "claim": "USB-UART bridges are accurate; another MCU on RC is not.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "USB-UART bridge accuracy is mentioned by none of the listed sources."
+    },
+    {
+      "claim": "Pick a \"UART crystal\" (7.3728, 11.0592, 14.7456, 18.432 MHz) that divides standard rates\n  exactly, or a PLL setting that does.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "7.3728/11.0592/14.7456 MHz are column headers in the unquotable ATmega328P Tables 19-10/19-11 with 0.0% error at standard bauds, but 18.432 MHz is not among the table frequencies (1.8432 and 3.6864 are); the PLL statement is skill-authored."
+    },
+    {
+      "claim": "Use the higher oversampling (16×) for noise tolerance when the divisor allows it; 8× trades\n  tolerance for higher max baud.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Supported by the unquotable PDFs: ATmega328P 19.3.2 (double speed halves the samples 'from 16 to 8' and 'a more accurate baud rate setting and system clock are required'; max 2Mbps with U2X vs 1Mbps without at 16MHz) and AN4908 2.3 (oversampling is a 'trade-off between the maximum communication speed and immunity to noise/clock inaccuracy')."
+    },
+    {
+      "claim": "Trim the RC at runtime: calibrate HSI against LSE (STM32 HSITRIM / MSI PLL-mode with LSE),\n  or factory-calibrated OSCCAL.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "OSCCAL is documented in the unquotable ATmega328P datasheet (8.12.1, factory calibration value auto-loaded into OSCCAL at reset); HSITRIM and 'MSI PLL-mode with LSE' appear in neither listed source (AN4908 mentions HSI inaccuracy but no trim mechanism)."
+    },
+    {
+      "claim": "Autobaud detection on the receiver (STM32 `ABREN`, LIN sync break) when the peer is\n  imprecise.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4908 Rev 10 documents automatic baud rate detection (ABRMOD[1:0] modes 0-3 in USARTx_CR2, the ABRF flag and the ABRE error flag) but never mentions ABREN or LIN sync break, which live in the STM32 reference manuals; only this unquotable PDF covers the general autobaud idea."
+    },
+    {
+      "claim": "Choose a lower baud rate when on RC clocks with poor divisor fit.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill-authored guidance; the UBRR tables document per-baud error but no listed source states the lower-baud rule."
+    },
+    {
+      "claim": "f, baud, os = 16e6, 115200, 16\ndiv = round(f / (os * baud)); actual = f / (os * div)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill-authored script; its arithmetic agrees with the ATmega328P formula and Table 19-12 (divisor 9, 111111 baud, −3.5%) but no listed source contains the script."
+    },
+    {
+      "claim": "Measure a transmitted 0x55 byte with a scope or logic analyser: bit time within ±1 % of nominal.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "0x55 is AN4908's auto-baud mode 3 frame, but the scope-measurement ±1% acceptance criterion is skill-authored and appears in no listed source."
+    },
+    {
+      "claim": "Test at temperature extremes when on an RC oscillator.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill-authored verify step; the ATmega328P ±14% RC accuracy over −40°C to +125°C (Table 28-1) motivates it but no listed source states the test."
+    },
+    {
+      "claim": "Framing-error counter zero over a long soak against the real peer.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill-authored criterion; the framing-error flag is documented in the ATmega328P datasheet, but no listed source states the soak-zero criterion."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every concrete statement - the receiver resync/centre-sampling behaviour, the 9.5 bit-time stop-bit limit, the 0.5/9.5 ≈ 5.3% theoretical limit, the ±2%/±1% budget, the frame-length effect, the f_clk/(oversampling×divisor) formula, both ATmega328P UBRR examples with their baud rates and error percentages, the STM32 fractional-BRR statement, the crystal ±20-50 ppm and internal-RC ±1-3% figures, all five fix bullets (crystal frequencies, oversampling trade-off, HSITRIM/OSCCAL trimming, ABREN autobaud, lower baud rate), the calculation script and all three verify items - so every command, flag, number and behavioural rule in the file is claimed; both listed PDFs were fetched and read (HTTP 200, full text extracted) but attest.py cannot match quotes in compressed PDF bytes, and the Analog Devices article is Akamai-blocked to every fetcher used (403 'Access Denied' to the web fetch tool and Wget, read timeouts to urllib and curl, so it is left out of sources because its fetch raises and would fail --refetch), leaving 14 claims gated and 8 unverifiable with nothing confirmable.",
+  "verdict": "fail",
+  "suggested_edits": "All three sources are unusable for machine-verifiable evidence: analog.com returns Akamai 'Access Denied' (403) to the web fetch tool and Wget and times out for urllib and curl regardless of user agent, and the two PDFs download fine (HTTP 200) but attest.py matches evidence quotes against raw PDF bytes, where Flate-compressed text never appears, so no claim can be confirmed or contradicted by CI. Re-source with fetchable HTML pages: an HTML UART tolerance reference for the 0.5/9.5 ≈ 5.3% limit and the ±2%/±1% budget, an HTML STM32 USART chapter for the fractional BRR, ABREN and HSITRIM claims, and an HTML AVR USART page for the UBRR/U2X material. Reading the PDFs during this review found the numbers themselves accurate: ATmega328P datasheet Table 19-12 lists 16 MHz/115.2k U2Xn=0 as UBRRn=8, −3.5% (111 111 baud) and U2Xn=1 as UBRRn=16, +2.1% (117 647 baud), Table 19-1 gives BAUD = fOSC/(16(UBRRn+1)) with U2X halving the divisor to 8, and 7.3728/11.0592/14.7456 MHz appear in Tables 19-10/19-11 with 0.0% error (18.432 MHz does not appear; 1.8432/3.6864 do). Two substance fixes: 'internal RC ±1-3 % across temperature' understates the AVR RC — Table 28-1 gives ±2% factory calibration at 3V/25°C but ±14% across 2.7-5.5V and −40°C to +125°C — so say '±2% at room temperature, up to ±14% over full temperature and voltage'; and the ±2.0% figure in Table 19-2 is the recommended maximum receiver error per receiver (max total error +4.58/−4.54% for 8-bit frames), so the skill's stricter '±2 % total / ±1 % per side' should be attributed to the blocked Analog Devices derivation or presented as design margin rather than a datasheet spec. AN4908 never mentions ABREN or LIN sync break (it documents ABRMOD modes 0-3 and the ABRF/ABRE flags), so cite the STM32 reference manual for the ABREN bit or drop it; likewise the 4-bit fractional BRR and HSITRIM/MSI-PLL-with-LSE claims need reference-manual sources.",
+  "attestation_sha256": "a1aa8a409c810cc7a16b06c44006f4f83c2b154da99a061dd9863025062990a5"
+}

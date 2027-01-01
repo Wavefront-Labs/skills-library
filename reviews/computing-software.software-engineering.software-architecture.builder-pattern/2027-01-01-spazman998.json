@@ -1,0 +1,142 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.software-architecture.builder-pattern",
+    "version": "2",
+    "sha256": "81db91b42d90064c69277094d296aa29373db3158850c805a7997097b1ef817c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://refactoring.guru/design-patterns/builder",
+      "fetched_at": "2027-01-01T01:58:29Z",
+      "http_status": 200,
+      "content_sha256": "40a380751f0a5dfe8d6998b55cfef201d9907ff31ea64d11c77da5959c44dfc2"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "separate the construction of a complex object from its representation,",
+      "verdict": "confirmed",
+      "source_url": "https://refactoring.guru/design-patterns/builder",
+      "evidence_quote": "The Builder pattern suggests that you extract the object construction code out of its own class and move it to separate objects called builders",
+      "note": "GoF intent, first clause. The source's Solution section restates it: construction code is extracted out of the product's own class into separate builder objects, which is the construction/representation separation; its Intent paragraph adds that the same construction code produces different representations."
+    },
+    {
+      "claim": "so the same construction process can create different representations.",
+      "verdict": "confirmed",
+      "source_url": "https://refactoring.guru/design-patterns/builder",
+      "evidence_quote": "The pattern allows you to produce different types and representations of an object using the same construction code.",
+      "note": "GoF intent, second clause. The source's Intent paragraph states it directly: same construction code, different types and representations."
+    },
+    {
+      "claim": "build an object with many optional parameters readably",
+      "verdict": "confirmed",
+      "source_url": "https://refactoring.guru/design-patterns/builder",
+      "evidence_quote": "The Builder pattern lets you build objects step by step, using only those steps that you really need.",
+      "note": "Everyday-code reading of the pattern (Bloch's variant). The source's applicability continues that after the pattern you don't have to cram dozens of parameters into constructors, and its telescoping bullet describes replacing a constructor with ten optional parameters."
+    },
+    {
+      "claim": "Constructors with many parameters, several optional (telescoping constructors,\n  boolean flags nobody can read at the call site).",
+      "verdict": "confirmed",
+      "source_url": "https://refactoring.guru/design-patterns/builder",
+      "evidence_quote": "Say you have a constructor with ten optional parameters. Calling such a beast is very inconvenient; therefore, you overload the constructor and create several shorter versions with fewer parameters.",
+      "note": "The source's telescoping-constructor bullet matches the fit condition: constructors with many, mostly optional parameters telescoped into shorter overloads. 'Boolean flags nobody can read at the call site' is the skill's own illustration; the source does not state it."
+    },
+    {
+      "claim": "Immutable objects that need step-by-step assembly.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Immutability of builder-built objects. Only the two cited books could cover this (Effective Java Item 2 builds immutable objects via builders); both are purchase-only print books with no URL, so it could not be checked. The fetched page says nothing about immutability."
+    },
+    {
+      "claim": "Test data with sensible defaults where each test overrides a few fields.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Test-data-builder practice. Not present on the fetched page, and the skill attributes it to no listed source: the cited GoF Builder chapter and Effective Java Item 2 do not cover test data."
+    },
+    {
+      "claim": "Required parameters in the builder's constructor/factory; optional ones as methods.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Bloch's Item 2 rule for placing required parameters. Only Effective Java, 3rd ed. Item 2 could cover it; it is a purchase-only print book with no URL. The fetched page does not state it."
+    },
+    {
+      "claim": "Validate invariants in `build()` (cross-field rules), so a half-configured object never exists.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Build()-time validation of invariants. Only Effective Java Item 2 could cover it (purchase-only print book, no URL). The fetched page's nearest text is about not exposing the unfinished product during construction steps, a different mechanism from validating in build()."
+    },
+    {
+      "claim": "Lombok `@Builder`, Kotlin named/default args, C# object initialisers + `required`,\n  Python keyword arguments, TS options objects make hand-written builders unnecessary\n  in many languages.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Language-tooling alternatives to hand-written builders. No listed source covers it: the fetched page mentions C#/Java only about constructor overloading and links Python/TS code examples; the cited books do not discuss these languages."
+    },
+    {
+      "claim": "A Director drives an abstract Builder (`buildHeader`, `buildBody`) and concrete builders\nproduce different representations (HTML vs PDF).",
+      "verdict": "confirmed",
+      "source_url": "https://refactoring.guru/design-patterns/builder",
+      "evidence_quote": "The director class defines the order in which to execute the building steps, while the builder provides the implementation for those steps.",
+      "note": "The source's Director section matches the GoF form: the director orders the building steps while the builder implements them, and concrete builders produce different representations. buildHeader/buildBody and HTML vs PDF are the skill's illustrative names (the source uses buildWalls/buildDoor and car/manual)."
+    },
+    {
+      "claim": "Use when the same assembly steps must\nproduce different outputs.",
+      "verdict": "confirmed",
+      "source_url": "https://refactoring.guru/design-patterns/builder",
+      "evidence_quote": "The Builder pattern can be applied when construction of various representations of the product involves similar steps that differ only in the details.",
+      "note": "From the source's applicability, which also lists 'create different representations of some product' as a use case."
+    },
+    {
+      "claim": "`anOrder().withStatus(PAID).withLines(2).build()` - defaults keep tests short and\nresilient to new required fields.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Test-data-builder example and its resilience-to-new-required-fields claim. Not covered by any listed source: absent from the fetched page and not attributed to the cited books."
+    },
+    {
+      "claim": "Builders for 2-3 field classes: noise.",
+      "verdict": "confirmed",
+      "source_url": "https://refactoring.guru/design-patterns/builder",
+      "evidence_quote": "The overall complexity of the code increases since the pattern requires creating multiple new classes.",
+      "note": "From the source's Cons list. Its pseudocode comment also says the pattern makes sense only when products are quite complex and require extensive configuration, backing the pitfall for 2-3 field classes."
+    },
+    {
+      "claim": "Mutable builders reused across threads or across `build()` calls leaking state.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Builder-reuse state leaking. The fetched page describes the reset-after-result convention for reused builders but never states leaking state across build() calls or across threads as a pitfall; no other listed source is fetchable."
+    },
+    {
+      "claim": "Forgetting to copy collections in `build()`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Defensive copying of collections in build(). Not present on the fetched page; no listed source covers it."
+    },
+    {
+      "claim": "Missing required fields are impossible (compile-time) or rejected in `build()`.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Required-field enforcement, compile-time or in build(). Only the cited books could cover the build()-time rejection (Effective Java Item 2); they are purchase-only print books. The fetched page does not state it."
+    }
+  ],
+  "coverage": "Every concrete prose claim in the skill was checked: both clauses of the GoF intent, all three 'when it fits' bullets, every Bloch-style guidance bullet (required-args placement, build() validation, language-tooling alternatives), the GoF-form/Director paragraph, the test-data-builder line, all three pitfalls, and the verify-checklist item. The Java snippet is the skill's own illustrative code, so its internals (e.g. the 30-second timeout default) are the example's own behaviour, not claims about a documented product. The skill has no commands, flags or settings other than in that example code.",
+  "verdict": "fail",
+  "suggested_edits": "Only one of the three listed sources is fetchable; the GoF book and Effective Java Item 2 are purchase-only print books, so the Bloch-style claims (immutability, required-args placement, build() validation, required-field rejection) can never be docs-checked as sourced. Add fetchable URLs for them, e.g. the refactoring.guru Java builder example page for the Java builder-with-validation style, a public Effective Java Item 2 summary or excerpt, and a test-data-builders reference such as Nat Pryce's essay for the anOrder() line. The Lombok/Kotlin/C#/Python/TS line and the thread-reuse/collection-copy pitfalls have no listed source at all; source them or trim. Where the fetched page did cover claims, none was contradicted.",
+  "attestation_sha256": "dca2d6de439f013278add0e2b42a82d4da6b2949d975fc790666243aa2410d2a"
+}

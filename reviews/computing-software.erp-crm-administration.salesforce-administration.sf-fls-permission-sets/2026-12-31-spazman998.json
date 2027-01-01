@@ -1,0 +1,85 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.erp-crm-administration.salesforce-administration.sf-fls-permission-sets",
+    "version": "2",
+    "sha256": "43593618510cf2e1ba4588ab60a9ff87e816029b66752d4a92d684d52973818c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://help.salesforce.com/",
+      "fetched_at": "2026-12-31T21:38:11Z",
+      "http_status": 200,
+      "content_sha256": "adb3c16f70fd066e2fba8ed390ae43b6dc5da8d1815714d811a6f3d78794ce6f"
+    },
+    {
+      "url": "https://trailhead.salesforce.com/",
+      "fetched_at": "2026-12-31T21:38:12Z",
+      "http_status": 200,
+      "content_sha256": "57ad5f1b1c705b8b5399e8fe3aa1a05b4f9de4e1613819baf733b37d165096d6"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Control read and edit on individual fields",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The goal line restates the per-field read/edit control claim; 'field-level security' and 'permission' appear zero times in the fetched help.salesforce.com/ and trailhead.salesforce.com/ pages, so it is covered by no listed source."
+    },
+    {
+      "claim": "Field-level security is set per profile and permission set",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'field-level', 'permission set' and 'permission' appear zero times in the fetched help.salesforce.com/ and trailhead.salesforce.com/ pages, so the profile and permission-set scoping of FLS is covered by no listed source."
+    },
+    {
+      "claim": "Read-only or hidden hides it from page layouts, reports, list views and APIs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'read-only' appears zero times in both fetched pages and the 'hidden', 'layout' and 'report' matches are JavaScript, CSS and telemetry identifiers, so the hide-from-layouts-reports-list-views-APIs behaviour is covered by no listed source."
+    },
+    {
+      "claim": "Page layout field settings only affect UI; use FLS for data protection",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "help.salesforce.com/ has one 'page layout' match and it is a JavaScript comment about the home hero; trailhead.salesforce.com/ has none, so the page-layout-settings-are-UI-only rule is covered by no listed source."
+    },
+    {
+      "claim": "Use the field's Set Field-Level Security screen and the Field Accessibility viewer",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'field-level security' and 'field accessibility' appear zero times in both fetched pages (trailhead's single 'accessibility' hit is a footer link), so both named UI tools are covered by no listed source."
+    },
+    {
+      "claim": "Required fields in layouts still need FLS access or the user cannot save",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched page mentions required fields, FLS access or save errors (help.salesforce.com/ is a JavaScript search shell, trailhead.salesforce.com/ is marketing copy), so this gotcha is covered by no listed source."
+    },
+    {
+      "claim": "The API and reports hide the field for a user lacking FLS",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "' api ' appears zero times in the extracted text of both fetched pages and neither mentions hiding fields for users lacking FLS, so this self-check expectation is covered by no listed source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every behaviour, setting and UI-path statement: the goal line's read/edit control on individual fields, the profile and permission-set scoping of field-level security, the Read-only/hidden effect on page layouts, reports, list views and APIs, the page-layout-is-UI-only rule, the Set Field-Level Security screen and Field Accessibility viewer UI paths, the required-fields FLS save gotcha and the API/reports self-check expectation; the skill has no commands, flags or numbers - both listed URLs were fetched with the web fetch tool and re-fetched with attest.py's urllib fetcher, help.salesforce.com/ serves a JavaScript search shell whose HTML contains no article text and trailhead.salesforce.com/ serves marketing copy, so no listed source covers any claim.",
+  "verdict": "fail",
+  "attestation_sha256": "7d08b3b8de5a15694f39a76ee3b36eb876ad51aa63b0a7f48d2bf3bd9e41d613",
+  "suggested_edits": "Nothing is contradicted, but neither listed source contains any article text: help.salesforce.com/ is a JavaScript search shell and trailhead.salesforce.com/ is a marketing landing page, so all seven claims are unverifiable. Replace the two portal roots with the specific Salesforce Help article URLs that state these facts - the field-level security on profiles article and its permission-set equivalent (Read-only/hidden hides the field in page layouts, list views, reports and the API; page layout field settings affect only the UI), the Set Field-Level Security procedure article, the Field Accessibility viewer article and the required-field save-error article - or trim the skill to what those pages support."
+}

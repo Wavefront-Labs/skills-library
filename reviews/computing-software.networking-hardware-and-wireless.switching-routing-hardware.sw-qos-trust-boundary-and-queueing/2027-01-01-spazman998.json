@@ -1,0 +1,114 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.networking-hardware-and-wireless.switching-routing-hardware.sw-qos-trust-boundary-and-queueing",
+    "version": "2",
+    "sha256": "db5bd44990add5e1662d36e11cef4e5ef0e21d802373f6504296683215002e6f"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "fetched_at": "2027-01-01T04:10:52Z",
+      "http_status": 200,
+      "content_sha256": "ea593a15e7d074c0a49bb5f9aa981bc43d1ff961375fe3e475e099a53c1c036b"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Trust DSCP/CoS only from devices you control (e.g. IP phones)",
+      "verdict": "confirmed",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "evidence_quote": "Policing is OPTIONAL for packet flows from trusted sources whose behavior is ensured via other means (e.g., administrative controls on those systems).",
+      "note": "The trust model is DSCP-only: 'Packet flow marking (DSCP setting) from untrusted sources (end user devices) SHOULD be verified at ingress' (Sec 4.1) and 'Applications or IP end points SHOULD pre-mark their packets with EF DSCP value'. 'CoS' appears nowhere in RFC 4594."
+    },
+    {
+      "claim": "re-mark or zero out marks from untrusted endpoints",
+      "verdict": "confirmed",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "evidence_quote": "CS6 marked packet flows from untrusted sources (for example, end user devices) SHOULD be dropped or remarked at ingress to the DiffServ network.",
+      "note": "'zero out' is not in RFC 4594; its treatments are drop or re-mark at ingress (Sec 3.1 above, and Sec 4.1: 'Packet flow marking (DSCP setting) from untrusted sources (end user devices) SHOULD be verified at ingress to DiffServ network using Multifield (MF) Classification methods')."
+    },
+    {
+      "claim": "priority queue for voice (with a policer so it cannot starve others)",
+      "verdict": "confirmed",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "evidence_quote": "The Telephony service class SHOULD be configured to use a Priority Queuing system such as that defined in Section 1.4.1.1 of this document.",
+      "note": "Figure 4 gives Telephony (EF) Priority queuing with 'Police using sr+bs' edge conditioning; Sec 1.4.1.1: 'A priority queue or queuing system needs to avoid starvation of lower-priority queues'; Sec 1.5.3: 'one SHOULD police traffic at various points to ensure that the design of a queue is not overrun'."
+    },
+    {
+      "claim": "assured forwarding queues for business apps, default and scavenger",
+      "verdict": "confirmed",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "evidence_quote": "The Low-Latency Data service class SHOULD use the Assured Forwarding (AF) PHB",
+      "note": "Low-Latency Data (AF21/22/23, 'a Rate Queuing system') carries 'Web-based transactions (E-commerce)... Enterprise Resource Planning (ERP) applications (e.g., SAP/Baan)'. Default: 'The Standard service class MUST use the Default Forwarding (DF) PHB' (DF '000000'). Scavenger = Low-Priority Data, 'The RECOMMENDED DSCP marking is CS1', 'specified in [RFC3662] and [QBSS]' (QBone Scavenger Service)."
+    },
+    {
+      "claim": "Policing drops or re-marks excess traffic",
+      "verdict": "confirmed",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "evidence_quote": "arriving traffic may be measured and dropped or marked according to a policy",
+      "note": "Sec 1.5.2: 'Traffic is metered as it enters the network, and traffic is variously marked depending on the arrival rate of the aggregate' and 'this excess traffic will be marked or lost first'."
+    },
+    {
+      "claim": "excess traffic; shaping buffers it",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "RFC 4594 mentions shaping exactly once ('or perhaps shaped on network ingress', Sec 1.4.3, citing RFC 2963) and never describes shaping as buffering; no listed source covers this half of the claim."
+    },
+    {
+      "claim": "Apply policing at the edge",
+      "verdict": "confirmed",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "evidence_quote": "Packet flows from untrusted sources (end user devices) SHOULD be policed at ingress to DiffServ network",
+      "note": "Figure 4 note: 'Conditioning at DS edge means that traffic conditioning is performed at the edge of the DiffServ network where untrusted user devices are connected or between two DiffServ networks'."
+    },
+    {
+      "claim": "the edge, shaping at WAN handoffs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Shaping appears only as 'shaped on network ingress' (Sec 1.4.3); 'WAN' appears once (ISP WAN utilization, Sec 1.2) and 'handoff' never; no listed source places shaping at WAN handoffs."
+    },
+    {
+      "claim": "QoS matters only where there is congestion",
+      "verdict": "confirmed",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "evidence_quote": "to provide a consistent marking, conditioning, and packet treatment strategy so that it can be configured and put into service on any link that is itself congested",
+      "note": "Sec 1.2 premise: 'corporate LANs and ISP WANs are generally not heavily utilized. They are commonly 10% utilized at most' so 'congestion, loss, and variation in delay within corporate LANs and ISP backbones is virtually unknown' there."
+    },
+    {
+      "claim": "congestion: check uplink utilisation first",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'uplink' appears nowhere in RFC 4594 and no 'check utilization first' step is stated; Sec 1.2's 10%-utilization observation motivates the check without prescribing it."
+    },
+    {
+      "claim": "DSCP values per RFC 4594 guidance (e.g. EF for voice, AF41 for interactive video)",
+      "verdict": "confirmed",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc4594",
+      "evidence_quote": "The RECOMMENDED DSCP marking is EF for the following applications: o VoIP (G.711, G.729 and other codecs).",
+      "note": "AF41 side: 'The following applications SHOULD use the Multimedia Conferencing service class: o H.323/V2 and later versions of video conferencing applications (interactive video)'; 'RECOMMENDED DSCP marking when performed by H.323/V2 video conferencing equipment: o AF41 = H.323 video conferencing audio stream RTP/UDP'. Inelastic video conferencing uses Real-Time Interactive (CS4)."
+    },
+    {
+      "claim": "Per-queue counters show voice in the priority queue with no drops under load.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill verify item; RFC 4594 has no per-queue counters or verification procedure. It does state AQM 'SHOULD NOT be applied to EF marked packet flows' (Sec 4.1), consistent with expecting no voice drops, but the check itself appears in no source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement at clause level: both trust-boundary clauses, both queue-mapping clauses, all four policing/shaping clauses, both congestion clauses, the DSCP-guidance line with both example mappings (EF for voice, AF41 for interactive video), and the verify checklist item; the skill has no commands, flags, settings or defaults, and the single listed source was fetched and read in full (it redirects to https://www.rfc-editor.org/info/rfc4594/ which serves the complete RFC 4594 text).",
+  "verdict": "fail",
+  "suggested_edits": "RFC 4594 covers the DSCP side (untrusted-source verification, CS6 drop/re-mark, Telephony priority queuing with edge policing, AF/DF/CS1 classes, EF and AF41 mappings, congested-link premise) but not the switch-side material: add a second source for shaping semantics and WAN-handoff shaping (RFC 2475 or RFC 2963, or a switch-vendor QoS design guide stating that policing drops/re-marks while shaping buffers), for the CoS (Layer-2 802.1p) half of the trust claim, for 'zero out' (re-word to 're-mark or drop', which RFC 4594 does say), for 'check uplink utilisation first', and for per-queue counter verification (a switch CLI reference). Optionally note that RFC 4594 gives AF41 to rate-adaptive video (Multimedia Conferencing, its '(interactive video)' list) while inelastic video conferencing is Real-Time Interactive (CS4), and that it names the scavenger class 'Low-Priority Data' (CS1).",
+  "attestation_sha256": "c8bcc5786aa6536c7168f4693a92ee869163c795ff779bfbc37793e26dd94bfa"
+}

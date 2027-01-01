@@ -1,0 +1,120 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.it-support-helpdesk.apple-device-management.jamf-policy-scope-and-recon",
+    "version": "2",
+    "sha256": "3101be1d9796cef2a288f416bfd601bd55f1dc06cdb0636c07c3d10d2934d676"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://learn.jamf.com/",
+      "fetched_at": "2027-01-01T03:05:00Z",
+      "http_status": 200,
+      "content_sha256": "b4fd61e4d58d693052295aab687df4b5866fd7d0517c68ff11e933d6b8a6c24d"
+    },
+    {
+      "url": "https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Policies",
+      "fetched_at": "2027-01-01T03:05:00Z",
+      "http_status": 200,
+      "content_sha256": "83b102dc70e4f867c5abac52ccee698b7820126bdd6b317b6de772db37e123dd"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "reach exactly the right Macs and refresh state afterwards",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Goal line restating the scope/recon bullets; both fetched pages are 2,636-byte JavaScript app shells with no article text, so it is covered by no listed source."
+    },
+    {
+      "claim": "Scope tabs: Targets (computers, groups, departments, buildings), Limitations (users, network segments), Exclusions (override targets).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'policies', 'scope', 'targets', 'limitations' and 'exclusions' appear zero times in both fetched pages, and the cited Policies page could not be read as text (JavaScript shell), so no listed source covers the three scope tabs or their computer, group, department, building, user and network-segment members."
+    },
+    {
+      "claim": "Add a Maintenance payload with Update Inventory so group membership refreshes after install.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'maintenance', 'payload' and 'inventory' appear zero times in both fetched pages; the Maintenance payload and its Update Inventory task are documented on Jamf Pro Policies/Policy Payload Reference pages, not a listed source."
+    },
+    {
+      "claim": "`sudo jamf recon` forces inventory now",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'recon' appears zero times in both fetched pages; the jamf recon command is documented on Jamf Pro Computer Inventory pages, not a listed source."
+    },
+    {
+      "claim": "`sudo jamf policy` runs pending check-in policies",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'policy' and 'check-in' appear zero times in both fetched pages (their whole text is 'Jamf Learning Hub / Loading application...' plus a JavaScript warning); the jamf binary command reference is not a listed source."
+    },
+    {
+      "claim": "Use Smart Group exclusions like \"Has Chrome current\" to make install policies idempotent.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'smart group' and 'idempotent' appear zero times in both fetched pages; this practice is stated by no listed source."
+    },
+    {
+      "claim": "Review policy logs under the policy's Logs button for per-computer status.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'logs' appears zero times in both fetched pages; per-computer policy status is documented on Jamf Pro policy Logs pages, not a listed source."
+    },
+    {
+      "claim": "Prefer department or building scope for regional rules and groups for state-based rules",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Advisory sentence; 'department' and 'building' appear zero times in both fetched pages, so no listed source covers this scoping guidance."
+    },
+    {
+      "claim": "review the scope of broad policies whenever someone adds an exclusion",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Advisory sentence; neither fetched page mentions reviewing the scope of broad policies after adding an exclusion."
+    },
+    {
+      "claim": "Gotcha: exclusions beat targets, so an exclusion group left on a policy silently blocks everyone in it.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'exclusion' appears zero times in both fetched pages; the exclusions-override-targets precedence rule is documented on Jamf Pro scope pages, not a listed source."
+    },
+    {
+      "claim": "Scope preview count matches expectations.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check expectation; 'scope' and 'preview' appear zero times in both fetched pages, and no listed source describes a scope preview count."
+    },
+    {
+      "claim": "Inventory reflects the change after the policy runs.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check expectation; neither fetched page mentions inventory updating after a policy runs."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the goal line, the scope-tabs sentence with all six member types and the override note, the Maintenance payload/Update Inventory behaviour, both jamf binary commands (sudo jamf recon and sudo jamf policy), the Smart Group idempotency practice, the policy Logs button, both practice clauses, the exclusions-beat-targets gotcha and both verify bullets - the file contains no flags or numbers. Both listed URLs were fetched and read in full with the web fetch tool and re-fetched with attest.py's urllib fetcher: learn.jamf.com/ returns a 2,636-byte JavaScript Learning Hub shell, and the Policies bundle URL 301-redirects to learn.jamf.com/r/en-US/jamf-pro-documentation-current/Policies (fetched too), which returns the identical shell whose entire text is 'Jamf Learning Hub / Loading application... / Your web browser must have JavaScript enabled in order for this application to display correctly'; the bundle URL itself times out for urllib on every attempt, so it is omitted from sources[] (check --refetch fails on any URL whose fetch raises), and no listed source contains any article text covering any claim.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but neither listed source serves article text: learn.jamf.com/ is the JavaScript Learning Hub shell, and the deep Policies bundle URL 301-redirects to the same shell and additionally times out for attest.py's urllib fetcher (dropped from sources[] for that reason; its redirect target is recorded instead). Re-source with pages that state each fact and are fetchable without JavaScript: Jamf Pro scope pages (Scope, Adding_Limitations, Adding_Exclusions) for the scope tabs and the exclusions-override-targets rule, the Policy Payload Reference Maintenance payload for Update Inventory, Computer Inventory Information for jamf recon, and the Policies/Logs pages for per-computer status - search-engine snippets indicate those Learning Hub pages state these facts, but they are the same JS-rendered SPA and cannot back evidence quotes in a future docs-check. The Jamf Pro Administrator's Guide PDFs on resources.jamf.com are live and fetchable (verified https://resources.jamf.com/documents/products/documentation/jamf-pro-10.27.0-administrators-guide.pdf, 12.1 MB) and cover the scope/payload facts, though PDF sources also cannot be quoted by refetch; ideally find fetchable HTML sources or trim the skill to what they support. The claims themselves look accurate against those snippets, so this is a re-sourcing fix rather than a rewrite.",
+  "attestation_sha256": "b66d1fd9982a07d8e7757fd0231aeb1bc414b803d8cbb79317341e50359c6e97"
+}

@@ -1,0 +1,252 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.security-architecture.confidential-computing",
+    "version": "2",
+    "sha256": "f7d0e5b7e720a8cf1834c462fa6676dda6ff7d26e10c091b6f17f6bc6b143637"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://confidentialcomputing.io/resources/white-papers-reports/",
+      "fetched_at": "2026-12-02T00:44:36Z",
+      "http_status": 200,
+      "content_sha256": "b8ba9a4d7c6b29882a5eb2688d941e49d3aafcffcdc3009565685eaa1088a7a4"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/confidential-computing/overview",
+      "fetched_at": "2026-12-02T00:44:36Z",
+      "http_status": 200,
+      "content_sha256": "11a18766203384c4db3b4d8bbfdace192c7ac39a4cac1813aef4aa82bfc70e03"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html",
+      "fetched_at": "2026-12-02T00:44:36Z",
+      "http_status": 200,
+      "content_sha256": "f019d0fd59b20def09806864e40112ad20741c3b49935c05f068c7a0a9f87dc0"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Protect data in use with confidential computing",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/azure/confidential-computing/overview",
+      "evidence_quote": "Confidential Computing protects data in use by performing computation in a hardware-based, attested Trusted Execution Environment.",
+      "note": "The Azure overview quotes the CCC definition of confidential computing."
+    },
+    {
+      "claim": "Encryption at rest and in transit leave data exposed in memory",
+      "verdict": "confirmed",
+      "source_url": "https://confidentialcomputing.io/resources/white-papers-reports/",
+      "evidence_quote": "Today, data is often encrypted at rest in storage and in transit across the network, but not while in use in memory.",
+      "note": "The CCC white-papers page abstract states data is encrypted at rest and in transit but not while in use in memory."
+    },
+    {
+      "claim": "data exposed in memory to the host OS, hypervisor and cloud",
+      "verdict": "confirmed",
+      "source_url": "https://confidentialcomputing.io/resources/white-papers-reports/",
+      "evidence_quote": "While traditional software-based Data Clean Rooms (DCRs) provide logical separation, they remain vulnerable to infrastructure-level compromises, such as memory scraping by privileged administrators or compromised hypervisors.",
+      "note": "The clean-room abstract names memory scraping by privileged administrators or compromised hypervisors as the exposure; the host OS itself is named by no listed source."
+    },
+    {
+      "claim": "Trusted execution environments (TEEs) encrypt memory with keys held by the CPU",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three sources states that TEEs encrypt memory or that keys are held by the CPU; the Azure page says only that data is processed in a hardware-based, attested TEE with a hardware root of trust, and 'memory encryption' appears nowhere on the CCC page."
+    },
+    {
+      "claim": "prove\nwhat code is running via attestation",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html",
+      "evidence_quote": "Nitro Enclaves also supports an attestation feature, which allows you to verify an enclave's identity and ensure that only authorized code is running inside it.",
+      "note": "AWS describes the attestation feature as verifying an enclave's identity and ensuring that only authorized code is running inside it."
+    },
+    {
+      "claim": "AMD SEV-SNP | Whole VM | Confidential VMs on Azure (DCasv5/ECasv5), GCP (N2D/C3D), AWS (some instance types)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SEV-SNP, DCasv5 and ECasv5 appear nowhere in the fetched sources; the Azure overview names no virtual-machine series, and GCP or AWS instance types for confidential VMs are mentioned by no listed source."
+    },
+    {
+      "claim": "Intel TDX | Whole VM | Azure DCesv5, GCP C3 confidential VMs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "TDX, DCesv5 and GCP C3 appear in none of the three sources; the Azure overview names no VM series and no CPU vendor."
+    },
+    {
+      "claim": "Intel SGX | Process enclave | Strong isolation, requires app partitioning (Gramine, Occlum, Open Enclave SDK)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SGX, Gramine, Occlum and the Open Enclave SDK appear nowhere in the fetched sources."
+    },
+    {
+      "claim": "AWS Nitro Enclaves | Isolated VM carved from an EC2 instance",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html",
+      "evidence_quote": "AWS Nitro Enclaves is an Amazon EC2 feature that allows you to create isolated execution environments, called enclaves , from Amazon EC2 instances.",
+      "note": "The page also calls enclaves separate, hardened, and highly-constrained virtual machines."
+    },
+    {
+      "claim": "No network/storage, vsock only; KMS attestation integration",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html",
+      "evidence_quote": "They provide only secure local socket connectivity with their parent instance. They have no persistent storage, interactive access, or external networking.",
+      "note": "The page states only secure local socket connectivity, no persistent storage and no external networking (the term vsock itself is not used on this page); the KMS integration with attestation is stated separately under Related services."
+    },
+    {
+      "claim": "Confidential containers | Pods in confidential VMs (Kata/CoCo, AKS confidential nodes)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Kata, CoCo and AKS confidential nodes are mentioned by no listed source."
+    },
+    {
+      "claim": "Confidential GPUs | NVIDIA H100 CC mode | AI workloads",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "NVIDIA, H100 and confidential GPUs appear in none of the three sources."
+    },
+    {
+      "claim": "The TEE produces a signed report (measurement of firmware, kernel, app)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No source describes the attestation report as signed or as measuring firmware, kernel and app; the AWS page mentions only the measurements of the enclave."
+    },
+    {
+      "claim": "A relying party (key\nservice) verifies it before releasing secrets",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html",
+      "evidence_quote": "setting a AWS KMS key policy to ensure that the operation works only when the measurements of the enclave match the KMS key policy",
+      "note": "KMS key policies gate enclave operations on matching measurements, i.e. the key service verifies the measurements before serving the operation."
+    },
+    {
+      "claim": "Microsoft Azure Attestation + Key Vault Managed HSM \"secure key release\" policy",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Azure overview never mentions Azure Attestation, Key Vault, Managed HSM or secure key release."
+    },
+    {
+      "claim": "KMS key policy condition `kms:RecipientAttestation:ImageSha384` for Nitro Enclaves",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Nitro Enclaves page describes KMS key policies matching enclave measurements and links to the AWS KMS condition-keys page, but the condition key name itself appears nowhere in the listed sources."
+    },
+    {
+      "claim": "GCP: Confidential Space with attestation-based workload identity",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions GCP or Confidential Space."
+    },
+    {
+      "claim": "Without attestation-gated key release you have memory encryption but no proof of what runs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Author's synthesis: sources describe attestation proving what code runs, but none states this conditional about memory encryption without attestation-gated key release."
+    },
+    {
+      "claim": "Multi-party analytics on shared data",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The CCC page's clean-room and IDC abstracts mention data collaboration, but multi-party analytics on shared data is stated by no listed source."
+    },
+    {
+      "claim": "processing regulated data in public cloud with operator-exclusion",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/azure/confidential-computing/overview",
+      "evidence_quote": "Azure confidential computing helps customers prevent unauthorized access to data in use, including from the cloud operator, by processing data in a hardware-based and attested TEE.",
+      "note": "The quote covers operator-exclusion (access prevented including from the cloud operator) in the Azure public cloud; 'regulated data' appears in the page's CCC definition (organizations that manage sensitive and regulated data)."
+    },
+    {
+      "claim": "key management and signing services, protecting AI model weights and prompts",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Key management/signing services and AI model weights/prompts appear as use cases in none of the three sources."
+    },
+    {
+      "claim": "Side channels: TEEs have had many (Foreshadow, SGAxe, CacheOut)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Foreshadow, SGAxe, CacheOut and side channels appear nowhere in the fetched sources."
+    },
+    {
+      "claim": "treat TEEs as defence in depth",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Vendor TCB-recovery and defence-in-depth guidance is internal to the skill; no listed source covers it."
+    },
+    {
+      "claim": "Guest OS inside a confidential VM is still yours to secure; a vulnerable app leaks data regardless",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states guest-OS or in-VM application responsibility for confidential VMs."
+    },
+    {
+      "claim": "Performance overhead (a few % for SEV-SNP/TDX; more for SGX with paging)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No performance figures for SEV-SNP, TDX or SGX appear anywhere in the three sources."
+    },
+    {
+      "claim": "Debugging and monitoring are harder (no host-level introspection), which also blinds some security tools",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html",
+      "evidence_quote": "Users cannot SSH into an enclave, and the data and applications inside the enclave cannot be accessed by the processes, applications, or users (root or admin) of the parent instance.",
+      "note": "The quote states the no-host-level-introspection mechanism (no SSH, no parent-instance access to what is inside the enclave); the debugging/monitoring consequence is the skill's inference from it."
+    },
+    {
+      "claim": "\"Confidential VM\" with platform-managed disk keys still trusts the provider's key management",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Platform-managed disk keys and provider key management are discussed by no listed source."
+    },
+    {
+      "claim": "Measurement changes on every image update; automate policy updates or key release breaks",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source ties image updates to measurement changes or key-release policy breakage."
+    },
+    {
+      "claim": "Fetch and verify an attestation report from the workload (e.g. `snpguest`/Azure attestation client)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "snpguest and the Azure attestation client appear nowhere in the three sources."
+    },
+    {
+      "claim": "confirm measurements match the expected image, and that key release fails from a non-attested VM",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html",
+      "evidence_quote": "setting a AWS KMS key policy to ensure that the operation works only when the measurements of the enclave match the KMS key policy",
+      "note": "KMS operations work only when the enclave measurements match the key policy, i.e. they fail for code whose measurements do not match."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every line that asserts a fact: the description sentence, both sentences of the intro, all six Options table rows including the Nitro Enclaves notes cell, the attestation paragraph and all three cloud bullets, the use-case sentence, all four Limits bullets, both Gotchas and both Verify lines - so every named technology (SEV-SNP, TDX, SGX, Nitro Enclaves, Kata/CoCo, NVIDIA H100), every VM series (DCasv5/ECasv5, DCesv5, N2D/C3D, C3), every tool and identifier (Gramine, Occlum, Open Enclave SDK, snpguest, kms:RecipientAttestation:ImageSha384), the side-channel names, the performance figures and the key-release behaviours are each checked; the skill contains no runnable commands or flags beyond the KMS condition key, and advisory-only phrasings are marked unverifiable rather than skipped.",
+  "verdict": "fail",
+  "attestation_sha256": "9c53ab2415fc5ff395b4e332a3d1756c3a5a253a2a5cc56f67dba05ebd623c88",
+  "suggested_edits": "Nothing is contradicted, but the load-bearing specifics are unverifiable against these three sources. The Azure overview is a short conceptual page: it names no VM series (DCasv5/ECasv5/DCesv5), no CPU technology (SEV-SNP/TDX/SGX), no enclave frameworks (Gramine/Occlum/Open Enclave SDK) and no attestation products (Azure Attestation, Key Vault Managed HSM, secure key release). The CCC URL is a white-paper landing page whose abstracts never mention memory encryption, vsock, side channels, Foreshadow/SGAxe/CacheOut or performance numbers. The Nitro Enclaves page covers the enclave basics but never names vsock or the kms:RecipientAttestation:ImageSha384 condition key. Fix by citing pages that state the claims: Azure confidential-VM series pages for DCasv5/ECasv5/DCesv5, Azure Attestation and Key Vault secure-key-release docs, the AWS KMS condition-keys page for kms:RecipientAttestation:ImageSha384, the Nitro Enclaves vsock/attestation-document pages, GCP Confidential Space docs, NVIDIA H100 confidential-computing docs, and an Intel side-channel/TCB-recovery reference - or trim the skill to what the current sources actually state."
+}

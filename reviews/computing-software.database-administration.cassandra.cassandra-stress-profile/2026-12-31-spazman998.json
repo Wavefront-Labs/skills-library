@@ -1,0 +1,65 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.database-administration.cassandra.cassandra-stress-profile",
+    "version": "2",
+    "sha256": "37bab0b4cf247595d68084e6e1b789417894d678efc8aa5454b107f429d16f59"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://cassandra.apache.org/doc/latest/",
+      "fetched_at": "2026-12-31T22:36:38Z",
+      "http_status": 200,
+      "content_sha256": "4fd7f54614affca929d0b5f3476637093632cbf99e4ea927b31088542a2eb4c7"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "cassandra-stress user profile=ours.yaml 'ops(insert=1,read=3)' n=10000000 -rate threads=200",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The command with every flag and number in it is stated by no listed source: the fetched cassandra.apache.org/doc/latest/ is a landing/TOC page whose only cassandra-stress text is one sidebar link label, and 'ops', 'threads', 'n=' and 'profile' appear zero times in its page text; docs.datastax.com/en/cql/ returns 404."
+    },
+    {
+      "claim": "Profile YAML defines schema, population and queries",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this: 'profile' and 'population' appear zero times in the fetched Apache doc root (its only 'yaml' matches are the cassandra.yaml server-config TOC labels, and 'schema'/'queries' occur only in data-modeling TOC labels), and the DataStax CQL root is dead."
+    },
+    {
+      "claim": "default write tests are unrepresentative",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source makes this judgement: the fetched Apache doc root contains no cassandra-stress prose at all (one TOC link label under Tools), and docs.datastax.com/en/cql/ 404s to the web fetch tool, a browser user-agent and attest.py's urllib."
+    },
+    {
+      "claim": "Run from separate machines, warm up, record p99",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The run-from-separate-machines, warm-up and p99 guidance is stated by no listed source: 'warm', 'p99' and 'threads' appear zero times in the fetched Apache doc root's page text, and the DataStax CQL root returns 404 to every fetcher."
+    },
+    {
+      "claim": "results stable across three runs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The three-run stability expectation is the skill's own verification heuristic: 'three' and 'runs' appear zero times in the fetched Apache doc root's page text, and neither listed source (the TOC root, or the 404 DataStax CQL root) states any run-count or stability requirement."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the full cassandra-stress command with every flag and number it contains (user mode, profile=, 'ops(insert=1,read=3)', n=10000000, -rate threads=200), the profile-YAML schema/population/queries sentence, the default-write-tests-unrepresentative judgement, the separate-machines/warm-up/p99 bullet and the three-runs verify expectation - excluding only the title, the intent-only Goal line and the closing draft-status note; both listed URLs were fetched, and since cassandra.apache.org/doc/latest/ is a landing/TOC page (one cassandra-stress link label, no stress prose) while docs.datastax.com/en/cql/ 404s to the web fetch tool, a browser user-agent and attest.py's urllib, the dead URL cannot remain in sources[] (check --refetch fails on any URL whose fetch raises) and no listed page states any command, flag, number or behaviour in the skill.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but nothing is sourced either: cassandra.apache.org/doc/latest/ is the documentation landing/TOC page whose only cassandra-stress mention is a sidebar link label, and docs.datastax.com/en/cql/ is dead (404 to every fetcher, as is the whole docs.datastax.com/en/ path). Cite the deep page that actually documents the tool - https://cassandra.apache.org/doc/latest/cassandra/tooling/cassandra-stress.html, probed fetchable during this review - which says 'User mode defines a profile using YAML' and shows a cassandra-stress user profile=./example.yaml command with 'ops(insert=1,latest_event=1,events=1)' ratio syntax, covering the user mode, profile= and ops() claims; note it also states that the cassandra-stress tool is deprecated in favour of NoSQLBench, which the skill (tagged nosqlbench) should reflect, and that its option list gives '-rate: Thread count, rate limit or automatic mode' while n= and warm-up appear only inside an FAQ example. The default-write-tests-unrepresentative judgement, the separate-machines/warm-up/p99 methodology and the three-runs stability check are stated by no page checked, so source them from a benchmarking-methodology reference or soften them.",
+  "attestation_sha256": "d9538cb9dbdac1c1b36ece6bb29d5cdabd02ce48e280fc3d184c1013be3a71fc"
+}

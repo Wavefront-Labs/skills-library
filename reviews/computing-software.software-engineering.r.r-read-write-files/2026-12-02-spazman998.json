@@ -1,0 +1,86 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.r.r-read-write-files",
+    "version": "2",
+    "sha256": "4b4674d424cd93773c19ccb63534eaf041a353ddb1ecc8d35b91a316c04bf6d6"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2026-12-02",
+  "sources": [
+    {
+      "url": "https://cran.r-project.org/manuals.html",
+      "fetched_at": "2026-12-02T05:19:40Z",
+      "http_status": 200,
+      "content_sha256": "6b1aa7af7ddef432d7ed543fb602cc624c0406e67689d3858f39a640bb788c22"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "readr::read_csv(f, col_types = cols(id = col_character()))",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "readr::read_csv() with col_types = cols(id = col_character()) is readr package API. The only listed source, cran.r-project.org/manuals.html, is the CRAN manuals index (manual titles, one-sentence descriptions and HTML/PDF/EPUB links); 'read_csv', 'col_types' and 'col_character' appear zero times in the fetched page, so no listed source covers the command."
+    },
+    {
+      "claim": "avoids guessed types dropping leading zeros; check `problems()`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "readr's guessed column types dropping leading zeros, and the problems() check. The only listed source, the CRAN manuals index, has no readr content: 'problems' and 'leading zeros' appear zero times in the fetched page, which names no R function except help.start(), so no listed source covers this behaviour."
+    },
+    {
+      "claim": "`data.table::fread()` is a fast delimited reader; `arrow::read_parquet()` for columnar data",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "data.table::fread() and arrow::read_parquet() are third-party package functions. The only listed source, the CRAN manuals index, is a table-of-contents landing page; 'fread', 'data.table', 'arrow', 'parquet' and 'columnar' appear zero times in the fetched page, so the fast-delimited-reader and columnar-parquet statements are covered by no listed source."
+    },
+    {
+      "claim": "`saveRDS(obj, f)` / `readRDS(f)` keep R classes",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "saveRDS()/readRDS() keeping R classes is base-R behaviour documented in the base-package help pages. The only listed source, the CRAN manuals index, lists R's manuals but documents no functions: 'saveRDS' and 'readRDS' appear zero times in the fetched page, so no listed source covers it."
+    },
+    {
+      "claim": "`save()`/`load()` restore under the saved names, so prefer RDS",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "save()/load() restoring objects under the saved names (and the prefer-RDS guidance) is base-R behaviour. The only listed source, the CRAN manuals index, mentions no save/load functions ('save' appears zero times and the single 'load' hit is inside the word 'downloaded'), so no listed source covers it."
+    },
+    {
+      "claim": "`write.csv(df, row.names = FALSE)`; set `fileEncoding = \"UTF-8\"`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "write.csv's row.names = FALSE and the fileEncoding setting are arguments of the utils write.table family. The only listed source, the CRAN manuals index, documents no functions: 'write.csv', 'row.names' and 'fileEncoding' appear zero times in the fetched page, so no listed source covers either setting."
+    },
+    {
+      "claim": "Excel: `readxl::read_excel(path, sheet = , na = )`; `writexl::write_xlsx`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "readxl::read_excel(path, sheet =, na =) and writexl::write_xlsx() are third-party package functions. The only listed source, the CRAN manuals index, is a manual list: 'readxl', 'read_excel', 'writexl', 'write_xlsx' and even 'excel' appear zero times in the fetched page, so no listed source covers the Excel claim."
+    },
+    {
+      "claim": "Verify: re-read the written file and compare with `all.equal()`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Verify step's all.equal() comparison is base-R behaviour documented in the base help pages. The only listed source, the CRAN manuals index, names no R function except help.start() and 'all.equal' appears zero times in the fetched page, so no listed source covers the re-read-and-compare step."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every command, flag, setting and behavioural assertion: the readr::read_csv call with its col_types/cols/col_character specification and the problems() check, the data.table::fread and arrow::read_parquet recommendations, saveRDS/readRDS versus save()/load() with the prefer-RDS guidance, write.csv with row.names = FALSE and fileEncoding = \"UTF-8\", the readxl::read_excel sheet and na arguments with writexl::write_xlsx, and the all.equal() verify step, excluding only the title heading and frontmatter as framing (the skill contains no numbers or limits); the frontmatter also lists a second, empty source entry alongside https://cran.r-project.org/manuals.html, which was fetched with the web fetch tool and with attest.py's urllib fetcher and is only the CRAN manuals index - a table of contents with one-sentence manual descriptions in which none of the skill's API names appear - so every claim is unverifiable against the listed sources and the verdict is fail.",
+  "verdict": "fail",
+  "suggested_edits": "Fix the frontmatter sources, which currently cite only the CRAN manuals index (plus an empty second entry): that page is a table of contents that documents no functions. Replace it with deep pages that docs-check can quote, all verified fetchable while probing: https://stat.ethz.ch/R-manual/R-devel/library/utils/html/write.table.html covers write.csv's row.names and fileEncoding (it shows write.csv(x, file = tf, row.names = FALSE) and fileEncoding examples); https://cran.r-project.org/doc/manuals/r-release/R-data.html covers write.csv/read.csv and write.table's fileEncoding argument; https://readr.tidyverse.org/reference/read_delim.html covers readr's col_types ('One of NULL, a cols() specification, or a string' and 'If NULL, all column types will be inferred from guess_max rows of the input') and problems() ('You can retrieve the full details by calling problems() on your dataset'); https://rdatatable.gitlab.io/data.table/reference/fread.html covers fread ('Fast and friendly file finagler', 'fread is for regular delimited files'); https://arrow.apache.org/docs/r/reference/read_parquet.html covers read_parquet ('Parquet is a columnar storage file format'); https://readxl.tidyverse.org/reference/read_excel.html covers the sheet ('Sheet to read. Either a string (the name of a sheet), or an integer (the position of the sheet)') and na ('Character vector of strings to interpret as missing values') arguments; https://docs.ropensci.org/writexl/reference/write_xlsx.html covers write_xlsx ('Writes a data frame to an xlsx file'); and https://stat.ethz.ch/R-manual/R-devel/library/base/html/readRDS.html covers saveRDS/readRDS ('Functions to write a single R object to a file, and to restore it'), with .../base/html/save.html and .../base/html/load.html for save()/load() (load's help says objects are restored under the names they were saved with, e.g. 'A character vector of the names of objects created, invisibly') and .../base/html/all.equal.html for the verify step. Two gotchas for whoever edits: https://readr.tidyverse.org/reference/read_csv.html itself serves only a 270-byte meta-refresh stub pointing at read_delim.html, which urllib does not follow - cite read_delim.html directly; and on stat.ethz.ch the saveRDS help file is named readRDS.html, while saveRDS.html returns 404. After the swap the one claim still lacking a source is the leading-zeros rationale for explicit col_types: read_delim.html documents type guessing but not the leading-zeros failure mode, so that needs its own citation or a worked example in the skill.",
+  "attestation_sha256": "dba13ed749f7da72d918579d134af1d3c2a7d2e2917f2ac146e8d3e79bbdf9a1"
+}

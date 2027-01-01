@@ -1,0 +1,190 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.backup-and-recovery.worm-tape-media",
+    "version": "2",
+    "sha256": "a59e8124887ec0809be483fda59af751928553d457ee9e5d507da08a1f8a908b"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.lto.org/technology/",
+      "fetched_at": "2027-01-01T12:31:00Z",
+      "http_status": 200,
+      "content_sha256": "8c8ff08c7829fad05c6f93790bacf75cd7534971dd15eb20d5bae7b9be00d73a"
+    },
+    {
+      "url": "https://helpcenter.veeam.com/docs/backup/vsphere/worm_tapes.html",
+      "fetched_at": "2027-01-01T12:31:00Z",
+      "http_status": 200,
+      "content_sha256": "d8f228cbb0d98f4d28597d88838b67b4ce0df54d5fd1f1d8294bceae5da7510b"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "tape copies that cannot be overwritten or erased, for compliance retention or ransomware resistance",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Only the overwrite half is covered: 'As the WORM tapes cannot be overwritten...' (Veeam, same page). No listed source states the erasure half, and none covers the compliance-retention or ransomware-resistance rationale."
+    },
+    {
+      "claim": "WORM cartridges (media IDs LV/LW/LX/LY/LZ) carry a flag in cartridge memory and a factory-written servo/ID",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Evidently IBM TS4500 manual content, but that source is blocked: 403 to attest.py's urllib fetcher (so refetch would abort and it is dropped from sources[]) and, with an Accept header, a redirect to a JavaScript-shell library root with no WORM text. Veeam's only adjacent sentence is the cartridge-memory-chip requirement."
+    },
+    {
+      "claim": "the drive firmware refuses to overwrite data already written",
+      "verdict": "confirmed",
+      "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/worm_tapes.html",
+      "evidence_quote": "As the WORM tapes cannot be overwritten, you need to treat them differently when using with Veeam Backup & Replication.",
+      "note": "The quote states the tapes cannot be overwritten without naming drive firmware as the enforcing mechanism; no listed source describes firmware or servo enforcement."
+    },
+    {
+      "claim": "You can **append** until the tape is full",
+      "verdict": "confirmed",
+      "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/worm_tapes.html",
+      "evidence_quote": "You can append new data to the same WORM tape cartridge until it is full as long as the media set containing this media is open.",
+      "note": "Veeam carries the same append-until-full fact with an extra condition the skill omits: 'as long as the media set containing this media is open'."
+    },
+    {
+      "claim": "you cannot erase, relabel or reuse it",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "IBM TS4500 territory again (blocked source, dropped from sources[]). For context I also fetched Veeam's Erasing Tapes and Relabeling Tapes user-guide articles (unlisted, HTTP 200): both describe erasing and relabeling tapes without a single WORM mention."
+    },
+    {
+      "claim": "Requires a WORM-capable drive (all LTO-3+ drives).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetchable LTO source carries no WORM text at all (it redirects to the LTO Generation Compatibility page); Veeam's requirement covers library support for the WORM cartridge memory chip, not that every LTO-3+ drive is WORM-capable; the IBM manual is blocked."
+    },
+    {
+      "claim": "create a *WORM media pool* (or WORM GFS pool)",
+      "verdict": "confirmed",
+      "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/worm_tapes.html",
+      "evidence_quote": "The following media pools support the WORM media: WORM media pools WORM GFS media pools",
+      "note": "Flattened lead sentence plus list items from the same page; it also states 'For WORM tapes, you need to create separate media pools.'"
+    },
+    {
+      "claim": "retention is effectively permanent; only WORM cartridges can join",
+      "verdict": "confirmed",
+      "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/worm_tapes.html",
+      "evidence_quote": "These tapes cannot have retention period, and for this reason you cannot place them to the same media pool with the overwritable tapes.",
+      "note": "Both halves are on the same page: 'In WORM media pools, retention settings are disabled.' and 'In these media pools, only WORM tapes are used and they are not mixed with other tapes.'"
+    },
+    {
+      "claim": "tapes cannot be erased from the console",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Veeam WORM Tapes article says nothing about erasing; its user-guide Erasing Tapes article (fetched for context, unlisted) offers short/long erase with no WORM qualifier, so no listed source states this."
+    },
+    {
+      "claim": "label WORM volumes into a pool with `Recycle = no`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers Bacula or Bareos at all. bacula.org/documentation/ fetches 200 (checked, unlisted) but its landing page carries no WORM text."
+    },
+    {
+      "claim": "Bacula detects WORM media and will not recycle it",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions Bacula, WORM detection or recycling behaviour."
+    },
+    {
+      "claim": "**NetBackup, Commvault**: WORM tape storage units/policies.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions NetBackup or Commvault, let alone their WORM tape storage units or policies."
+    },
+    {
+      "claim": "Make sure the software does not try to write a label over a partly used WORM tape",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers labelling partly used WORM tapes; the fetched Veeam page's 'Tape Barcode Labels' and 'Relabeling Tapes' text is user-guide navigation only."
+    },
+    {
+      "claim": "import WORM tapes as new or catalogue them",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Veeam covers identification only ('To identify WORM and standard tapes, run the inventory job against them.') and says nothing about importing WORM tapes as new or cataloguing them."
+    },
+    {
+      "claim": "WORM costs more per TB and every tape is used once: size budgets by total retained data, not by rotation",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states WORM cost per TB, single-use cartridges or sizing guidance."
+    },
+    {
+      "claim": "Use WORM for long-term/compliance copies (e.g. monthly GFS), rewritable media for short rotation",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Partial adjacency only: the Veeam page supports WORM 'for archiving backups to tape' and lists WORM GFS media pools, but no listed source covers the monthly-GFS usage split or rewritable media for short rotation."
+    },
+    {
+      "claim": "Pair with encryption (keys managed separately); WORM stops changes, not reading.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers pairing WORM with encryption or separate key management; 'Tape Encryption' appears on the fetched Veeam page only as a navigation entry."
+    },
+    {
+      "claim": "Mislabelled or wrong-pool WORM tapes are wasted.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers mislabelled or wrong-pool WORM tapes being wasted."
+    },
+    {
+      "claim": "At end of retention WORM tapes must be physically destroyed (see media sanitisation); budget the destruction.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions destruction or sanitisation of WORM cartridges; the canonical reference for media sanitisation is not listed, and the IBM manual is blocked."
+    },
+    {
+      "claim": "Some regulations (SEC 17a-4) need more than WORM media: indexing, duplicate copy, third-party undertaking.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions SEC 17a-4 or its indexing, duplicate-copy or third-party-undertaking requirements."
+    },
+    {
+      "claim": "Attempt to erase or overwrite a test WORM tape from the software: it is refused",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The overwrite half is covered by Veeam's 'As the WORM tapes cannot be overwritten...'; no listed source states that an erase attempt on a WORM tape is refused."
+    },
+    {
+      "claim": "library inventory shows WORM media IDs only in WORM pools",
+      "verdict": "confirmed",
+      "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/worm_tapes.html",
+      "evidence_quote": "Veeam Backup & Replication identifies WORM tapes and marks them as WORM in the Veeam database.",
+      "note": "Same page: 'To identify WORM and standard tapes, run the inventory job against them.' and 'WORM tapes are never mixed with standard tapes.' Veeam's mechanism is a database mark, and 'media IDs' is not the page's wording."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement at clause level: the goal line, the three How-WORM-works bullets split into their media-ID/cartridge-memory, firmware-refusal, append, erase-relabel-reuse and LTO-3+ drive facts, the four Veeam facts (pool types, permanent retention, pool membership, console erase), the two Bacula/Bareos statements, the NetBackup/Commvault line, the label-over-partly-used-tape and import/catalogue lines, all three Plan bullets, all three Gotchas and both Verify clauses; the skill has no commands, flags, settings or numbers beyond the media-ID list and LTO-3+, all three listed URLs were fetched, the Veeam URL (redirecting to the vbr userguide WORM Tapes article) being the only claim-covering source, while the LTO URL redirects to the WORM-less LTO Generation Compatibility page and the IBM TS4500 URL was dropped from sources[] because it returns HTTP 403 to attest.py's refetch fetcher (with an Accept header it redirects to a JavaScript-shell library root with no WORM text), leaving its media-ID and erase/relabel claims gated.",
+  "verdict": "fail",
+  "suggested_edits": "Re-source before re-review. Drop https://www.lto.org/technology/ (it redirects to the LTO Generation Compatibility page, whose fetched text contains no WORM wording) and drop or replace the IBM TS4500 URL, which 403s attest.py's bare-UA refetch so check --refetch aborts on it and serves a JS shell even with an Accept header. Update the Veeam source to its final redirect target https://helpcenter.veeam.com/docs/vbr/userguide/worm_tapes.html and carry its append caveat ('as long as the media set containing this media is open'); Veeam's Erasing Tapes and Relabeling Tapes articles (erasing_tapes.html, relabeling_tapes.html, fetched 200) describe those operations with no WORM mention, so 'tapes cannot be erased from the console' still needs a source that says so. The Bacula/Bareos Recycle=no and WORM-detection statements, the NetBackup/Commvault storage units, SEC 17a-4 requirements, physical destruction, WORM cost per TB and 'all LTO-3+ drives' have no covering source among the listed URLs: re-source them (Bacula manual, NetBackup/Commvault WORM docs, SEC/FINRA rule text, NIST SP 800-88) or trim them.",
+  "attestation_sha256": "d9c47397cfde503447f6ee02039f6a7904963df702bb9d09847508269db3b341"
+}

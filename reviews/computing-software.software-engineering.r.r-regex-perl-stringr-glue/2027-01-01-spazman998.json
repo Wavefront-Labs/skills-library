@@ -1,0 +1,86 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.r.r-regex-perl-stringr-glue",
+    "version": "2",
+    "sha256": "37cd4c4ec258ba84153cecf3e703739566091868d5d4584a54d37b29da42321e"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://cran.r-project.org/doc/manuals/r-release/R-lang.html",
+      "fetched_at": "2027-01-01T07:54:26Z",
+      "http_status": 200,
+      "content_sha256": "716f33d5024d3f8dcb2ebc7be1fcf3d43d4a8170b5e642903cff8ac840295bbc"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "`grepl(pat, x, perl = TRUE)`, `sub`/`gsub`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "grepl() with perl = TRUE and the sub()/gsub() substitution functions are base-R behaviour documented in the ?grep help page. The only listed source, the R Language Definition, is a language reference (objects, evaluation, parser, string constants): 'grepl', 'sub' (word-boundary-checked), 'gsub' and 'perl' each appear zero times in the fetched page."
+    },
+    {
+      "claim": "`regmatches(x, regexpr(...))`, `regexec` for groups",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "regmatches(x, regexpr(...)) extraction and regexec() for capture groups are base-R behaviour (?grep, ?regex). 'regmatches', 'regexpr' and 'regexec' appear zero times in the fetched manual, and every 'group' occurrence means S4 group methods or grouping braces, never regex capture groups."
+    },
+    {
+      "claim": "escape backslashes twice (`\"\\\\d+\"`)",
+      "verdict": "confirmed",
+      "source_url": "https://cran.r-project.org/doc/manuals/r-release/R-lang.html",
+      "evidence_quote": "Quotes and other special characters within strings are specified using escape sequences",
+      "note": "Confirmed at the string-constant level: the escape-sequence table directly under this sentence (section 10.3.1, Constants, in the Parser chapter) defines \\\\ as 'backslash itself', so one backslash in a string constant is written as two characters, the doubling behind the \"\\\\d+\" example; the \\d regex class itself is not discussed in this manual."
+    },
+    {
+      "claim": "use raw strings `r\"(\\d+)\"` (R >= 4.0)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The manual never mentions raw string constants: 'raw' appears only as the atomic vector type (six hits, all raw vectors), 'R 4.0.0' zero times, and the only version notes are 'R 1.4.0' and 'R 4.4.0'. Raw strings and their R 4.0.0 introduction are documented in ?Quotes and the R NEWS, neither of which is a listed source."
+    },
+    {
+      "claim": "stringr (ICU): `str_detect`, `str_extract`, `str_match`, `str_replace_all(x, \"(a)(b)\", \"\\\\2\\\\1\")`, `str_glue`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "stringr is a third-party package: 'stringr', 'str_detect', 'str_extract', 'str_match', 'str_replace_all' and 'str_glue' appear zero times in the fetched manual, and its only letter-sequence ICU hits are inside the word 'particular', so the ICU engine, the str_* API and the \"\\\\2\\\\1\" backreference replacement are covered by no listed source."
+    },
+    {
+      "claim": "`fixed = TRUE` for literal matching and speed",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fixed = TRUE literal-matching flag and its speed advantage are documented in ?grep ('fixed = TRUE faster still (especially when each pattern is matched only a few times)'). 'fixed' appears zero times as a word in the fetched manual, so no listed source covers the flag or the performance claim."
+    },
+    {
+      "claim": "`sprintf`, `format`, `formatC`, `trimws`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "sprintf(), format(), formatC() and trimws() are base-R help topics. 'sprintf', 'formatC' and 'trimws' appear zero times in the fetched manual, and 'format' appears zero times as a word (only inside 'information'/'transformation'), so no listed source covers the four functions."
+    },
+    {
+      "claim": "`str_match(\"a1\", \"([a-z])(\\\\d)\")` returns two groups",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "str_match() and its capture-group matrix return value are stringr behaviour (stringr.tidyverse.org/reference/str_match.html: 'The first column is the complete match, followed by one column for each capture group.'). 'str_match' appears zero times in the fetched manual."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every command, flag, setting, number and behavioural assertion: the base grepl call with the perl = TRUE flag plus sub/gsub, the regmatches(x, regexpr(...)) pattern with regexec for groups, the escape-backslashes-twice rule with its \"\\\\d+\" example, the raw-string alternative r\"(\\d+)\" with the R >= 4.0 version number, the stringr line (ICU engine, str_detect, str_extract, str_match, str_replace_all with its \"\\\\2\\\\1\" backreference replacement and str_glue), the fixed = TRUE literal-matching-and-speed claim, the sprintf/format/formatC/trimws list, and the str_match(\"a1\", \"([a-z])(\\\\d)\") two-groups verify step, excluding only the title heading and frontmatter framing (there are no other numbers or limits in the skill); the single listed source was fetched with the web fetch tool and with attest.py's urllib fetcher and is the R Language Definition, a language reference that documents string constants and escape sequences but none of the regex, stringr or formatting APIs, so seven of the eight claims are unverifiable against it and the verdict is fail.",
+  "verdict": "fail",
+  "attestation_sha256": "c666f1cba758146b51e70913043cceb8ff0d4bc4d7a581e8862861714b07f9b1",
+  "suggested_edits": "Fix the frontmatter sources: the R Language Definition documents the language (objects, evaluation, parser, string constants) and no regex, stringr or formatting API, so every function name in the skill appears zero times in it except the string-escape rule. Add deep pages that docs-check can quote, all verified fetchable (urllib, wavefront-attest/1, HTTP 200) while probing: https://stat.ethz.ch/R-manual/R-devel/library/base/html/grep.html covers the base API ('grep , grepv , grepl , regexpr , gregexpr , regexec and gregexec search for matches to argument pattern within each element of a character vector', usage lines showing perl = FALSE and fixed = FALSE, 'regmatches for extracting matched substrings based on the results of regexpr , gregexpr and regexec', 'Generally perl = TRUE will be faster than the default regular expression engine, and fixed = TRUE faster still (especially when each pattern is matched only a few times)' and 'backreferences \"\\1\" to \"\\9\" to parenthesized subexpressions of pattern' for sub/gsub); https://stat.ethz.ch/R-manual/R-devel/library/base/html/regex.html covers the engines and the doubling rule ('Two types of regular expressions are used in R , extended regular expressions (the default) and Perl-like regular expressions used by perl = TRUE . There is also fixed = TRUE which can be considered to use a literal regular expression' and 'do remember that backslashes need to be doubled when entering R character strings'); https://stat.ethz.ch/R-manual/R-devel/library/base/html/Quotes.html covers raw string constants (examples r\"(c:\\Program files\\R)\" and r\"(use both \"double\" and 'single' quotes)\") while https://cran.r-project.org/doc/manuals/r-release/NEWS.html pins the version ('There is a new syntax for specifying raw character constants similar to the one used in C++: r\"(...)\"', under Changes in R 4.0.0); https://stringr.tidyverse.org/index.html covers the ICU claim ('stringr is built on top of stringi , which uses the ICU C library to provide fast, correct implementations of common string manipulations'); https://stringr.tidyverse.org/reference/str_detect.html , .../str_extract.html , .../str_match.html ('The first column is the complete match, followed by one column for each capture group.'), .../str_replace.html ('Match a fixed string (i.e. by comparing only bytes), using fixed() . This is fast, but approximate.') and .../str_glue.html ('Interpolation with glue') cover the stringr functions; https://stringr.tidyverse.org/articles/regular-expressions.html covers backreferences (\"Parentheses also define \"groups\" that you can refer to with backreferences , like \\1 , \\2 etc\"); and https://stat.ethz.ch/R-manual/R-devel/library/base/html/sprintf.html , .../format.html , .../trimws.html and .../formatc.html cover sprintf, format, formatC and trimws (on stat.ethz.ch the formatC help file is named formatc.html in lowercase; formatC.html returns 404). One precision fix while editing: str_match returns a character matrix whose first column is the complete match plus one column per capture group, so str_match(\"a1\", \"([a-z])(\\\\d)\") has three columns with two capture groups - 'returns two groups' should read 'two capture groups'."
+}

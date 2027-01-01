@@ -1,0 +1,72 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.blockchain-and-web3.ethereum-evm.websocket-subscriptions",
+    "version": "2",
+    "sha256": "c37c213fefb55377eeda77230671db711a51e2fba7f3d66d4a908baaa8a9f7b8"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://ethereum.org/en/developers/docs/apis/json-rpc/",
+      "fetched_at": "2027-01-01T09:18:00Z",
+      "http_status": 200,
+      "content_sha256": "1cfbbcecb4430bcfb0d7db7a1aac0c1a186833bf704554454fd138e24585cba0"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "`eth_subscribe` with `newHeads`, `logs` (with filter), `newPendingTransactions` over WS.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Zero occurrences of eth_subscribe, newHeads, newPendingTransactions or websocket on the page; it lists only the polling counterparts (eth_newBlockFilter, eth_newPendingTransactionFilter, eth_getLogs). Facts live on the unlisted geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub: Supported Subscriptions newHeads, logs, newPendingTransactions, syncing; logs filter fields address and topics."
+    },
+    {
+      "claim": "Subscriptions die with the connection.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not covered: 'subscription' appears zero times on the page. In substance geth's unlisted pubsub page states 'Subscriptions are coupled to a connection. If the connection is closed all subscriptions that are created over this connection are removed' - exactly this claim - but it is not a listed source."
+    },
+    {
+      "claim": "On reconnect, backfill with `eth_getLogs` from the last processed block to avoid gaps.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Name-level only: the page documents eth_getLogs ('Returns an array of all logs matching a given filter object.') but says nothing about reconnect, backfill, gaps or the last processed block; even geth's unlisted pubsub page only warns 'Notifications are sent for current events and not for past events.' without naming a remedy."
+    },
+    {
+      "claim": "During reorgs, `logs` notifications arrive with `removed: true`; undo effects for those.",
+      "verdict": "confirmed",
+      "source_url": "https://ethereum.org/en/developers/docs/apis/json-rpc/",
+      "evidence_quote": "true when the log was removed, due to a chain reorganization.",
+      "note": "Confirmed for the polling-filter shape: the page says it under eth_getFilterChanges ('For filters created with eth_newFilter logs are objects with following params'), not for WebSocket notifications; geth's unlisted pubsub page has the subscription case: 'previous sent logs that are on the old chain will be resent with the removed property set to true'. 'undo effects' is the skill's own advice."
+    },
+    {
+      "claim": "Keep a heartbeat (periodic `eth_blockNumber`) to detect half-open sockets.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Name-level only: eth_blockNumber is documented ('Returns the number of the most recent block.') but heartbeat, keepalive and half-open appear nowhere on the page, nor on geth's pubsub page; the advice needs a WebSocket keepalive source (e.g. ping/pong) to be verifiable."
+    },
+    {
+      "claim": "Kill the socket mid-run; after reconnect there are no missing or duplicated events.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's own verify recipe; no listed source describes killing a socket mid-run or the no-missing/no-duplicated postcondition. geth's unlisted pubsub page does note reorgs re-emit logs ('a subscription can emit logs for the same transaction multiple times'), which is why the check is well designed."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking verbatim every concrete statement: the eth_subscribe subscription-type list (newHeads, logs with filter, newPendingTransactions over WS), the subscriptions-die-with-the-connection behaviour, the eth_getLogs backfill from the last processed block, the reorg removed: true behaviour, the periodic eth_blockNumber heartbeat, and the kill-the-socket verify item - every command, method and behaviour in the file, with no other flags, settings or numbers to take (the title states no fact); the single listed source was fetched and read in full, and since it never mentions eth_subscribe, newHeads, newPendingTransactions, WebSocket or subscriptions (eth_getLogs, eth_blockNumber and the removed flag appear only as polling-filter method docs), five of the six claims are uncovered and the verdict is fail.",
+  "verdict": "fail",
+  "suggested_edits": "The single listed source is the wrong page: ethereum.org's JSON-RPC reference documents polling filters and never mentions eth_subscribe, WebSocket or subscriptions, and the ethereum.org websockets page this skill was presumably written from (https://ethereum.org/en/developers/docs/apis/websockets/) now returns 404. Re-source the subscription facts from https://geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub, which documents eth_subscribe with newHeads, logs (optional filter fields address and topics) and newPendingTransactions over WebSocket/IPC, states 'Subscriptions are coupled to a connection. If the connection is closed all subscriptions that are created over this connection are removed', and states that in a chain reorganization 'previous sent logs that are on the old chain will be resent with the removed property set to true'; the json-rpc page can stay as a second source for eth_getLogs and eth_blockNumber, but note it defines the removed flag only for eth_newFilter polling results, not notifications. The reconnect-backfill recipe and the half-open-socket heartbeat are the skill's own advice with no coverage even on the geth page, so source them from a WebSocket keepalive reference or present them as guidance; also worth adding from the geth page: notifications are current-events-only, the 10k buffered-notification limit closes the connection, and after catching up from a sync gap only the last newHeads block is emitted.",
+  "attestation_sha256": "e4af3fb912d057394c538f87c430874b6fec176071b09b54c551ddda0a11f6db"
+}
