@@ -1,0 +1,177 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.virtualisation.vcenter-sso-and-identity-sources",
+    "version": "2",
+    "sha256": "e8ee8477053517ff2de0898ef20414be4bd63de93d3f6eeb810e02eb5fb0d2a4"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication-8-0.html",
+      "fetched_at": "2027-01-01T03:24:29Z",
+      "http_status": 200,
+      "content_sha256": "fa28bc26236a45e5dfbcc6c816cb04643ff08849f970b6e7568849f175a209f0"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Works everywhere. Use LDAPS (636) with the DC CA chain uploaded; plain LDAP is a finding",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no LDAPS or port text. The unlisted deep settings page documents the port ('The port is typically 389 for LDAP connections and 636 for LDAPS connections') and a 'Certificates (for LDAPS)' upload field; 'plain LDAP is a finding' is hardening-guide guidance, not in this book."
+    },
+    {
+      "claim": "Joins VCSA to the domain; deprecated since 7.0 and should not be used for new builds",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted add-identity-source page only says 'If you are adding an Active Directory (Integrated Windows Authentication) identity source, the vCenter must be in the Active Directory domain'; no deprecation statement appears on any page fetched from the 8.0 book - its settings page says AD over LDAP 'is preferred over the Active Directory (Integrated Windows Authentication) option', weaker than 'deprecated since 7.0'."
+    },
+    {
+      "claim": "Identity federation (ADFS, Entra ID, Okta, Ping)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page lists only chapter names. The unlisted federation pages confirm all four ('vCenter supports Active Directory Federation Services (AD FS), Okta, Microsoft Entra ID (formerly called Azure AD), and PingFederate as external identity providers') but gate them: AD FS 7.0+, Okta 8.0U1+, Entra ID 8.0U2+, PingFederate 8.0U3+."
+    },
+    {
+      "claim": "vCenter 7/8: browser login redirects to the IdP, enabling MFA and conditional access",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not on the landing page. The unlisted how-federation-works page confirms 'when a user logs in to vCenter, vCenter redirects the user login to the external identity provider' and MFA ('authentication mechanisms, such as multi-factor authentication'); 'conditional access' appears on no page fetched."
+    },
+    {
+      "claim": "Only **one** federated provider can be configured; the local `vsphere.local` domain always\nremains.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has neither statement. The unlisted federation overview says 'vCenter continues to have local accounts, for administrative access and error recovery' (the vsphere.local part); an explicit only-one-external-IdP limit was found on no page fetched."
+    },
+    {
+      "claim": "Administration → Single Sign On → Configuration → Identity Sources → Add → Active\n   Directory over LDAP.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no UI paths. The unlisted add-identity-source procedure reads 'From the Home menu, select Administration. Under Single Sign On, click Configuration. Click Add.' - matching steps, though the docs do not spell out an 'Identity Sources' tab step or an 'Active Directory over LDAP' picker in that wording."
+    },
+    {
+      "claim": "Base DN for users and groups (narrow it to the admin OU for speed)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted settings page defines 'Base DN for users' and 'Base DN for groups' fields; the narrow-to-the-admin-OU advice is the skill's own, not in the docs fetched."
+    },
+    {
+      "claim": "primary/secondary\n   server URLs `ldaps://dc1.<domain>:636`, the DC (or root CA) certificate",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted settings page: 'Use the format ldap://hostname_or_IPaddress:port or ldaps://hostname_or_IPaddress:port. The port is typically 389 for LDAP connections and 636 for LDAPS connections', with primary/secondary server URL fields and a 'Certificates (for LDAPS)' upload that can include intermediate and enterprise root CA certificates - consistent, but not a listed source."
+    },
+    {
+      "claim": "a\n   dedicated read-only bind account whose password does not expire unexpectedly",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted settings page's User name field is 'ID of a user in the domain who has a minimum of read-only access to Base DN for users and groups' - consistent, but not a listed source."
+    },
+    {
+      "claim": "Set as default domain if users should log in without the suffix.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted set-default-domain page: 'vCenter Single Sign-On uses the default domain to authenticate a user who logs in without a domain name.' - consistent, but not a listed source."
+    },
+    {
+      "claim": "Grant roles to **AD groups**, never individuals",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; roles and permissions live in the separate vSphere Security book (permissions, propagate), not in this authentication book."
+    },
+    {
+      "claim": "e.g. `<DOMAIN>\\vSphere-Admins` →\nAdministrator at the vCenter root (propagate), `vSphere-Operators` → a custom role on a\nfolder.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; role assignment at the vCenter root with propagation is vSphere Security (permissions) material, not covered by any page fetched from this book."
+    },
+    {
+      "claim": "Add the group to `vsphere.local\\Administrators` only if they need SSO admin.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted managing-users-and-groups chapter covers vsphere.local users and groups, but no fetched page states this rule for AD groups joining vsphere.local\\Administrators."
+    },
+    {
+      "claim": "SSO → Configuration → Local Accounts: password policy and lockout apply to\n`vsphere.local` accounts only.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted policy pages match closely: 'Under Single Sign On, click Configuration. Click the Local Accounts tab. Click Edit for the Lockout Policy row', 'If a user logs in to vsphere.local multiple times with the wrong password, the user is locked out', 'The lockout policy applies only to user accounts, not to system accounts', and 'Password policy applies only to users in the vCenter Single Sign-On domain (vsphere.local)' - consistent, but not listed sources."
+    },
+    {
+      "claim": "Store the `administrator@vsphere.local` password in the\nvault, test it quarterly, and alert on its use (it appears in VCSA logs and events).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; vaulting, quarterly testing, alerting on use and the VCSA logs/events claim have no coverage on any page fetched (the book's SSO security best-practices chapter is the likely home but was not needed to establish that the listed source covers nothing)."
+    },
+    {
+      "claim": "Expired DC certificates break LDAPS logins for everyone; track their expiry and upload\n  the new chain before rollover.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted add-identity-source page: 'If you have updated or replaced your Active Directory SSL certificate, you must remove and re-add the identity source in vCenter', and the unlisted STS chapter has 'Determine the Expiration Date of an LDAPS SSL Certificate Using the Command Line' - supporting material, but not listed sources."
+    },
+    {
+      "claim": "Bind account lockout (password change elsewhere) also breaks every login.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; bind-account lockout consequences are troubleshooting/KB material with no coverage on any page fetched from this book."
+    },
+    {
+      "claim": "Nested group membership resolves, but deep nesting slows login.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; nested-group resolution and login latency are not discussed on any page fetched."
+    },
+    {
+      "claim": "Federation: the redirect URI and certificate must be updated on the IdP if the VCSA\n  FQDN or machine certificate changes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; the unlisted federation caveats/life-cycle pages are the likely home, but no page fetched states this redirect-URI/certificate update rule."
+    },
+    {
+      "claim": "Log in as a test AD user in each mapped group and confirm the expected privileges",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; this verification procedure is skill guidance - the unlisted pages describe default-domain login behaviour, not a per-group test."
+    },
+    {
+      "claim": "`administrator@vsphere.local` still logs in; Identity Sources page shows the certificate\nexpiry date.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted federation overview ('vCenter continues to have local accounts, for administrative access and error recovery') and the unlisted STS 'Determine the Expiration Date of an LDAPS SSL Certificate' page touch parts of this, but no page fetched says the Identity Sources UI shows the certificate expiry date."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom: all three identity-source table cells, the one-federated-provider limit, all three add-AD-over-LDAPS numbered steps (menu path, Base DN, primary/secondary ldaps:// URLs with port 636 and the CA certificate, the read-only bind account, the default-domain setting), the permissions-mapping sentence with its vsphere.local\\Administrators note, the Local Accounts policy path and scope, the break-glass vault sentence, all four gotcha bullets, and both verify sentences - aiming to cover every command, path, flag, port, version and number in the file (the Goal line was treated as intent, not a claim).",
+  "verdict": "fail",
+  "attestation_sha256": "a09253f090b774d693a20540622ba905411a727ac67e4914ad7c44c201d23a89",
+  "suggested_edits": "Nothing is contradicted, but the single listed source is the 'vSphere Authentication' book landing/TOC page (an intro blurb, a highlights table and chapter links) and it covers none of the 21 claims. Replace it with the deep pages that carry the facts: https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-authentication/vsphere-authentication-with-vcenter-single-sign-on/configuring-vcenter-single-sign-on/add-a-vcenter-single-sign-on-identity-source/active-directory-ldap-server-identity-source-settings.html (Base DN for users/groups, primary/secondary server URLs, 'The port is typically 389 for LDAP connections and 636 for LDAPS connections', 'Certificates (for LDAPS)' upload including intermediate/enterprise root CA certs, read-only bind User name, and 'The Active Directory over LDAP identity source is preferred over the Active Directory (Integrated Windows Authentication) option'); .../add-a-vcenter-single-sign-on-identity-source.html (procedure: 'From the Home menu, select Administration. Under Single Sign On, click Configuration. Click Add.'; IWA requires the vCenter to be in the AD domain; 'If you have updated or replaced your Active Directory SSL certificate, you must remove and re-add the identity source in vCenter'); .../identity-sources-for-vcenter-server-with-vcenter-single-sign-on.html (only AD over LDAP and OpenLDAP are listed as available identity sources; the Microsoft security update means 'you must plan to enable LDAPS'); .../set-the-default-domain-for-vcenter-single-sign-on.html (default domain authenticates 'a user who logs in without a domain name'); .../understanding-vcenter-server-identity-provider-federation.html and .../understanding-vcenter-server-identity-provider-federation/how-vcenter-server-identity-provider-federation-works.html (federation in vSphere 7.0+; 'when a user logs in to vCenter, vCenter redirects the user login to the external identity provider'; MFA 'authentication mechanisms, such as multi-factor authentication'; supported IdPs AD FS 7.0+, Okta 8.0U1+, Microsoft Entra ID 8.0U2+, PingFederate 8.0U3+; 'vCenter continues to have local accounts, for administrative access and error recovery'); .../vmware-single-sign-on-polices.html with children edit-password-policies-sso-on-prem.html and edit-lockout-policy-sso-on-prem.html (Administration > Single Sign On > Configuration > Local Accounts tab; 'Password policy applies only to users in the vCenter Single Sign-On domain (vsphere.local)'; lockout 'applies only to user accounts, not to system accounts'); and .../security-token-service-sts/determine-the-expiration-date-of-an-ssl-certificate.html (LDAPS certificate expiry). Permission mapping to AD groups and propagation need the vSphere Security book. Also fix three statements: (1) 'deprecated since 7.0' for Integrated Windows Authentication appears nowhere in the 8.0 book fetched - the docs only say AD over LDAP 'is preferred over' IWA, so reword or cite a KB; (2) 'conditional access' and the explicit one-federated-provider limit are not stated on any page fetched; (3) the bind-account-lockout and nested-group gotchas need KB or other sources, or should be dropped."
+}
