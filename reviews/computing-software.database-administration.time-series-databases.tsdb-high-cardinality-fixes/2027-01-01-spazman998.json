@@ -1,0 +1,112 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.database-administration.time-series-databases.tsdb-high-cardinality-fixes",
+    "version": "2",
+    "sha256": "2a4eb2462779c3ccf1e4e5c1e3bf17e1ff98ba0da559e745c8fe81c7a79caa1d"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://prometheus.io/docs/prometheus/latest/storage/",
+      "fetched_at": "2027-01-01T00:57:50Z",
+      "http_status": 200,
+      "content_sha256": "73a165d32a4c8d4d81cc5142c956ef663ae73033d4cc5902623b63c2aa7ad3f3"
+    },
+    {
+      "url": "https://docs.timescale.com/",
+      "fetched_at": "2027-01-01T00:57:50Z",
+      "http_status": 200,
+      "content_sha256": "11dc0b330df95b744d7b18959162357e0e9f8a2470b1a7e119a10e24de3cc6cf"
+    },
+    {
+      "url": "https://docs.influxdata.com/influxdb/v2/",
+      "fetched_at": "2027-01-01T00:57:50Z",
+      "http_status": 200,
+      "content_sha256": "b6a2eea619090ae74141f370de7ec3c39707704e4e010350b698804ee5d8f907"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Find the offenders (top metrics by series; label with the most values).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'offenders' and 'top metrics' are zero-hit on all three fetched pages; the nearest statement on the Prometheus storage page is that you can 'reduce the number of time series you scrape (fewer targets or fewer series per target)', which is about lowering ingestion, not finding the offending metric or label."
+    },
+    {
+      "claim": "Remove or hash unbounded labels in the instrumentation; normalise URL paths to route templates (`/users/:id`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'unbounded' and 'route template' are zero-hit on all three fetched pages, the only 'labels' on the InfluxDB v2 landing page are UI labels in nav links, and no fetched sentence mentions hashing label values or normalising URL paths, so no listed source covers this step."
+    },
+    {
+      "claim": "Move per-entity detail into logs, traces or a separate analytical store (ClickHouse) and keep metrics aggregated.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'clickhouse', 'per-entity', 'logs' and 'traces' are zero-hit on the Prometheus storage page, whose only named third-party TSDB systems are Cortex, Mimir and Thanos in the context of daily block expectations; the other two pages are landing pages with nothing on moving metric detail to an analytical store."
+    },
+    {
+      "claim": "Drop at collection time: relabel/`labeldrop` (Prometheus), `tagexclude` (Telegraf), stream aggregation (vmagent).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'labeldrop' and 'relabel' are zero-hit on the Prometheus storage page (relabeling is configuration, not storage), 'tagexclude' appears on no fetched page - Telegraf shows up on the InfluxDB v2 landing page only as nav links and release announcements - and 'vmagent' and 'stream aggregation' are zero-hit on all three pages."
+    },
+    {
+      "claim": "Pre-aggregate with recording rules and drop raw series with `keep` allow-lists.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The storage page mentions recording rules only for backfilling ('Recording rule data only exists from the creation time on'), never as a pre-aggregation method, and its 'keep' is about WAL files and blocks rather than a relabel allow-list action; 'pre-aggregate' and 'allow-list' are zero-hit on all three pages."
+    },
+    {
+      "claim": "Rotate short-lived entities (pods) into a stable `deployment` label.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'pod' is zero-hit on the Prometheus storage and InfluxDB v2 pages, and no fetched page mentions a 'deployment' metric label or relabelling short-lived entities into one, so the pods-to-deployment rotation is stated by no listed source."
+    },
+    {
+      "claim": "After fixing, wait for retention or delete old series to reclaim memory and index space.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The nearest facts on the storage page are that series 'are deleted via the API' with deletion records kept in tombstone files 'rather than being immediately removed from the chunk segments', and that expired-block cleanup happens in the background, but no listed page says retention or deletion reclaims memory or index space."
+    },
+    {
+      "claim": "Fixing the label without deleting old series leaves the index bloated until retention passes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses index bloat: 'bloated' is zero-hit everywhere, the storage page's 'index' is only the per-block file mapping metric names and labels to series, and its API-deletion sentence says nothing about the index staying bloated until retention passes."
+    },
+    {
+      "claim": "Active series fall and stay low.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'active series' is zero-hit on all three fetched pages; the nearest statement on the Prometheus storage page is about reducing 'the number of time series you scrape' to lower the ingested-sample rate, not about an active-series gauge falling and staying low."
+    },
+    {
+      "claim": "Memory and compaction time drop.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The storage page says the current block for incoming samples 'is kept in memory and is not fully persisted' and describes background compaction of two-hour blocks, but never ties memory usage or compaction time to series count, so no listed source states this effect."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every step, tool name, flag and behaviour: the find-the-offenders step, the unbounded-label and route-template step, the ClickHouse move, the labeldrop/tagexclude/vmagent collection-time drops, the recording-rules and `keep` allow-list step, the pods-to-deployment rotation, the retention-or-delete step, the index-bloat Gotcha and both Verify expectations, excluding only the title and the intent-only Goal line; all three listed URLs were fetched with both the web fetch tool and the attest fetcher (docs.timescale.com/ resolves by 301 to www.tigerdata.com/docs and docs.influxdata.com/influxdb/v2/ serves gzip to the attest fetcher), and word-boundary term searches on the fetched page text decided every unverifiable verdict.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but none of the ten claims is stated by a listed source: the only deep page (Prometheus storage) covers retention flags and API series deletion but no cardinality guidance, docs.timescale.com/ is now a 301 to www.tigerdata.com/docs (Timescale rebranded to TigerData), and the InfluxDB v2 root is a TOC landing page whose 'Resolve high cardinality' is only a sidebar link. Fixes: (1) relabel/labeldrop and `keep` allow-lists - cite https://prometheus.io/docs/prometheus/latest/configuration/configuration/ (probed fetchable), which documents metric_relabel_configs and the labeldrop/labelkeep/keep relabel actions. (2) pre-aggregation - cite https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/ (probed fetchable; the classic .../recording_rules/ URL now 404s), which says 'Recording rules allow you to precompute frequently needed or computationally expensive expressions and save their result as a new set of time series'. (3) finding offenders - cite https://prometheus.io/docs/prometheus/latest/querying/api/ (probed fetchable), whose TSDB stats endpoint 'returns various cardinality statistics about the Prometheus TSDB' with 10 items per statistic by default. (4) Telegraf tagexclude - cite https://docs.influxdata.com/telegraf/v1/configuration/ (probed fetchable), whose modifiers 'decide which tags and fields remain on a metric: fieldinclude, fieldexclude, taginclude, and tagexclude'. (5) vmagent stream aggregation - cite https://docs.victoriametrics.com/stream-aggregation/ (probed fetchable), which documents both stream aggregation and vmagent. (6) instrumentation guidance for unbounded labels and moving detail out of metrics - cite https://prometheus.io/docs/practices/instrumentation/ (probed fetchable), which advises keeping 'the cardinality of your metrics below 10' and investigating 'alternate solutions' above 100, plus https://docs.influxdata.com/influxdb/v2/write-data/best-practices/resolve-high-cardinality/ (probed fetchable) for the InfluxDB side. (7) deleting old series - the querying API page documents DeleteSeries, which 'deletes data for a selection of series in a time range' while 'the actual data still exists on disk and is cleaned up in future compactions', wording that would also let the Gotcha and the retention step say 'until compaction' rather than 'until retention passes'. (8) ClickHouse, the pods-to-deployment rotation, URL-path normalisation and both Verify expectations are stated by no probed page - reframe them as the author's experience or source them.",
+  "attestation_sha256": "292d368845e975c8a58145b02708f62a0e691c4e4986d61c30929565b3a61586"
+}
