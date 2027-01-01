@@ -1,0 +1,135 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cryptography-implementation.crypto-libraries.tink-deterministic-aead-for-searchable-encryption",
+    "version": "2",
+    "sha256": "ff11b15c5f3e763ec391ab5142efecff415ca18c5fb9e513bd32d3e94b058ff5"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://developers.google.com/tink",
+      "fetched_at": "2027-01-01T00:00:00Z",
+      "http_status": 200,
+      "content_sha256": "8d9fc4bd11f79a5a0017c9b1b44667c50cb6a0151645e93268b18bc87dba9837"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "DeterministicAeadConfig.register();\nKeysetHandle h = KeysetHandle.generateNew(KeyTemplates.get(\"AES256_SIV\"));",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source is the Tink docs landing page; it shows no Java code and mentions neither DeterministicAeadConfig.register(), KeysetHandle.generateNew, KeyTemplates nor an AES256_SIV key template ('siv' does not appear at all)."
+    },
+    {
+      "claim": "DeterministicAead daead = h.getPrimitive(DeterministicAead.class);\nbyte[] ct = daead.encryptDeterministically(email, \"users.email\".getBytes(UTF_8));",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The landing page contains no code and does not mention getPrimitive, DeterministicAead.class, encryptDeterministically or the users.email associated-data example."
+    },
+    {
+      "claim": "byte[] pt = daead.decryptDeterministically(ct, \"users.email\".getBytes(UTF_8));",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The landing page contains no code and does not mention decryptDeterministically."
+    },
+    {
+      "claim": "(Newer Tink releases use `RegistryConfiguration.get()` in `getPrimitive`; check your version.)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The landing page mentions neither RegistryConfiguration nor getPrimitive; only 'registry' appears, as a Tink-design navigation item."
+    },
+    {
+      "claim": "Same key + same plaintext + same associated data gives the same ciphertext.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The landing page states no determinism guarantee; 'deterministic aead' appears only as a navigation item among the reference guides."
+    },
+    {
+      "claim": "Python: `tink.deterministic_aead`; Go: `daead` package.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither the Python module tink.deterministic_aead nor a Go daead package is named anywhere in the listed source."
+    },
+    {
+      "claim": "Associated data binds context (table.column): different columns give different ciphertexts for the same value.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source does not describe associated-data behaviour; 'associated data' appears only inside the navigation label 'authenticated encryption with associated data (aead)'."
+    },
+    {
+      "claim": "It leaks equality and frequency.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source says nothing about what deterministic encryption leaks; 'equality', 'leak' and 'frequency' do not appear on the page."
+    },
+    {
+      "claim": "Never use it for low-cardinality values (boolean, country) or where an attacker can observe many ciphertexts and guess values.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No guidance about low-cardinality values or attacker-guessable ciphertexts appears in the listed source."
+    },
+    {
+      "claim": "Prefer randomised AEAD plus a keyed blind index (HMAC of normalised value) when you only need exact-match lookup.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source recommends no alternative to deterministic AEAD and mentions no blind index or HMAC."
+    },
+    {
+      "claim": "No nonce to manage; AES-SIV is misuse-resistant, but ciphertext size is plaintext plus 16 bytes.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source states nothing about nonces, misuse resistance or ciphertext size; 'nonce', 'misuse' and 'siv' do not appear on the page."
+    },
+    {
+      "claim": "Key it per purpose; rotate through the keyset (new primary key; old keys still decrypt).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The landing page's navigation links a 'create and rotate keys' guide but the page itself states no keyset-rotation behaviour, primary-key mechanism or which keys still decrypt."
+    },
+    {
+      "claim": "Re-encrypt to change values stored for lookup, because ciphertext changes with the key.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source says nothing about re-encrypting stored values after a key change."
+    },
+    {
+      "claim": "Store keysets encrypted with a KMS key (see the Tink KMS envelope skill), never cleartext.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The landing page links key-management and KMS guides but states no rule about storing keysets encrypted with a KMS key."
+    },
+    {
+      "claim": "Encrypting the same value twice gives identical ciphertext; a different associated data or key gives different ciphertext; tampering fails to decrypt.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source describes no encryption/decryption verification behaviour for deterministic AEAD."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement - the Java code block split into its register-and-generateNew lines (DeterministicAeadConfig.register(), KeysetHandle.generateNew, KeyTemplates.get(\"AES256_SIV\")), the getPrimitive line bundled with the encryptDeterministically line and its users.email associated data, the decryptDeterministically line, the RegistryConfiguration.get() parenthetical, the determinism sentence, the Python and Go module names, all five Rules bullets (associated-data binding, the equality/frequency leak with its low-cardinality warning and blind-index alternative, the no-nonce/misuse-resistant/plaintext-plus-16-bytes ciphertext size, per-purpose keying with keyset rotation and old keys still decrypting plus re-encrypt-to-change-lookup-values, and KMS-encrypted keyset storage) and the Verify line's three behaviours - leaving out only the Goal line and the frontmatter description, which assert nothing beyond the body; the single listed URL was fetched with the web fetch tool and again with attest.py's urllib fetcher, and it is the Tink documentation landing page whose visible text is welcome/getting-started/navigation copy while its left-hand navigation names 'deterministic aead' only as a reference guide, stating no command, flag, template, number or behaviour, so it covers none of the claims and every claim is unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the sole listed source is the Tink documentation landing page, whose visible text is welcome/getting-started/navigation copy that states none of the skill's claims, so the docs-check cannot pass as sourced. Re-source with the deep pages that do document them, all fetched with attest.py's fetcher during this review: https://developers.google.com/tink/deterministic-aead states 'encrypting the same data always yields the same ciphertext', 'As long as the primary key is not changed, encrypting a plaintext twice with the same parameters results in the same ciphertext', 'Secrecy: Nothing about the plaintext is known, except its length and the equality of repeated plaintexts', 'A randomized AEAD has better security properties than a Deterministic AEAD', 'We recommend the AES256_SIV key type for all use cases' and 'Associated data is authenticated but *NOT* encrypted'; https://developers.google.com/tink/deterministic-encryption shows the Java example with DeterministicAeadConfig.register() and handle.getPrimitive(RegistryConfiguration.get(), DeterministicAead.class) plus encryptDeterministically/decryptDeterministically, the Python example with 'from tink import daead' and primitive.encrypt_deterministically, and the Go example importing github.com/tink-crypto/tink-go/v2/daead; https://developers.google.com/tink/wire-format states 'Tink implements RFC 5297 for AES-SIV, putting the synthetic initialization vector (SIV) at the beginning of the ciphertext. The primitive may add a 5 byte Tink output prefix.'; https://developers.google.com/tink/design/keysets states 'In Tink, a Keyset is a list of keys, with one designated primary key' and walks through adding a new key, rolling out the keyset, then making the key primary; https://developers.google.com/tink/key-management-overview states 'Create a key encryption key (KEK) in your KMS to protect your keys' and 'While you can use Tink to generate unencrypted, plaintext keysets, we don't recommend doing so since keys are often leaked when stored in plaintext.'. While re-sourcing, consider three fixes: tink-python 2.x exposes tink.daead ('from tink import daead') so 'tink.deterministic_aead' is the legacy 1.x module name; AES256_SIV ciphertext overhead is a 16-byte SIV plus a possible 5-byte Tink output prefix, not a flat 16 bytes; and 'no nonce to manage'/'misuse-resistant' plus the blind-index/HMAC alternative are not stated by the Tink docs and would need RFC 5297 or another source.",
+  "attestation_sha256": "2abfbc6bca6c027ac0415dddc8e92ba589cb5c47ae4d2c4b3d4ff1e1d220bd32"
+}
