@@ -1,0 +1,127 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-privacy-hygiene.password-managers.custom-fields-pins-and-security-answers",
+    "version": "2",
+    "sha256": "ab1eb18e664d0b01863446b17b6a4bd7a8d9d60ee9eab641358fd4a9b7f4cd2c"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://bitwarden.com/help/custom-fields/",
+      "fetched_at": "2027-01-01T02:45:00Z",
+      "http_status": 200,
+      "content_sha256": "ef658488f1cfc1ae8678a13273974598bfdea40215b856ce29984570d9284acc"
+    },
+    {
+      "url": "https://support.1password.com/custom-fields/",
+      "fetched_at": "2027-01-01T02:45:00Z",
+      "http_status": 200,
+      "content_sha256": "5cc8a4527988fe3f5499d2051d371ee41ff28b7af67ac00e2470105fbbd79ff9"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Field types (Bitwarden names; 1Password has equivalents)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "1Password's type table lists Text ('Any text to copy') and Password ('A password or other text to copy, reveal, or enlarge') - equivalents for the skill's Text and Hidden uses - and says custom fields add details 'like security questions, PINs', but it has no boolean/checkbox or linked type, so the blanket 'has equivalents' is stated by no source."
+    },
+    {
+      "claim": "- **Text**: account number, customer ID (not secret but needed).",
+      "verdict": "confirmed",
+      "source_url": "https://bitwarden.com/help/custom-fields/",
+      "evidence_quote": "Text : field value stores a freeform input (text, numbers, and more).",
+      "note": "The Text type and its freeform storage are documented; 'account number, customer ID (not secret but needed)' is the skill's usage advice - the page's tip also names 'common web service inputs like pins and security questions' among custom-field uses."
+    },
+    {
+      "claim": "- **Hidden**: PINs, verbal passwords, security answers. Masked on screen and",
+      "verdict": "confirmed",
+      "source_url": "https://bitwarden.com/help/custom-fields/",
+      "evidence_quote": "Hidden : field value stores freeform input that is hidden from view",
+      "note": "'Masked on screen' matches the page's 'hidden from view'; the PINs/verbal-passwords/security-answers examples are usage advice. The sentence's second half, 'excluded from some views', is graded as its own claim below."
+    },
+    {
+      "claim": "excluded from some views.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source states that hidden fields are excluded from any view; Bitwarden's full statement is 'hidden from view (particularly useful for shared vaults using hidden passwords permissions)' and the 1Password page never mentions hidden or concealed fields."
+    },
+    {
+      "claim": "- **Boolean**: checkbox fills.",
+      "verdict": "confirmed",
+      "source_url": "https://bitwarden.com/help/custom-fields/",
+      "evidence_quote": "Checkbox : ( boolean on some clients) field value stores a boolean value (true/false).",
+      "note": "The page names the type 'Checkbox' and notes it is 'Boolean' on some clients; it 'stores a boolean value (true/false)' - checkbox fills."
+    },
+    {
+      "claim": "- **Linked**: map a page field (e.g. `memorable_word`) to the item's password/username.",
+      "verdict": "confirmed",
+      "source_url": "https://bitwarden.com/help/custom-fields/",
+      "evidence_quote": "Linked : field value is linked to the item's username or password.",
+      "note": "The page adds that 'given the right field name, linked custom fields can be used to solve issues where your browser extension can't autofill usernames and passwords for a particular site' - i.e. mapping a page field to username/password."
+    },
+    {
+      "claim": "Bitwarden fills custom fields whose **name matches the HTML field's id, name, label\nor placeholder**.",
+      "verdict": "confirmed",
+      "source_url": "https://bitwarden.com/help/custom-fields/",
+      "evidence_quote": "Selecting this context menu option will copy the form element's id , name , aria-label , or placeholder value (in that order of preference).",
+      "note": "The page's match list is id, name, aria-label, placeholder - the skill's 'label' should read 'aria-label'. Matching is 'an exact and case-insensitive comparison' and autofill is offered from the browser extension."
+    },
+    {
+      "claim": "Inspect the page field (right-click > Inspect) and set the custom\nfield name to its `name` attribute to make it fill.",
+      "verdict": "confirmed",
+      "source_url": "https://bitwarden.com/help/custom-fields/",
+      "evidence_quote": "Right-click the field you want to autofill and select inspect . the html element will open and be highlighted in the developer console.",
+      "note": "The page's order of preference lists 'HTML form element's name attribute' second (id first), so setting the custom field name to the form element's name attribute makes it fill; the page's own worked example copies the element id, its first preference."
+    },
+    {
+      "claim": "Bank \"enter characters 2, 5 and 7\nof your memorable word\" forms can't be autofilled; reveal and type.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source mentions character-of-secret challenge forms or memorable words; the 1Password Password type is 'copy, reveal, or enlarge' but no source states such forms can't be autofilled."
+    },
+    {
+      "claim": "Some exports flatten hidden fields to plain text; treat exports as plaintext.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source mentions exports or plaintext; export formats and encryption are covered on separate Bitwarden/1Password export pages that are not listed sources."
+    },
+    {
+      "claim": "- Don't put a secret in the **Notes** field when it belongs in a hidden field; notes are\n  shown unmasked.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source discusses note-field masking; 1Password mentions Secure Notes only as an item category ('Add your own fields to Logins, Credit Cards, Secure Notes, or any item') and the Bitwarden custom-fields page never mentions notes."
+    },
+    {
+      "claim": "Carrier, bank and email items each hold their PIN / verbal password as hidden fields.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "User checklist action, not a product behaviour; the underlying practice (hidden fields for PINs) is the skill's own advice - no listed source covers carrier, bank or email items."
+    },
+    {
+      "claim": "A test custom field autofills on a page by name match.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "User checklist action; the underlying capability is documented ('Once you have saved a custom field, you can autofill it from the browser extension', 'Field name matching is an exact and case-insensitive comparison'), but 'a test custom field autofills' is an action, not a source claim."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every product-capability and behavioural assertion - the 1Password-equivalents heading, all four field-type bullets (the Hidden bullet split so masking and view-exclusion get separate verdicts), all three sentences of the autofill paragraph, both gotchas and both verify bullets; the Goal line and the 'Conventions that scale' field-name examples are the skill's own advice with no product fact to check and were skipped, and the file contains no commands, flags or literal numbers. Both listed URLs were fetched and read in full before verdicts were set.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the two gotchas and three other behaviours have no listed-source coverage. (1) Cite a Bitwarden or 1Password export page for 'Some exports flatten hidden fields to plain text; treat exports as plaintext' - neither listed source mentions exports. (2) Source or drop 'excluded from some views' - no listed page states where hidden-field values are not displayed. (3) Scope 'Field types (Bitwarden names; 1Password has equivalents)' to Text and Hidden: 1Password's type table (Text, Password with copy/reveal, Security Questions) has no boolean/checkbox or linked type. (4) Change 'label' to 'aria-label' in the autofill sentence to match the documented match list (id, name, aria-label, placeholder). (5) Source or reframe the 'enter characters 2, 5 and 7 of your memorable word' sentence - no listed page covers character-of-secret forms - and the notes-shown-unmasked gotcha likewise needs a source. The Bitwarden page already verifies the four field types, the hidden-from-view masking, linked fields and the autofill name-matching rules as-is.",
+  "attestation_sha256": "4cc5a6b5693921e768f44df8e80f11e78a42b161804e0977d70754fac89408e9"
+}
