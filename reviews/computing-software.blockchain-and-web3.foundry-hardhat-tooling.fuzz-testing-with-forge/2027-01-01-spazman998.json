@@ -1,0 +1,106 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.blockchain-and-web3.foundry-hardhat-tooling.fuzz-testing-with-forge",
+    "version": "2",
+    "sha256": "fad38e93396c65d73344c47ba9a3c855fd19a41ab566cd7cd039f6d99f51c884"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://book.getfoundry.sh/forge/fuzz-testing",
+      "fetched_at": "2027-01-01T08:05:10Z",
+      "http_status": 200,
+      "content_sha256": "57a77678c21bc2ab872750945ac628c1bdbcf8d02c39943277050a977a8e3760"
+    },
+    {
+      "url": "https://www.getfoundry.sh/forge/testing",
+      "fetched_at": "2027-01-01T08:07:11Z",
+      "http_status": 200,
+      "content_sha256": "57a77678c21bc2ab872750945ac628c1bdbcf8d02c39943277050a977a8e3760"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Any test with parameters is fuzzed: `function testFuzz_X(uint256 a, address who)`.",
+      "verdict": "confirmed",
+      "source_url": "https://book.getfoundry.sh/forge/fuzz-testing",
+      "evidence_quote": "forge automatically fuzzes test functions that take parameters",
+      "note": "The page's own example is function testFuzz_SetNumber(uint256 x) and the run output shows testFuzz_Withdraw(uint96) (runs: 256, ...); the skill's two-parameter signature is illustrative. The same paragraph adds that Forge 'generates random inputs and runs the test multiple times (256 by default)'."
+    },
+    {
+      "claim": "Constrain: `a = bound(a, 1, 1e24);`",
+      "verdict": "confirmed",
+      "source_url": "https://book.getfoundry.sh/forge/fuzz-testing",
+      "evidence_quote": "or use bound () to clamp values: function testfuzz_transfer ( uint256 amount ) public { amount = bound (amount, 1 , 1000 ether );",
+      "note": "The page's example amount = bound(amount, 1, 1000 ether) matches the claim's bound(a, 1, 1e24) call shape (value, min, max); the page words it as 'or use bound () to clamp values'."
+    },
+    {
+      "claim": "`a = bound(a, 1, 1e24);` (preferred) or `vm.assume(cond)`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Both helpers appear on the page, but no preference is stated: the fuzz section presents 'constrain inputs with vm.assume ()' first and 'or use bound () to clamp values' neutrally, so '(preferred)' has no support in the listed source."
+    },
+    {
+      "claim": "`vm.assume(cond)` (rejects inputs; too many rejects aborts)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "vm.assume is documented only as a constraining helper ('constrain inputs with vm.assume ()' with 'vm. assume (amount > 0 && amount <= 1000 ether )'); the page says nothing about rejecting inputs or aborting, and 'max_test_rejects = 65536' appears only as an unexplained key in the config example."
+    },
+    {
+      "claim": "Config: `[fuzz] runs = 1000`, `seed`",
+      "verdict": "confirmed",
+      "source_url": "https://book.getfoundry.sh/forge/fuzz-testing",
+      "evidence_quote": "configure fuzzing: foundry.toml [ fuzz ] runs = 1000 max_test_rejects = 65536 seed = \"0x1234\"",
+      "note": "1000 is the page's own example value, not a default — the page states 'forge generates random inputs and runs the test multiple times (256 by default)' — and the seed is explained as 'the seed controls the randomness forge uses to generate fuzz inputs.'"
+    },
+    {
+      "claim": "per-test `/// forge-config: default.fuzz.runs = 5000`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page documents inline forge-config annotations only for symbolic settings: 'bounds can also be set per test with inline forge-config annotations: /// forge-config: default.symbolic.invariant_depth = 4'. No per-test fuzz runs comment appears anywhere on the page."
+    },
+    {
+      "claim": "A failure prints a counterexample",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page's only fuzz-failure output statement is that the seed is 'reported in the failure summary when a fuzz or invariant test fails'; counterexamples are mentioned only in the symbolic-testing section, never for fuzz failures."
+    },
+    {
+      "claim": "failed cases persist in `cache/fuzz` and re-run first",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The word 'cache' never appears on the page; the nearest phrases are 'persisted corpus' (in the seed-reproducibility caveat) and 'fuzz corpus integration' (a symbolic-workflow link), neither about failed-case persistence or re-run ordering."
+    },
+    {
+      "claim": "Use `forge test --fuzz-seed 0x1` for reproducibility.",
+      "verdict": "confirmed",
+      "source_url": "https://book.getfoundry.sh/forge/fuzz-testing",
+      "evidence_quote": "pin a seed in foundry.toml as above, or for a single invocation with --fuzz-seed , to help reproduce a failing run locally or in ci",
+      "note": "The page's example command is '$ forge test --fuzz-seed 0x1234' (the skill's 0x1 is an example value). The page also cautions 'the seed alone does not guarantee identical inputs. for reproduction, also keep the foundry version, test code and state, fuzz configuration, worker count, and persisted corpus consistent.'"
+    },
+    {
+      "claim": "Counterexample from a deliberately wrong property is printed and re-runs deterministically.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This is the skill's Verify checklist item. The page documents no counterexample printing for fuzz failures, and its caveat that 'the seed alone does not guarantee identical inputs' qualifies the deterministic re-run expectation."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and splitting each bullet into clause-level claims so that every command, flag, setting, number and behaviour is covered: the parameterized-test fuzzing behaviour, the bound() call shape, the bound-over-assume preference, the vm.assume reject/abort semantics, the [fuzz] runs and seed settings, the per-test forge-config comment, the failure counterexample, the cache/fuzz persistence and re-run-first behaviour, the forge test --fuzz-seed flag, and the Verify checklist item. The skill's only listed source, https://book.getfoundry.sh/forge/fuzz-testing, was fetched with the web fetch tool and again with attest.py's urllib fetcher; it now redirects (301 to getfoundry.sh, 307 to www.getfoundry.sh, then 308 to /forge/testing) to the new merged Testing page, whose fuzz testing section was read in full and is the content all verdicts are judged against; the redirect target was also fetched directly (identical bytes, HTTP 200) and is listed in sources.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but six of ten claims are no longer covered by the listed source, because the Foundry book moved domains and the old fuzz-testing page now redirects to the merged Testing page (its schema.org datemodified is 2026-12-31). Re-source the skill to https://www.getfoundry.sh/forge/testing — the redirect target whose fuzz testing section carries the four surviving claims — and drop the book.getfoundry.sh URL, which no longer serves a distinct fuzz page. Then fix what the current docs no longer support: (1) drop '(preferred)' — the page presents vm.assume first and bound neutrally, stating no preference; (2) drop 'rejects inputs; too many rejects aborts' — the page explains no reject semantics and shows max_test_rejects = 65536 only as an unexplained key; (3) drop the per-test '/// forge-config: default.fuzz.runs' comment — inline forge-config is documented only for symbolic settings ('/// forge-config: default.symbolic.invariant_depth = 4'); (4) drop 'A failure prints a counterexample; failed cases persist in cache/fuzz and re-run first' — the page's only failure-output statement is that the seed is 'reported in the failure summary when a fuzz or invariant test fails', and 'cache' appears nowhere. Two smaller updates: note that the page now states the default is '256 by default' (the skill's runs = 1000 matches the page's example value, not the default), and carry the page's caveat that 'the seed alone does not guarantee identical inputs' — reproduction also needs a consistent Foundry version, test code and state, fuzz configuration, worker count, and persisted corpus.",
+  "attestation_sha256": "c1d71f2b7e791227ec78619ecad5cd6e02d45e793ae5a05bb5ae338115d3b33a"
+}
