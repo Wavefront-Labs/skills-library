@@ -1,0 +1,93 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.erlang.schedulers-reductions",
+    "version": "2",
+    "sha256": "02108aa25a5a80a3cb7e177b67334aeb9c8646321cab2a6d6c541f88bc502de6"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.erlang.org/doc/apps/erts/",
+      "fetched_at": "2027-01-01T22:16:08Z",
+      "http_status": 200,
+      "content_sha256": "4e9d78ebb35c085d81295a4d03681368c328316e4192f807f60b065d0280c727"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "By default there is one normal scheduler per logical core; show with `erlang:system_info(schedulers_online)`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The only listed source is the ERTS application documentation index; the fetched page is a 573-byte meta-refresh stub whose entire text is 'OTP 29.2.1 (erts 17.1.4) — Documentation', so neither the one-scheduler-per-core default nor erlang:system_info/1 is covered."
+    },
+    {
+      "claim": "A process runs until its reduction budget (about 4000 function calls, as documented in the Efficiency Guide) is spent",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions a reduction budget, the 4000 figure or the Efficiency Guide; the fetched index stub contains no scheduling text."
+    },
+    {
+      "claim": "it waits in `receive`, then is preempted",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Preemption after waiting in receive appears on no listed source; the fetched index stub has no scheduling text."
+    },
+    {
+      "claim": "no process can hog a scheduler, except long-running NIFs or BIFs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The no-hogging guarantee and its long-running NIF/BIF exception appear on no listed source."
+    },
+    {
+      "claim": "Dirty schedulers (`+SDcpu`, `+SDio`) run blocking NIFs and file I/O work away from normal schedulers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The +SDcpu/+SDio flags and dirty-scheduler behaviour are documented in the erl command-line page, which is not a listed source; the index stub never mentions dirty schedulers."
+    },
+    {
+      "claim": "Flags: `+S Schedulers:Online`, `+sbwt none|very_short|short|medium|long|very_long` (busy wait), `+stbt` binding type.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The +S, +sbwt and +stbt flags are documented in the erl command-line page, not in the listed ERTS index stub."
+    },
+    {
+      "claim": "Check utilisation with `recon:scheduler_usage/1` or `erlang:statistics(scheduler_wall_time)` after `erlang:system_flag(scheduler_wall_time, true)`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "recon:scheduler_usage/1 is a third-party Hex package documented on ferd.github.io/recon, and system_flag/statistics(scheduler_wall_time) live in the erlang module reference; neither page is a listed source."
+    },
+    {
+      "claim": "In containers with CPU quotas, set `+S` to match the quota or schedulers spin and throttle.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The container CPU-quota gotcha and its spin-and-throttle consequence appear on no listed source."
+    },
+    {
+      "claim": "Compare `schedulers_online` with the `+S` flag you pass.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check instruction; the relationship between +S and schedulers_online appears on no listed source."
+    }
+  ],
+  "coverage": "Every command, flag, default, number and behaviour statement in the skill was taken as a claim: the one-normal-scheduler-per-logical-core default with erlang:system_info(schedulers_online), the about-4000-function-calls reduction budget attributed to the Efficiency Guide, preemption after waiting in receive, the no-hogging guarantee with its long-running NIF/BIF exception, the dirty schedulers +SDcpu/+SDio and their blocking-NIF and file-I/O workloads, the +S Schedulers:Online syntax, the +sbwt busy-wait values and the +stbt binding type, utilisation checking via recon:scheduler_usage/1 and erlang:statistics(scheduler_wall_time) after erlang:system_flag(scheduler_wall_time, true), the container CPU-quota +S gotcha, and the schedulers_online versus +S self-check; only the goal line was treated as methodology, and the single listed source was fetched and read in full.",
+  "verdict": "fail",
+  "suggested_edits": "The only listed source, https://www.erlang.org/doc/apps/erts/, is the ERTS application documentation index, a 573-byte meta-refresh stub whose entire fetched text is 'OTP 29.2.1 (erts 17.1.4) — Documentation', so not one claim in the skill is covered. Replace it with the deep pages that actually state the claims: the erl command-line flags page (https://www.erlang.org/doc/apps/erts/erl_cmd.html: +S with Schedulers defaulting to logical processors configured, +SDcpu, +SDio, +sbwt none|very_short|short|medium|long|very_long, +stbt) and the erlang module reference (https://www.erlang.org/doc/apps/erts/erlang.html: system_info(schedulers_online), system_flag(scheduler_wall_time, true), statistics(scheduler_wall_time)). Two further fixes: the 'about 4000 function calls, as documented in the Efficiency Guide' attribution is wrong — the current Efficiency Guide Processes chapter (https://www.erlang.org/doc/system/eff_guide_processes.md) contains no reductions text at all, while erlang(3) bump_reductions/1 states 'A context switch is forced when the counter reaches the maximum number of reductions for a process (4000 reductions in Erlang/OTP 19.2 and later)'; and the container-quota gotcha needs a source and nuance, because erl(1) +S says the runtime already limits the default SchedulersOnline when it detects a CPU quota. recon:scheduler_usage/1 is a third-party Hex package, so cite https://ferd.github.io/recon/recon.html for it. Then bump version and re-review.",
+  "attestation_sha256": "f84c2fc55917899954ce85c459391f92342f5006c881eff3b2f03b0b0fde1afa"
+}
