@@ -1,0 +1,65 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.erp-crm-administration.sap-erp-basics.sap-su01-user-maintenance",
+    "version": "2",
+    "sha256": "bf67ef31acadb35b2a6c00ab37979619a97898fba9cb79dd2de6001a2fdefa29"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://help.sap.com/",
+      "fetched_at": "2027-01-01T04:07:00Z",
+      "http_status": 200,
+      "content_sha256": "ea5a3589c698fdac388cc531709519e3dd3c40744210b7ac2386f8fe212437c9"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Create, lock and change users.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The skill's sole listed source is the help.sap.com portal root, which serves a 1,160-byte JavaScript (Vue) app shell whose entire readable text is the page title 'SAP Help Portal | SAP Online Help' (verified identically by web_fetch and attest.py's urllib fetcher, both HTTP 200); 'su01' and 'user' appear zero times, so no listed source covers the create/lock/change behaviour."
+    },
+    {
+      "claim": "SU01 maintains users: address, logon data (user type Dialog/System/Service/Communication/Reference), roles tab, profiles and validity.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'su01', 'logon', 'roles', 'profiles', 'validity' and 'dialog' appear zero times in the fetched help.sap.com root, a 1,160-byte JS app shell containing only its title; no listed source covers the SU01 tab structure or the five user types."
+    },
+    {
+      "claim": "SU10 for mass changes; lock with the lock button or via `SU01` lock status",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'su10', 'mass' and 'lock' appear zero times in the fetched help.sap.com root (1,160-byte JS app shell, title only); no listed source covers the SU10 mass-maintenance transaction, the lock button or the SU01 lock status."
+    },
+    {
+      "claim": "initial passwords force change.\n- Avoid shared dialog users.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'password' and 'dialog' appear zero times in the fetched help.sap.com root (1,160-byte JS app shell, title only); no listed source covers the initial-password forced change or the avoid-shared-dialog-users rule."
+    },
+    {
+      "claim": "User types matter: system and service users bypass password expiry rules.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'password' and 'expiry' appear zero times in the fetched help.sap.com root, a 1,160-byte JS app shell whose only text is its title; no listed source covers the password-expiry behaviour of system and service user types."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement - the create/lock/change goal, the SU01 tab structure with the five user types, the SU10 mass-change transaction, the lock button and SU01 lock status, the initial-password forced change, the avoid-shared-dialog-users rule, and the system/service password-expiry gotcha - excluding only the title and the Self-check line (a heading and a test procedure, not documentation claims); all are unverifiable because the skill's sole listed source, the help.sap.com portal root, is a 1,160-byte JavaScript app shell whose entire text is the page title, so it covers no claim.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the single listed source supports nothing: https://help.sap.com/ is a 1,160-byte JavaScript (Vue) app shell whose only text is the title 'SAP Help Portal | SAP Online Help', and every modern help.sap.com/docs/ deep URL serves the identical shell (verified for ABAP_PLATFORM_NEW and SAP_S4HANA_ON-PREMISE doc-page URLs), so no /docs/ URL can supply an evidence quote - re-source from SAP's legacy static help tree instead, all four pages verified 2027-01-01 as fetchable by attest.py's urllib fetcher with HTTP 200 and real text: https://help.sap.com/saphelp_gbt10/helpdata/en/4c/ca1bfb9af2350ce10000000a42189b/content.htm (User Administration: 'The user administration tool (transaction SU01) and related transactions (such as mass maintenance with transaction SU10) are described in the sections that follow') for the SU01 and SU10 claims; https://help.sap.com/saphelp_gbt10/helpdata/en/52/671191439b11d1896f0000e8322d00/content.htm (Creating and Editing User Master Records: tab pages 'Address, Logon Data, (possibly SNC), Defaults, Parameters' with Roles and Profiles tab links, reached via Tools - Administration - User Maintenance - User (transaction SU01)) for the tab-structure claim; https://help.sap.com/saphelp_gbt10/helpdata/en/4b/04325ec2ad2b5ce10000000a42189c/content.htm (Logon Data Tab: user types Dialog (A), System (B), Communications (C), Service (S), Reference (L), the Initial Password field, 'Valid from... and Valid to...', and for the gotcha System: 'The password change requirement does not apply to the passwords, that is, they cannot be initial or expired' and Service: 'During a log on, the system does not check whether the password has expired or is initial') for the user-types, validity and password-expiry claims; and https://help.sap.com/saphelp_gbt10/helpdata/en/4c/b5f7ac9cb33c94e10000000a42189c/content.htm (User Administration Functions: '( Lock/Unlock ) To permit or deny a user access to the system, enter an existing user name, and choose Lock/Unlock') for the lock-button claim. Two wording checks before promoting: SAP spells the user type 'Communications (C)' not 'Communication', and the gbt10 tree is an older release, so spot-check the current S/4HANA security guide in a browser (its /docs/ URLs are JS shells that attest.py cannot quote).",
+  "attestation_sha256": "129011e1a8ad55b6a28746b13f3612a99c7af894278e4bdd7cb559ac803ab4b0"
+}
