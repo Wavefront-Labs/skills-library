@@ -1,0 +1,86 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.scala.sc-docker-jvm",
+    "version": "2",
+    "sha256": "fcc2b7f5f719c785208f5580c2eade6196420dcb47d0ba9fbd2e3550fb3a7bd8"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://docs.scala-lang.org/",
+      "fetched_at": "2027-01-01T08:23:27Z",
+      "http_status": 200,
+      "content_sha256": "5abbfd93fab2f609a775688467efd0d90e3970fe6b87cf8d1c5c85b8aef80dbc"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "sbt-native-packager `sbt Docker/publishLocal` generates a Dockerfile",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The only fetchable listed source (docs.scala-lang.org root) is a navigation landing page; 'docker', 'native-packager' and 'publishlocal' appear 0 times in its text."
+    },
+    {
+      "claim": "or use sbt-assembly plus a minimal JRE base image",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'assembly', 'jre' and 'base image' appear 0 times in the fetched docs.scala-lang.org root page, which has no packaging or image-build content."
+    },
+    {
+      "claim": "The JVM respects container memory limits",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched docs.scala-lang.org root contains no 'jvm', 'container' or 'memory' wording; it is the Scala documentation index page."
+    },
+    {
+      "claim": "size the heap with `-XX:MaxRAMPercentage=75`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'maxrampercentage' appears 0 times in the fetched source; the page has no JVM tuning or flag reference content."
+    },
+    {
+      "claim": "Run as a non-root user",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'non-root' appears 0 times in the fetched docs.scala-lang.org landing page, which carries no container-security guidance."
+    },
+    {
+      "claim": "handle SIGTERM through a JVM shutdown hook or the effect system's graceful shutdown",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'sigterm' and 'shutdown hook' appear 0 times in the fetched docs.scala-lang.org root page."
+    },
+    {
+      "claim": "Layer dependencies separately from application classes for cache-friendly builds",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No Docker layering guidance on the fetched docs.scala-lang.org landing page; 'cache' appears 0 times in its text."
+    },
+    {
+      "claim": "Verify: `docker run -m 512m` and watch memory with `jcmd`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'docker' and 'jcmd' appear 0 times in the fetched docs.scala-lang.org root page, so the verify commands are unsupported."
+    }
+  ],
+  "coverage": "Every concrete claim in the skill was extracted verbatim: both build paths (sbt-native-packager `sbt Docker/publishLocal`, sbt-assembly with a minimal JRE base image), the JVM container-memory behaviour, the `-XX:MaxRAMPercentage=75` flag, the non-root and SIGTERM/shutdown-hook behaviours, dependency layering, and the `docker run -m 512m` / `jcmd` verify commands with the 512m number.",
+  "verdict": "fail",
+  "suggested_edits": "Replace sources with pages that actually cover the claims: sbt-native-packager's Docker packaging docs (for `sbt Docker/publishLocal`), OpenJDK container-ergonomics documentation (for container memory awareness and -XX:MaxRAMPercentage, including its default), and Docker best-practice docs (non-root users, layer ordering for cache-friendly builds, SIGTERM handling); then re-check. Also drop the empty-string entry in the skill's sources: list - it is not a URL. As written, the only fetchable listed source (the docs.scala-lang.org root page) is a navigation landing page that supports none of the skill's claims.",
+  "attestation_sha256": "92a474905d688221f091c07a5ab942f49bcb4cd50c5bc67a098c8b43be0a86f9"
+}
