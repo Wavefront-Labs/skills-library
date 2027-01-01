@@ -1,0 +1,202 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.ai-ml-engineering.mlops.inference-latency-budgets-and-load-testing",
+    "version": "2",
+    "sha256": "44a630d51930bee913cea153a0fc4f30cdac55da05a30377108f03ffd48aade6"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/perf_analyzer/README.html",
+      "fetched_at": "2027-01-01T08:09:30Z",
+      "http_status": 200,
+      "content_sha256": "5295fcdd84d24c122451708b29581aa09f887c73649b1c9319c854023a154e96"
+    },
+    {
+      "url": "https://docs.locust.io/en/stable/",
+      "fetched_at": "2027-01-01T08:09:45Z",
+      "http_status": 200,
+      "content_sha256": "36d37d4b78175ac51a8bbc87122b6ed3673efb68f148dadc6f9dae0e4824ba0f"
+    },
+    {
+      "url": "https://grafana.com/docs/k6/latest/",
+      "fetched_at": "2027-01-01T08:10:00Z",
+      "http_status": 200,
+      "content_sha256": "3a22f2cd6b6e7bf8976d0e90ea9063040d321d41880ccaa4280f43c42a682ca9"
+    },
+    {
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "fetched_at": "2027-01-01T08:10:15Z",
+      "http_status": 200,
+      "content_sha256": "60851ff3487eef695bb59143b5123a79af081091ce8bf2909ad83ad924438365"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Example 150 ms p99 product budget: network + gateway 20 ms, feature fetch 30 ms",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Illustrative budget numbers with no counterpart in any fetched source: the SRE chapter defines SLOs and even shows an example '99.9% of Get RPC calls will complete in less than 100 ms', but never a per-stage latency budget breakdown (network, gateway, feature fetch); no other page mentions latency budgets at all."
+    },
+    {
+      "claim": "preprocessing 10 ms, model 60 ms, postprocessing + logging 10 ms, 20 ms slack.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Rest of the same illustrative breakdown; 'slack' appears zero times in all four fetched pages and no source allocates a latency margin."
+    },
+    {
+      "claim": "Measure each stage with tracing spans; the model is often not the biggest part.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'tracing spans' appears in no fetched page: the NVIDIA README has 'Tracing' only as a navigation label, and the SRE chapter discusses SLI selection, not per-stage tracing; no source states where model time typically sits in end-to-end latency."
+    },
+    {
+      "claim": "**Open-loop** (fixed arrival rate, e.g. k6 `constant-arrival-rate`) reflects real traffic: requests keep arriving while the server is slow",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes open-loop semantics: the k6 landing page shows 'Constant arrival rate' and 'Open and closed models' only as navigation labels (never the hyphenated executor name or its real-traffic rationale), and the NVIDIA README's closest statement, 'Request Rate Mode simulates load by sending consecutive requests at a specific rate to the server', says nothing about reflecting real traffic."
+    },
+    {
+      "claim": "**Closed-loop** (N users waiting for responses) hides queueing - coordinated omission makes latencies look better than reality",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'coordinated' and 'omission' appear zero times in all four fetched pages and none discusses closed-loop hiding queueing; the SRE chapter's closest statement is that long-tail behavior is 'an effect exacerbated at high load by queuing effects', which is about latency variance, not load-generator behaviour."
+    },
+    {
+      "claim": "Use realistic payloads (size and distribution, including long inputs)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The perf_analyzer README says input data 'can be auto-generated or specified as well as verifying output' but nothing about realistic payload size, distribution or long inputs; no other source covers it."
+    },
+    {
+      "claim": "warm up first (JIT, caches, CUDA graphs)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'JIT' and 'CUDA graph' appear zero times in all fetched pages; the README's closest statement, 'Time Windows Mode measures model performance repeatedly over a specific time interval until performance has stabilized', is about measurement stability, not warm-up."
+    },
+    {
+      "claim": "run long enough (10+ min) to see GC and autoscaling effects",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No source gives a minimum test duration; 'autoscal' appears zero times in all four pages; the k6 landing page lists soak testing only as a testing-guide navigation label."
+    },
+    {
+      "claim": "Report p50/p95/p99 and error rate per target rate.",
+      "verdict": "confirmed",
+      "source_url": "https://sre.google/sre-book/service-level-objectives/",
+      "evidence_quote": "Figure 4-1. 50th, 85th, 95th, and 99th percentile latencies for a system.",
+      "note": "The SRE chapter reports latency in percentiles exactly spanning the skill's p50/p95/p99 (the figure caption quoted) and separately names the error rate a common SLI ('Other common SLIs include the error rate, often expressed as a fraction of all requests received, and system throughput, typically measured in requests per second'); 'per target rate' is load-test reporting context the chapter does not state."
+    },
+    {
+      "claim": "Triton models: sweep concurrency, measure throughput and latency",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README never uses 'throughput' or 'latency' anywhere: it describes the tool as 'measuring changes in performance' and lists Concurrency/Request Rate load modes, but documents no concurrency sweep (the --concurrency-range flag is not on this page)."
+    },
+    {
+      "claim": "perf_analyzer -m resnet50 -u localhost:8001 -i grpc",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README's only invocation is 'perf_analyzer -m simple', which confirms the -m <model> form; the -u and -i flags are not documented on the listed README (they live on the separate CLI Reference page, which is not listed in sources)."
+    },
+    {
+      "claim": "--concurrency-range 1:32:2 --percentile=99 --input-data inputs.json",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of these flags appears on the README; its only input-data statement is that input data 'can be auto-generated or specified'. The CLI Reference page (not listed) documents --concurrency-range=<start:end:step>, --percentile=<n> and --input-data."
+    },
+    {
+      "claim": "executor: \"constant-arrival-rate\", rate: 200, timeUnit: \"1s\",",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The k6 source is a landing page: 'constant-arrival-rate' (hyphenated) appears nowhere, only the navigation label 'Constant arrival rate'; the executor, rate and timeUnit option names are not documented there."
+    },
+    {
+      "claim": "duration: \"10m\", preAllocatedVUs: 400 } }, thresholds: { http_req_duration: [\"p(99)<150\"] } };",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither preAllocatedVUs nor http_req_duration nor the p(99) threshold syntax appears on the k6 landing page; 'thresholds' is mentioned only in a card blurb ('Learn about k6 options and concepts such as thresholds, metrics, lifecycle hooks, and more')."
+    },
+    {
+      "claim": "Locust is convenient for Python-defined user flows.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "docs.locust.io/en/stable/ is a documentation TOC with no descriptive body text; 'Python' appears only in the nav entry 'Workers written in other languages than Python', so the page neither describes Locust nor mentions Python-defined flows."
+    },
+    {
+      "claim": "throughput rises linearly, then flattens while p99 climbs steeply",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No source describes a throughput saturation knee: 'knee' appears zero times in all four pages; the SRE chapter's closest statement is that long-tail latency is 'an effect exacerbated at high load by queuing effects', which does not describe throughput flattening."
+    },
+    {
+      "claim": "Plan capacity at ~60-70% of the knee throughput per replica to absorb bursts and node loss.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 60-70% utilisation figure and knee-based capacity planning appear in no fetched page; the SRE chapter's single 'replica' mention is about Chubby instances in an unrelated example."
+    },
+    {
+      "claim": "Re-measure after model, batch size or hardware changes.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/perf_analyzer/README.html",
+      "evidence_quote": "optimize the inference performance of models running on Triton Inference Server by measuring changes in performance as you experiment with different optimization strategies",
+      "note": "The README frames perf_analyzer around measuring performance changes as you experiment ('measuring changes in performance as you experiment with different optimization strategies'), which is the re-measure-after-changes practice; the specific triggers the skill names (model, batch size, hardware) are not listed on the page."
+    },
+    {
+      "claim": "Dynamic batching (throughput up, adds queue delay)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README never mentions dynamic batching ('batch' appears only in the 'Batcher' navigation label) and states nothing about its throughput/latency trade-off."
+    },
+    {
+      "claim": "smaller/quantized model, compiled runtimes (TensorRT, ONNX Runtime, torch.compile)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "TensorRT and ONNX Runtime appear on the NVIDIA page only as backend navigation labels; 'torch.compile' and 'quantized' appear zero times in all fetched pages, and no source claims compiled runtimes improve latency."
+    },
+    {
+      "claim": "caching frequent predictions, moving feature computation offline",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Caching' appears on the NVIDIA page only as a navigation label; no source discusses caching predictions or moving feature computation offline."
+    },
+    {
+      "claim": "more replicas (doesn't fix single-request latency)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses horizontal scaling or its effect on single-request latency."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the illustrative latency-budget numbers (the 150 ms p99 budget and every per-stage figure including the 20 ms slack), every behaviour claim (open-loop reflecting real traffic, closed-loop hiding queueing via coordinated omission, realistic payloads, warm-up for JIT/caches/CUDA graphs, 10+ min runs, p50/p95/p99 plus error-rate reporting, the knee shape, the 60-70% capacity rule, re-measuring after model/batch/hardware changes, and all six levers), the complete perf_analyzer command with every flag (-m, -u, -i grpc, --concurrency-range 1:32:2, --percentile=99, --input-data), the complete k6 options object (constant-arrival-rate executor, rate, timeUnit, duration, preAllocatedVUs, thresholds on http_req_duration with p(99)<150) and the Locust sentence - excluding only the title, frontmatter, goal line and the Verify checklist, whose factual content (per-stage breakdown, open-loop report, knee throughput, autoscaling target) is already covered by the claims above.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but 20 of 22 claims are uncovered: three of the four listed sources are landing/TOC pages (the perf_analyzer README overview, the k6 docs root, the Locust docs root) and only the SRE SLO chapter carries quotable text. Re-source rather than reword: (1) add the perf_analyzer CLI Reference https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/perf_analyzer/docs/cli.html (probed HTTP 200 today) which documents '-i [http|grpc]', '-u <url>' (default localhost:8000 for HTTP), --concurrency-range=<start:end:step>, --percentile=<n> and --input-data, covering the whole perf_analyzer command; (2) add https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/ (probed 200, documents rate/timeUnit/duration/preAllocatedVUs), https://grafana.com/docs/k6/latest/using-k6/thresholds/ (probed 200, documents http_req_duration p(99)<threshold syntax) and https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/ (probed 200) for the k6 options object and the open/closed-loop claims; (3) add https://docs.locust.io/en/stable/what-is-locust.html (probed 200) for the Python-defined user-flows sentence; (4) keep the SRE book chapter, which confirms percentile and error-rate reporting. Still needing sources or softening after that: the 150 ms per-stage budget example, tracing-span measurement, warm-up (JIT/caches/CUDA graphs), the 10+ min minimum, the knee description, the 60-70% capacity rule and the levers list (dynamic batching, quantized/compiled runtimes, caching, offline features, replicas vs single-request latency) - Triton's scheduler/dynamic-batching and backend pages would cover the Triton levers, and no obvious source covers the illustrative budget numbers, so present them explicitly as a made-up example or drop them.",
+  "attestation_sha256": "1d580cb75252471c54e5cbc7d6757f3e64b0c51c5d4aa6f4c9f2942484da451a"
+}
