@@ -1,0 +1,322 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.computer-graphics-engineering.shader-programming.lighting-shaders-blinn-phong-to-pbr",
+    "version": "2",
+    "sha256": "58d5a6ae23f1dd470f33f1887ed80b718a0a5a0978c0ee96765679b6ad1dc2f5"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://learnopengl.com/PBR/Theory",
+      "fetched_at": "2027-01-01T00:51:58Z",
+      "http_status": 200,
+      "content_sha256": "fd0279d796338b4f7db017c33c0ba159277a245009df5a1c13a0ff1260421da8"
+    },
+    {
+      "url": "https://google.github.io/filament/Filament.html",
+      "fetched_at": "2027-01-01T00:51:58Z",
+      "http_status": 200,
+      "content_sha256": "3c0084cb2865815e9725a55a88657a40e73fc577be2cbf261be4247c25e1ae7c"
+    },
+    {
+      "url": "https://blog.selfshadow.com/publications/s2013-shading-course/",
+      "fetched_at": "2027-01-01T00:51:58Z",
+      "http_status": 200,
+      "content_sha256": "f3102e3337af82205219a283fcef9b1369129ceac5ebcd507e4b19f4c819623a"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Transform normals with the\n  **normal matrix** = `transpose(inverse(mat3(model)))`, not `mat3(model)` — they differ\n  under non-uniform scale.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three listed pages states the normal-matrix rule; learnopengl defines it in its uncited Basic Lighting chapter as 'the transpose of the inverse of the upper-left 3x3 part of the model matrix'."
+    },
+    {
+      "claim": "Compute it on the CPU, not per vertex.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by any listed source."
+    },
+    {
+      "claim": "Re-`normalize` interpolated normals in the fragment shader; interpolation shortens them.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The cited Theory page never discusses normal interpolation; learnopengl covers it in its uncited Basic Lighting chapter."
+    },
+    {
+      "claim": "textures authored as colour (albedo/base colour, emissive) are sRGB",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Theory page's only sRGB occurrences are column headers in the F0 table; the linear-workflow rules live in learnopengl's uncited Gamma Correction chapter and in the Filament document behind the redirect stub."
+    },
+    {
+      "claim": "maps (normal, roughness, metalness, AO) are linear.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source distinguishes colour-texture sRGB from data-map linear encoding."
+    },
+    {
+      "claim": "Light in linear, then tone map, then\n  encode to sRGB once at the end (or write to an sRGB render target).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by any listed source."
+    },
+    {
+      "claim": "Use HDR intermediate targets (`RGBA16F`) so bright lights don't clip before tone mapping.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "learnopengl documents RGBA16F floating-point framebuffers only in its uncited HDR chapter."
+    },
+    {
+      "claim": "vec3 H = normalize(L + V);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The half-vector formula appears in learnopengl's uncited Advanced Lighting chapter ('a unit vector exactly halfway between the view direction and the light direction'), not in any listed source."
+    },
+    {
+      "claim": "float spec  = pow(max(dot(N, H), 0.0), uShininess) * float(NdotL > 0.0);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Blinn-Phong specular formula is not on the cited Theory page."
+    },
+    {
+      "claim": "Blinn's half-vector exponent is roughly 2–4× Phong's for a similar highlight size.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source quantifies a Blinn-Phong to Phong exponent relation."
+    },
+    {
+      "claim": "It isn't energy-conserving: brighter highlights don't get narrower; artists compensate by hand.",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "However, Blinn-Phong is not considered physically based as it doesn't adhere to the energy conservation principle.",
+      "note": "The not-energy-conserving assertion is directly stated; the highlight-width and artist-compensation clauses are not."
+    },
+    {
+      "claim": "The standard real-time model (glTF, Unreal, Unity, Filament):",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "almost all real-time PBR render pipelines use a BRDF known as the Cook-Torrance BRDF",
+      "note": "learnopengl confirms Cook-Torrance as the standard real-time PBR BRDF and names only Unreal Engine 4 among the skill's example engines; the glTF/Unity/Filament list is not in any listed source."
+    },
+    {
+      "claim": "const float PI = 3.14159265;",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The pi constant definition is not on the Theory page."
+    },
+    {
+      "claim": "// a = roughness^2 (perceptual remap)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The alpha = roughness squared remap is absent from the cited Theory page; it appears in learnopengl's uncited PBR/Lighting chapter ('float a = roughness*roughness;') and in the live Filament.md.html document, neither of which is a listed source."
+    },
+    {
+      "claim": "float a2 = a * a; float d = NdotH * NdotH * (a2 - 1.0) + 1.0;\n    return a2 / (PI * d * d);",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "float denom = (NdotH2 * (a2 - 1.0) + 1.0); denom = PI * denom * denom; return nom / denom;",
+      "note": "Identical Trowbridge-Reitz GGX code in learnopengl's DistributionGGX."
+    },
+    {
+      "claim": "float V_SmithGGXCorrelated(float NdotV, float NdotL, float a) {",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "learnopengl uses Smith's method with Schlick-GGX, not the height-correlated visibility term; the term is documented in the live Filament.md.html document, not at the listed (stub) Filament URL."
+    },
+    {
+      "claim": "float V_SmithGGXCorrelated(float NdotV, float NdotL, float a) {   // includes the 1/(4 NdotL NdotV)",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "The specular part of the BRDF is a bit more advanced and is described as: \\[ f_{CookTorrance} = \\frac{DFG}{4(\\omega_o \\cdot n)(\\omega_i \\cdot n)} \\]",
+      "note": "The Cook-Torrance specular is DFG over the 4(omega_o . n)(omega_i . n) denominator, i.e. the visibility term carries the 1/(4 NdotL NdotV) factor; the function name itself is Filament's (unverifiable at the listed URL)."
+    },
+    {
+      "claim": "float gv = NdotL * sqrt(NdotV * NdotV * (1.0 - a2) + a2);\n    float gl = NdotV * sqrt(NdotL * NdotL * (1.0 - a2) + a2);\n    return 0.5 / (gv + gl);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This exact listing appears in the live Filament.md.html document (V_SmithGGXCorrelated), but the cited Filament URL serves only a 275-byte redirect stub, and learnopengl has no height-correlated Smith term."
+    },
+    {
+      "claim": "vec3 F_Schlick(float VdotH, vec3 F0) { return F0 + (1.0 - F0) * pow(1.0 - VdotH, 5.0); }",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "vec3 fresnelSchlick(float cosTheta, vec3 F0) { return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0); }",
+      "note": "Identical formula; learnopengl names the angle cosTheta, the dot product between the normal and the halfway (or view) direction, i.e. VdotH."
+    },
+    {
+      "claim": "float NdotV = max(dot(N, V), 1e-4), NdotL = max(dot(N, L), 0.0);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "learnopengl clamps the same dot products to 0.0 ('float NdotV = max(dot(N, V), 0.0);'); no listed source states the 1e-4 epsilon."
+    },
+    {
+      "claim": "float a = max(perceptualRough * perceptualRough, 0.002);   // avoid a=0 singularity",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source states a 0.002 minimum-alpha clamp."
+    },
+    {
+      "claim": "vec3 F0 = mix(vec3(0.04), baseColor, metallic);            // dielectrics ≈ 4% reflectance",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "A base reflectivity of 0.04 holds for most dielectrics and produces physically plausible results without having to author an additional surface parameter.",
+      "note": "learnopengl's code also mixes the 0.04 dielectric base reflectivity with the surface color by metalness: F0 = mix(F0, surfaceColor.rgb, metalness)."
+    },
+    {
+      "claim": "vec3 spec = D_GGX(NdotH, a) * V_SmithGGXCorrelated(NdotV, NdotL, a) * F;",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "The specular part of the BRDF is a bit more advanced and is described as: \\[ f_{CookTorrance} = \\frac{DFG}{4(\\omega_o \\cdot n)(\\omega_i \\cdot n)} \\]",
+      "note": "The specular BRDF is the D, F and (visibility-carried) G product over the shared denominator, per learnopengl's Cook-Torrance equation."
+    },
+    {
+      "claim": "vec3 diffuse = (1.0 - F) * (1.0 - metallic) * baseColor / PI;  // metals have no diffuse",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "Because metallic surfaces absorb all refracted light they have no diffuse reflections and we can directly use the surface color texture as their base reflectivity.",
+      "note": "learnopengl's Lambertian diffuse is c/pi with the diffuse fraction 1 minus the specular fraction, and metals are stated to leave no diffuse reflections."
+    },
+    {
+      "claim": "return (diffuse + spec) * radiance * NdotL;",
+      "verdict": "confirmed",
+      "source_url": "https://learnopengl.com/PBR/Theory",
+      "evidence_quote": "\\[ L_o(p,\\omega_o) = \\int\\limits_{\\Omega} (k_d\\frac{c}{\\pi} + \\frac{DFG}{4(\\omega_o \\cdot n)(\\omega_i \\cdot n)}) L_i(p,\\omega_i) n \\cdot \\omega_i d\\omega_i \\]",
+      "note": "learnopengl's final reflectance equation is (k_d c/pi + DFG/4(...)) L_i (n . omega_i), i.e. diffuse plus specular times radiance times NdotL."
+    },
+    {
+      "claim": "Light units: with the `/PI` in the diffuse term, a directional light's `radiance` is\n  its illuminance; be consistent across engine and tools or exposure will be off.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Light-unit/photometry guidance is Filament's (behind the redirect stub); the Theory page says only that the divide-by-pi normalizes the diffuse light."
+    },
+    {
+      "claim": "Point/spot lights: inverse-square falloff `1/d²` with a smooth window to zero at the\n  light's range (Unreal/Filament-style), not linear falloff.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source covers point/spot light falloff."
+    },
+    {
+      "claim": "Ambient/IBL: split-sum approximation — prefiltered environment cubemap (mip by\n  roughness) + a 2D BRDF LUT + irradiance (SH or small cubemap) for diffuse.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "learnopengl documents the split-sum approximation, pre-filtered environment map and BRDF lookup texture in its uncited PBR/IBL chapters; the cited Theory page defers IBL to later chapters."
+    },
+    {
+      "claim": "Without IBL,\n  metals render black outside direct highlights.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by any listed source."
+    },
+    {
+      "claim": "Build TBN from the vertex tangent (with `w` = handedness: `B = cross(N, T) * tangent.w`),",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by any listed source; learnopengl's uncited Normal Mapping chapter builds TBN differently."
+    },
+    {
+      "claim": "Gram–Schmidt orthogonalise T against N, then `N = normalize(TBN * (tex * 2.0 - 1.0))`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by any listed source."
+    },
+    {
+      "claim": "Normal maps must use the same tangent basis they were baked with (MikkTSpace is the\n  common standard)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "MikkTSpace is mentioned by none of the three listed pages."
+    },
+    {
+      "claim": "the right green-channel convention: OpenGL-style (+Y up: Blender,\n  Unity) vs DirectX-style (−Y: Unreal, Substance's DirectX preset). Inverted bumps = flip G.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The green-channel/normal-map-convention tools list is not in any listed source."
+    },
+    {
+      "claim": "Normal maps must be sampled from a **linear** (non-sRGB) texture.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by any listed source."
+    },
+    {
+      "claim": "Apply exposure, then a curve (ACES fitted, AgX, Khronos PBR Neutral, Reinhard), then sRGB\nencode.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "learnopengl's uncited HDR chapter covers Reinhard tone mapping and exposure; ACES, AgX and Khronos PBR Neutral are named by none of the listed sources."
+    },
+    {
+      "claim": "Clipping linear values straight to 8-bit looks harsh and desaturated in highlights.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by any listed source."
+    },
+    {
+      "claim": "use specular\n  anti-aliasing (roughness widening from normal variance, e.g. Toksvig-style) or ensure\n  normal map mips are generated properly.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Toksvig and specular anti-aliasing are mentioned by none of the three listed pages."
+    },
+    {
+      "claim": "`pow(x, y)` with `x < 0` is undefined — clamp dot products first.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "A GLSL-spec statement; not in any listed source."
+    },
+    {
+      "claim": "Precision: on mobile `mediump` can break GGX at low roughness; use `highp` for the specular term.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Mobile precision guidance is not on any listed page (the live Filament.md.html discusses mediump saturation for GGX, but that is not the listed URL)."
+    },
+    {
+      "claim": "A white furnace test (uniform white environment, white albedo) gives roughly uniform\n      brightness — no glowing rims (energy gain) or dark discs.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The white furnace test is described in the live Filament.md.html document ('we can use a white furnace, a uniform lighting environment set to pure white, to validate the energy preservation property of a brdf'), not at the listed Filament URL."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the input rules (normal matrix, re-normalizing interpolated normals, sRGB vs linear texture encoding, RGBA16F HDR targets), the Blinn-Phong code lines with the exponent and energy statements, every formula line of the Cook-Torrance code (the GGX D term, the V_SmithGGXCorrelated term and its 1/(4 NdotL NdotV) comment, Schlick Fresnel, the 0.04/F0 mix, the 1e-4 and 0.002 clamps, the diffuse and final-return lines), the light-unit, falloff and IBL bullets, all four normal-mapping rules, both tone-mapping sentences, the three gotchas and the furnace-test verify step. All three listed URLs were fetched with the web fetch tool and re-fetched with attest.py's urllib fetcher: learnopengl's PBR Theory page is the only source with substantive BRDF content; the selfshadow URL is the SIGGRAPH 2013 course syllabus landing page (course description and speaker bios only); and google.github.io/filament/Filament.html now serves a 275-byte meta-refresh stub redirecting to ./Filament.md.html, so no Filament quote can appear in a refetch of the listed URL.",
+  "verdict": "fail",
+  "attestation_sha256": "103d81b91c82742632068f6a55e06f8cfae3673cb63d6c7859f0b8fb87ef975e",
+  "suggested_edits": "Nothing is contradicted, but only 9 of 40 claims are confirmed: learnopengl's PBR Theory page covers the Cook-Torrance/GGX/Schlick/0.04/no-diffuse core, the Filament source is dead as listed, and the selfshadow URL is a syllabus landing page. Replace https://google.github.io/filament/Filament.html with https://google.github.io/filament/Filament.md.html - the old URL now returns a 275-byte meta-refresh stub to ./Filament.md.html, so every Filament-sourced quote fails attest.py's refetch - and the live document confirms much of the skill: it states the perceptual roughness remap ('float roughness = perceptualRoughness * perceptualRoughness;'), carries the identical V_SmithGGXCorrelated listing, says purely metallic materials have 'no diffuse component', describes the white furnace ('we can use a white furnace, a uniform lighting environment set to pure white, to validate the energy preservation property of a brdf'), gives base color in sRGB, and documents inverse-square punctual-light falloff and photometry in lux. Add learnopengl deep pages for the remaining workflow claims, all probed fetchable with attest.py's fetcher during this review: https://learnopengl.com/PBR/Lighting for the alpha remap ('float a = roughness*roughness;'), https://learnopengl.com/Lighting/Basic-Lighting for the normal matrix ('the transpose of the inverse of the upper-left 3x3 part of the model matrix'), https://learnopengl.com/Advanced-Lighting/Gamma-Correction for the sRGB/linear rules, https://learnopengl.com/Advanced-Lighting/HDR for Reinhard tone mapping, exposure and RGBA16F floating-point framebuffers, and https://learnopengl.com/PBR/IBL/Specular-IBL for the split-sum approximation, pre-filtered environment map and BRDF lookup texture. Still unsourced after those changes, needing a cited source or removal: the 2-4x Blinn-Phong exponent relation, the 0.002 alpha clamp, the 1e-4 NdotV epsilon, MikkTSpace, the OpenGL/DirectX green-channel conventions, Toksvig specular anti-aliasing, mediump/highp mobile precision, ACES/AgX/Khronos PBR Neutral, and 'metals render black outside direct highlights'."
+}
