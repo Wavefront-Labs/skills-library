@@ -1,0 +1,204 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.computer-graphics-engineering.gpu-optimisation.render-thread-architecture",
+    "version": "2",
+    "sha256": "202b3bf184dd1818ca10703cc62e98ec2f72648794d1fd660d1c7ad08f53cc8e"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.gdcvault.com/play/1022186/Parallelizing-the-Naughty-Dog-Engine",
+      "fetched_at": "2027-01-01T06:08:00Z",
+      "http_status": 200,
+      "content_sha256": "006a4e41af0b77753258b8f8e4787196af1ffc7b2de6b46caa9c06ecc2078cbd"
+    },
+    {
+      "url": "https://developer.nvidia.com/blog/vulkan-dos-donts/",
+      "fetched_at": "2027-01-01T06:08:00Z",
+      "http_status": 200,
+      "content_sha256": "df33c2d48e9d640e117fa736ff2b25cdf068afbab32773f3e8ec0f197c925c80"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "A typical engine pipelines three stages across frames:",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The GDC Vault page is a video session landing page: no transcript, only the abstract, which names 'the overall frame-centric engine design' as a talk topic without stating any pipeline. The NVIDIA page has no engine-pipeline statement. The archived copy of the blocked Unreal page describes a 'single frame behind' renderer (RenderThread on Frame N while the GameThread processes Frame N+1) - consistent with pipelining, but it states neither three stages nor a typical engine."
+    },
+    {
+      "claim": "Frame N+2: Game/simulation thread (gameplay, physics, animation)\nFrame N+1: Render thread (visibility, sorting, building draw lists, recording commands)\nFrame N  : GPU executes",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states the three-stage Frame N+2/N+1/N diagram; the GDC Vault page has no transcript. The archived copy of the blocked Unreal page describes a two-stage offset - 'the RenderThread is processing Frame N while the GameThread processes Frame N+1', with the RHI Thread able to run a frame ahead - not the skill's N+2/N+1/N three-stage pipeline."
+    },
+    {
+      "claim": "Each stage works on its own copy of the data it needs, so stages never wait on each other except at\nframe boundaries.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The GDC abstract names 'the overall frame-centric engine design' and 'our strategies for dealing with locks' as talk topics only, with no transcript. Neither the NVIDIA page nor the archived Unreal page discusses per-stage data copies or waiting only at frame boundaries."
+    },
+    {
+      "claim": "Unreal: Game thread -> Render thread -> RHI thread -> GPU.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "docs.unrealengine.com returns 403 (Cloudflare challenge) to the web fetch tool, to curl with browser/curl/Googlebot user agents and to attest.py's urllib, so the source was dropped from sources[] and the claim is gated. Its text was read via the single Wayback snapshot (web.archive.org/web/20231001145047), which states the Game Thread 'enqueued ... commands for that thread [the Render Thread] to be run later in the frame', that 'a new thread, the RHI Thread, translates (executes) them via the appropriate graphics API on the backend', and 'Synchronization of the renderer between the GameThread, RenderThread, RHI Thread, and the GPU' - matching the claim's order."
+    },
+    {
+      "claim": "**extract** a compact render representation (transforms, material\nparams, visibility flags) into a frame packet owned by the render thread.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers extraction or frame packets: the GDC Vault page has no transcript, and the archived copy of the blocked Unreal page (RHI-command focused) mentions neither render proxies nor extraction. The 'At the end of the game frame' timing prefix is likewise uncovered."
+    },
+    {
+      "claim": "Game code never touches\nrender data directly (UE `FPrimitiveSceneProxy`, `ENQUEUE_RENDER_COMMAND`).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "FPrimitiveSceneProxy and ENQUEUE_RENDER_COMMAND appear in neither fetchable source. The archived copy of the blocked Unreal page says commands 'were enqueued by the Game Thread to be run later in the frame' - related game-to-render enqueueing, but not the never-touch-render-data rule."
+    },
+    {
+      "claim": "Double/triple-buffer the packets; reuse allocations (linear frame allocators).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The GDC abstract lists 'the memory allocation patterns used in the title' as a talk topic only, with no transcript. The NVIDIA page's memory advice is sub-allocation and vkAllocateMemory() cost, and its pool advice is reuse - neither double/triple-buffered frame packets nor linear frame allocators."
+    },
+    {
+      "claim": "Split the frame's passes or draw lists into chunks; record each on a worker with its own command\n  allocator/pool",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/blog/vulkan-dos-donts/",
+      "evidence_quote": "Build command buffers in parallel and evenly across several threads/cores.",
+      "note": "The page also says 'Functions such as vkAllocateCommandBuffers() , vkBeginCommandBuffer() , and vkEndCommandBuffer() should be called from the thread that fills the command buffer.' - allocation on the recording thread, i.e. per-worker allocators. The page speaks of command buffers, not passes or draw lists split into chunks."
+    },
+    {
+      "claim": "D3D12 `ID3D12CommandAllocator` per thread per frame, Vulkan `VkCommandPool` per\n  thread per frame",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/blog/vulkan-dos-donts/",
+      "evidence_quote": "Use L * T + N pools. (L = the number of buffered frames, T = the number of threads that record command buffers",
+      "note": "L = buffered frames and T = recording threads, i.e. a command pool per thread per buffered frame. The page writes only 'command pools' and names neither VkCommandPool nor ID3D12CommandAllocator (it is a Vulkan article; its single D3D12 mention is SetStablePowerState() from the D3D12 API), so the D3D12 half is API mapping on the reviewer's part, not a source statement."
+    },
+    {
+      "claim": "per\n  thread per frame), then submit in order.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The NVIDIA page states no submission-order rule (its submission advice is to minimize queue submissions and not wait on them). The archived copy of the blocked Unreal page states 'the order of submission of commands to the GPU is unchanged from the order the commands would have been submitted in a single-threaded renderer' - the substance of 'submit in order' - but that source is 403-blocked. The leading 'per thread per frame' fragment is confirmed separately via the NVIDIA L*T+N rule."
+    },
+    {
+      "claim": "Vulkan secondary command buffers or D3D12 bundles for reuse;",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/blog/vulkan-dos-donts/",
+      "evidence_quote": "Secondary command buffers can be helpful here, depending on the workload – check carefully to determine if they are actually advantageous.",
+      "note": "The preceding sentence is 'Reuse command buffers when possible.' The page is Vulkan-only and never mentions D3D12 bundles, and it adds the caveat to check carefully whether secondary command buffers are actually advantageous for the workload."
+    },
+    {
+      "claim": "most engines record primary lists in\n  parallel",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/blog/vulkan-dos-donts/",
+      "evidence_quote": "Build command buffers in parallel and evenly across several threads/cores.",
+      "note": "'Most engines' is the skill's own framing - the page recommends the practice ('Recording commands is a CPU intensive operation, however multi-threading is a readily available solution that the API was designed for') rather than reporting industry adoption. 'Primary lists' is the skill's D3D12/Vulkan term for what the page calls command buffers."
+    },
+    {
+      "claim": "and submit an ordered array.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "As with 'then submit in order', no fetchable listed source states ordered-array submission; the archived copy of the blocked Unreal page guarantees unchanged GPU submission order under parallelization."
+    },
+    {
+      "claim": "Visibility/culling as parallel jobs feeding sorted draw lists.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The NVIDIA page's only culling mention is GPU-side Z-cull ('Changing the depth comparison function to the opposite value (for example from less to greater) disables Z-cull'), and its sorting advice ('Consider sorting of drawcalls') is about pipeline-state changes. The archived blocked Unreal page says the RenderThread moves ahead 'by completing visibility calculations for Frame N+1' - render-thread visibility, not parallel culling jobs feeding sorted draw lists."
+    },
+    {
+      "claim": "No GPU readbacks in the frame (use N-frame-delayed results).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'readback'/'read back' appears nowhere in the NVIDIA page; the GDC Vault page has no transcript; the archived copy of the blocked Unreal page has no readback guidance either."
+    },
+    {
+      "claim": "No `Map` on resources in use by the GPU without ring buffers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Map' and 'ring buffer' appear nowhere in the NVIDIA page. The archived copy of the blocked Unreal page describes 'Lock and Unlock operations' issued directly by the Render Thread, where the engine will 'either flush the RHI Thread and wait for the operations to finish, or it will copy the data and queue it' - a related stall source, but neither page states the ring-buffer rule."
+    },
+    {
+      "claim": "Avoid blocking resource creation on the render thread; create on loader threads.",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/blog/vulkan-dos-donts/",
+      "evidence_quote": "Parallelize command buffer recording, image and buffer creation, descriptor set updates, pipeline creation, and memory allocation / binding.",
+      "note": "The page's Do is to parallelize resource creation (it also says 'Create pipelines asynchronously to rendering.'); it names neither the render thread nor loader threads, which is the skill's engine-architecture framing of 'parallelize creation'."
+    },
+    {
+      "claim": "Locks around shared caches (PSO, descriptor) cause contention: use per-thread caches and lock-free\n  lookups.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The NVIDIA page recommends parallelizing descriptor set updates and pipeline creation but never discusses lock contention, per-thread caches or lock-free lookups; the GDC abstract names 'our strategies for dealing with locks' as a talk topic only, with no transcript. 'PSO' appears in no listed source."
+    },
+    {
+      "claim": "Each pipelined stage adds a frame of input latency; reduce with Reflex-style just-in-time sampling,",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Reflex' appears nowhere in the NVIDIA page, whose two latency mentions are about queue-submission batching ('aggressive queue submission batching may result in additional latency penalty'). The archived blocked Unreal page describes the 'single frame behind' renderer, consistent with a frame offset per stage, but states nothing about input-latency accumulation."
+    },
+    {
+      "claim": "or by overlapping game and render work within a frame (jobs) instead of fixed stage threads.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The NVIDIA page endorses job-style parallelism ('Task graph architecture is a good option that allows sufficient parallelism in terms of draw submission while also respecting resource and command queue dependencies'), but neither it nor any other listed source discusses overlapping game and render work within a frame, or fixed stage threads."
+    },
+    {
+      "claim": "Shared mutable state between game and render threads leads to tearing/races: enforce ownership.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses game/render shared state, tearing or races; the GDC abstract's 'strategies for dealing with locks' is a topic name only, with no transcript."
+    },
+    {
+      "claim": "Too many tiny jobs add overhead; target jobs of ~50-200 us.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The number appears in no listed source and the GDC Vault page has no transcript. The nearest NVIDIA statement is 'Don’t record tiny command buffers that contain only a few small draw calls or small compute dispatches' - about command buffers, not jobs, and with no duration range."
+    },
+    {
+      "claim": "CPU timeline shows render work spread across cores with no long waits.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The NVIDIA page's closest tooling advice is GPU-side: 'Check for gaps in execution on GPU using Nsight Systems, GPUView, or NvAPI_GPU_ClientRegisterForUtilizationSampleUpdates' - not a CPU-timeline-across-cores check."
+    },
+    {
+      "claim": "Game and render threads both under the frame budget; no per-frame readback stalls.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses frame budgets or per-frame readback stalls."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement at clause level: the three-stages-across-frames sentence, the whole three-line Frame N+2/N+1/N diagram, the per-stage-data-copy clause and the Unreal Game/Render/RHI/GPU thread order; the whole extraction section (the extract-a-compact-render-representation clause with its transforms/material/visibility list and frame-packet ownership, the game-code-never-touches-render-data rule with FPrimitiveSceneProxy and ENQUEUE_RENDER_COMMAND, and the double/triple-buffer with linear frame allocators bullet); all three parallel-recording bullets (split-into-chunks recorded on a worker with its own allocator/pool, ID3D12CommandAllocator/VkCommandPool per thread per frame with submit-in-order, Vulkan secondary command buffers or D3D12 bundles for reuse, most-engines-record-primary-lists-in-parallel, submit-an-ordered-array, and visibility/culling jobs feeding sorted draw lists); all four avoid-sync-points bullets (no GPU readbacks, no Map without ring buffers, resource creation on loader threads, PSO/descriptor cache locks); both latency clauses (a frame of input latency per stage with Reflex, job overlap instead of fixed stage threads); both gotchas (shared-state tearing/races, ~50-200 us job size) and both verify-checklist items; excluding only the title, headings and frontmatter. docs.unrealengine.com returns 403 (Cloudflare challenge) to the web fetch tool, curl with browser/curl/Googlebot user agents and attest.py's urllib alike, so it is not in sources[] and the claims it covers are gated, its text having been read via the single Wayback snapshot (web.archive.org/web/20231001145047) as described in those claims' notes; the GDC Vault /play/ URL fetches 200 but is a video session landing page whose only content text is the abstract, so it confirms nothing.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted; the NVIDIA Vulkan Dos and Don'ts page confirms the parallel-recording core (build command buffers in parallel across threads/cores; call vkAllocateCommandBuffers/vkBeginCommandBuffer/vkEndCommandBuffer from the recording thread; L*T+N command pools, i.e. a pool per recording thread per buffered frame; secondary command buffers for reuse; parallelize image/buffer/pipeline creation and memory allocation). The fail is coverage, for three fixable reasons. (1) docs.unrealengine.com 403-blocks every fetcher used here (web fetch tool, curl with browser/curl/Googlebot user agents, attest.py's urllib) behind a Cloudflare challenge, so the Unreal thread-order and both submit-order claims are gated; the single Wayback snapshot (20231001145047) does state the Game Thread enqueueing commands for the Render Thread, the RHI Thread translating them, synchronization 'between the GameThread, RenderThread, RHI Thread, and the GPU', and unchanged GPU submission order - re-cite a fetchable mirror of that page or another host for those claims. (2) The GDC Vault /play/ URL is a transcript-less video landing page, so every Naughty-Dog-grounded claim (three-stage N+2/N+1/N pipeline, per-stage data copies, extraction/frame packets/render proxies, FPrimitiveSceneProxy/ENQUEUE_RENDER_COMMAND, double/triple-buffered packets with linear frame allocators, lock strategies, ~50-200 us job granularity) is unverifiable by text - add text sources that state them (published write-ups of the talk, engine documentation, or a GDC Vault transcript URL). (3) The Reflex/latency, no-GPU-readback, no-Map-without-ring-buffers, PSO/descriptor-lock-contention, visibility-as-parallel-jobs, tiny-jobs-overhead and CPU-timeline material appears in no listed source - add a NVIDIA Reflex/Latency page for just-in-time sampling, Vulkan/D3D12 or vendor guidance for readback/Map stall avoidance and ring buffers, and engine documentation for job sizing and the verify steps. Optionally soften 'most engines' to a recommendation, since the source recommends rather than reports the practice.",
+  "attestation_sha256": "be35b672eacbfee01080c162b7973a9abb17aa7d22ba7c03db3c38bd23a750e1"
+}
