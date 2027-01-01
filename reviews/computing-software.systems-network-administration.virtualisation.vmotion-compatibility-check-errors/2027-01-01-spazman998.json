@@ -1,0 +1,240 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.virtualisation.vmotion-compatibility-check-errors",
+    "version": "2",
+    "sha256": "008ae451f9feb6456347bfc328d6a679f935b28355a76ee2cbd38824518b3788"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management-8-0.html",
+      "fetched_at": "2027-01-01T01:33:42Z",
+      "http_status": 200,
+      "content_sha256": "117608c27b056e71d78da7e23f975477984643f3f7e9727b628c53477237de41"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "The migrate wizard's **Compatibility** panel runs checks before any data moves. Errors\nblock; warnings allow.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The only listed source is the book's landing/TOC page - an intro blurb plus chapter links - with nothing about the Migrate wizard, its Compatibility panel, or error/warning semantics; those statements live on the unlisted deep page 'vMotion Migration Compatibility Checks'."
+    },
+    {
+      "claim": "Same checks run for DRS, so a VM that fails here is also stuck for\nmaintenance mode.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page has no DRS or maintenance-mode text. The unlisted compatibility-checks deep page ties DRS only to wizard host recommendations ('examines the compatibility against the host recommendation from vSphere DRS'), not to the same checks running for DRS or maintenance mode."
+    },
+    {
+      "claim": "The target host does not support the virtual machine's current hardware requirements",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This error-message string appears in neither the listed landing page nor any deep migration page fetched; such message wording belongs to the vSphere Client and VMware KBs, not to this book."
+    },
+    {
+      "claim": "Different CPU generations, no EVC",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page is silent on CPU/EVC. Unlisted deep pages say EVC masks processor features so hosts 'present the feature set of an earlier generation of processors' - consistent with the cause, but not a listed source."
+    },
+    {
+      "claim": "Enable cluster EVC at the oldest baseline, or per-VM EVC; VM must power-cycle to drop features",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed-source text. Unlisted pages cover parts: enhanced-vmotion-compatibility.html sets the baseline to 'the host with the smallest feature set in the cluster' (the 'oldest baseline'); per-VM EVC and the power-cycle-to-drop-features rule sit on other unlisted EVC pages."
+    },
+    {
+      "claim": "Currently connected device 'CD/DVD drive 1' uses backing '...iso' which is not accessible",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Message string is in no listed source. The unlisted virtual-machine-conditions page documents the behaviour behind it (vMotion blocked for a CD backed by the physical CD drive or a client device) but not this wording."
+    },
+    {
+      "claim": "ISO on local datastore or client device",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. Unlisted VM-conditions page: 'you cannot migrate a virtual machine with a CD drive backed by the physical CD drive on the source host' and devices 'backed by a device on the client computer'."
+    },
+    {
+      "claim": "Disconnect CD or move ISO to shared datastore",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The unlisted VM-conditions page says 'Disconnect these devices before you migrate the virtual machine' for CD/client-device backing; the listed landing page says nothing about CD/DVD or ISO backing."
+    },
+    {
+      "claim": "Network interface 'Network adapter 1' uses network 'X', which is not accessible",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Message string absent from the listed source and from every deep page fetched; the unlisted networking-requirements page states the underlying label-matching rule, not this message."
+    },
+    {
+      "claim": "Port group missing on target",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. Unlisted vmotion-networking-requirements page: 'ensure that the network labels used for the virtual machine port groups are consistent across hosts' - the matching cause, but not a listed source."
+    },
+    {
+      "claim": "Create matching port group or use vDS",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Unlisted networking-requirements page: 'vCenter assigns virtual machines to port groups based on matching network labels' for standard switches; distributed-switch migration is in the networking docs. Landing page has nothing."
+    },
+    {
+      "claim": "Unable to access file ... on datastore",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Message string not in the listed source; datastore accessibility for vMotion is documented on the unlisted vmotion-shared-storage-requirements page and the migration overview ('storage that must be shared between the two hosts')."
+    },
+    {
+      "claim": "Datastore not mounted on target",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; the shared-storage requirement appears only on unlisted deep pages ('Each host must meet shared storage requirements for vSphere vMotion')."
+    },
+    {
+      "claim": "Mount datastore or use storage vMotion simultaneously",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Unlisted migration-with-vmotion pages: 'vSphere vMotion to another host and datastore is possible in vSphere environments without a shared storage'. The listed landing page says nothing about datastores or storage vMotion."
+    },
+    {
+      "claim": "vMotion is not enabled on the source/destination host",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not in the listed source. The unlisted migration-compatibility-checks page has the aligned statement: 'Another compatibility check is whether vMotion is enabled on the source and target hosts.'"
+    },
+    {
+      "claim": "Tag a vmk (or vMotion TCP/IP stack)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. Unlisted networking-requirements page: 'On each host, configure a VMkernel port group for vMotion' and, for cross-subnet routing, 'enable the vMotion TCP/IP stack on the host' - matching the fix."
+    },
+    {
+      "claim": "Virtual machine is configured to use a device that prevents the operation: PCI passthrough / USB",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Message string not in the listed source. The unlisted VM-conditions page covers vGPU and USB migration but has no PCI passthrough/DirectPath wording; nothing fetched covers this message."
+    },
+    {
+      "claim": "Remove or use Assignable Hardware/vGPU with supported vMotion",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. Unlisted deep pages: vGPU vMotion supported since vSphere 6.7U1, and USB devices 'must be enable[d] ... for vSphere vMotion'; 'Assignable Hardware' appears nowhere in the pages fetched."
+    },
+    {
+      "claim": "The virtual machine has a SCSI controller in bus sharing mode",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Message string not in the listed source, and SCSI bus sharing does not appear in this book's migration chapter; WSFC shared-disk rules live in the separate 'Setup for Windows Server Failover Clustering on VMware vSphere' book."
+    },
+    {
+      "claim": "Not movable live (except supported 7.0+ WSFC configs)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed-source coverage; the 7.0+ WSFC vMotion exception is documented in the separate WSFC book, not in the listed landing page or any migration-chapter page fetched."
+    },
+    {
+      "claim": "Target can't satisfy CPU/mem reservation",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; reservations are not discussed on the compatibility-checks page or any other deep page fetched."
+    },
+    {
+      "claim": "Lower reservation or pick another host",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed-source coverage; reservation-sizing guidance for migrations is not on any page fetched from this book."
+    },
+    {
+      "claim": "Target ESXi older than VM HW version",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent; hardware-version support limits are not discussed on any migration-chapter page fetched."
+    },
+    {
+      "claim": "Move to newer host or keep cluster homogeneous",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed-source coverage; the homogeneous-cluster advice is the skill's own guidance, not documented on the pages fetched."
+    },
+    {
+      "claim": "\"Network ... has no physical uplinks\" (internal-only vSwitch): migration succeeds but VM\n  loses connectivity.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Landing page silent. The unlisted networking-requirements page states the opposite default for standard switches: 'By default, you cannot use vMotion to migrate a virtual machine that is attached to a standard switch with no physical uplinks configured' (override via a vCenter advanced setting)."
+    },
+    {
+      "claim": "\"Fault Tolerance...\" / \"vSphere HA...\" informational.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "FT/HA warning text appears in neither the listed source nor any deep page fetched."
+    },
+    {
+      "claim": "grep -i vmotion /var/run/log/hostd.log | tail      # on source and target",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The hostd.log path and grep diagnostics are not in the listed source; ESXi log locations are documented in VMware KBs, not in this book's landing page."
+    },
+    {
+      "claim": "grep -i \"Migrate\" /var/log/vmware/vpxd/vpxd.log     # on vCenter",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The vpxd.log path is not in the listed source; vCenter log locations live in other documentation and KBs, not this landing page."
+    },
+    {
+      "claim": "Test vmk path: `vmkping -I vmk1 -S vmotion <dest-vmotion-ip>`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "vmkping and its -I/-S flags appear nowhere in the listed source or the migration-chapter pages fetched; vmkping usage is ESXi/KB documentation."
+    },
+    {
+      "claim": "Re-run Migrate → Compatibility shows \"Compatibility checks succeeded\"; put the host into\nmaintenance mode and confirm DRS evacuates every VM.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not in the listed source. The unlisted compatibility-checks page has the exact string: 'If the virtual machine is compatible, the panel displays the message Compatibility checks succeeded.'"
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom: both intro sentences, all nine rows of the error table (each message, cause and fix cell as its own claim, with sub-five-word message labels folded into their row's cause/fix claims), both warning bullets, both grep commands with their log paths, the vmkping command with its -I and -S flags, and the verify sentence - aiming to cover every command, flag, message string and number in the file.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but the single listed source - the 'vCenter Server and Host Management' book landing/TOC page, an intro blurb plus chapter links - supports none of the 30 claims. Replace it with the deep pages that carry the facts: https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/migrating-virtual-machines/migration-compatibility-checks.html (Compatibility panel, warnings vs errors, the 'Compatibility checks succeeded' message, the vMotion-enabled check), https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/migrating-virtual-machines/cpu-compatibility-and-evc.html and its Enhanced vMotion Compatibility child pages such as enhanced-vmotion-compatibility.html (EVC baseline = smallest/oldest host feature set; per-VM EVC and power-off-to-drop-features statements sit on sibling pages), https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/migrating-virtual-machines/migration-with-vmotion/virtual-machine-conditions-and-limitation-for-vmotion.html (CD/client-device backing, vGPU, USB), https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/migrating-virtual-machines/migration-with-vmotion/host-configuration-for-vmotion/vmotion-networking-requirements.html (VMkernel port group for vMotion, vMotion TCP/IP stack, matching network labels, no-uplink default) and https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/migrating-virtual-machines/migration-with-vmotion/host-configuration-for-vmotion/vmotion-shared-storage-requirements.html (datastore accessibility). Two further fixes: (1) the no-uplink warning bullet says 'migration succeeds but VM loses connectivity', while the networking-requirements page documents the opposite default (migration of no-uplink standard-switch VMs is blocked unless config.migrate.test.CompatibleNetworks.VMOnVirtualIntranet is false) - reword or source it; (2) the log-path greps, vmkping -I/-S, the 'hardware requirements' error string and the WSFC/reservation/hardware-version rows have no coverage anywhere in this book and need VMware KB or WSFC-book sources, or should be dropped.",
+  "attestation_sha256": "f32a0c2a1270e15dabf71c96732ca22be205c4777520ebf5144f50240d39ba67"
+}
