@@ -1,0 +1,132 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.crystal.signals-at-exit",
+    "version": "2",
+    "sha256": "3b92a7033394e31598ac126e7219193ca02c934c74cef667f4ec7259f8113424"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://crystal-lang.org/reference/",
+      "fetched_at": "2027-01-01T09:11:00Z",
+      "http_status": 200,
+      "content_sha256": "762d58fe80b1d474b2983089610c2e05154efa4c1378e673f94c1a3e7e4879aa"
+    },
+    {
+      "url": "https://crystal-lang.org/api/",
+      "fetched_at": "2027-01-01T09:11:00Z",
+      "http_status": 200,
+      "content_sha256": "6b9024ea7716a4ca032a97c4b23e2a60f9c127822c5eb0096eb3cb5ba505bde0"
+    },
+    {
+      "url": "https://github.com/crystal-lang/shards",
+      "fetched_at": "2027-01-01T09:11:00Z",
+      "http_status": 200,
+      "content_sha256": "820393ef03652ae4e11d64b12f9db3a94f429b684e2086f087108977e998dd68"
+    },
+    {
+      "url": "https://crystal-lang.org/docs/",
+      "fetched_at": "2027-01-01T09:11:00Z",
+      "http_status": 200,
+      "content_sha256": "8e316137ef414ec50295068a06734856cd36221cf696df87642ee4247e8c2634"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Signal::INT.trap { server.close; exit }\nSignal::TERM.trap { server.close }",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed root documents Signal#trap; the fact lives on the unlisted deep page https://crystal-lang.org/api/1.22.3/Signal.html, whose overview example is 'Signal::INT.trap do puts \"Gotcha!\" end' followed by 'Signal::INT.reset', plus '#trap (&handler : Signal -> ) : Nil Sets the handler for this signal to the passed function'."
+    },
+    {
+      "claim": "at_exit { |status, ex| flush_logs }",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers it; the handler arguments are documented on the unlisted page https://crystal-lang.org/api/1.22.3/toplevel.html: 'The exit status code that will be returned by this program is passed to the block as its first argument. In case of any unhandled exception, it is passed as the second argument to the block'."
+    },
+    {
+      "claim": "Handlers run in a fiber (not in the raw signal context), so normal Crystal code is fine in them.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "In substance correct per the unlisted Signal.html ('Signals are dispatched to the event loop and later processed in a dedicated fiber'; 'The handler will run in a signal-safe fiber throughout the event loop; there is no limit to what functions can be called, unlike raw signals that run on the sigaltstack'), but the listed roots carry none of this."
+    },
+    {
+      "claim": "`exit(code)` runs `at_exit` handlers; `exit!`/`Process.exit` variants skip them (confirm);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "In substance the unlisted toplevel.html documents 'Registered at_exit procs are executed' for exit and 'Process.exit does not trigger at_exit handlers'; note that exit! has zero occurrences anywhere in the 1.22.3 API (the immediate variant is now Process.exit), so the exit! name itself looks stale, matching the skill's own '(confirm)' hedge."
+    },
+    {
+      "claim": "`abort(\"msg\", 1)` prints to stderr and exits.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "In substance the unlisted toplevel.html documents 'abort (message = nil , status = 1) : NoReturn ... Terminates execution immediately, printing message to STDERR and then calling exit(status)', which matches the skill including the explicit status argument 1."
+    },
+    {
+      "claim": "- Reset: `Signal::INT.reset`, ignore: `Signal::PIPE.ignore`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "In substance the unlisted Signal.html documents '#reset : Nil Resets the handler for this signal to the OS default' and '#ignore : Nil Clears the handler for this signal and prevents the OS default action'; the listed roots contain neither method."
+    },
+    {
+      "claim": "Pattern: main waits on a `Channel(Nil)` closed by the signal handler; workers drain then exit.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "A pattern of the skill's own design; no listed source (and no Crystal deep page) documents a Channel(Nil) closed by the signal handler with workers draining - the listed roots never mention Channel in a signal context at all."
+    },
+    {
+      "claim": "Containers send SIGTERM; make it the shutdown path.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions containers, Kubernetes or SIGTERM: reference/ is the book's table of contents, api/ is a type index, the shards page is the package-manager README, and docs/ is a redirect stub."
+    },
+    {
+      "claim": "SIGKILL and SIGSTOP cannot be trapped.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated by any listed source; even the deep Signal.html only lists 'KILL = 9' and 'STOP = 19' as enum members without saying they cannot be trapped - that is POSIX behaviour needing a source such as signal(7)."
+    },
+    {
+      "claim": "Windows supports a smaller signal set.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Closest text is the unlisted Signal.html Portability section: 'The set of available signals is platform-dependent ... The methods #trap , #reset , and #ignore may not be implemented at all on non-POSIX systems' - directionally consistent but not the skill's wording."
+    },
+    {
+      "claim": "`at_exit` handlers run in reverse registration order.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "In substance the unlisted toplevel.html states 'If multiple handlers are registered, they are executed in reverse order of registration' - exactly this gotcha, but on a deep page rather than any listed source."
+    },
+    {
+      "claim": "Verify: send `kill -TERM` and see the cleanup message.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The kill -TERM self-check is a shell command no Crystal page documents, listed or deep; it is the skill's own verification recipe, unverifiable from these sources."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the file top to bottom and taking verbatim every concrete fact - the three code lines (both Signal traps and the at_exit block with its status and exception parameters), every instruction and gotcha bullet, and the kill -TERM verify command - so every command, method and behaviour appears exactly once (the title and 'Goal: stop cleanly.' line state no facts); all four listed sources were fetched and read in full - crystal-lang.org/reference/ and /api/ redirect to the book and type-index landing pages, /docs/ is a 485-byte redirect stub to /reference/, and github.com/crystal-lang/shards is the package-manager README - and none of them mentions signals, at_exit, exit, trap or abort, so every concrete claim is unverifiable and the verdict is fail, with the deep pages that do carry the facts (api/1.22.3/Signal.html, toplevel.html, Process.html) named in the notes and suggested_edits.",
+  "verdict": "fail",
+  "suggested_edits": "Replace the four root sources with the deep pages that actually carry these facts: https://crystal-lang.org/api/1.22.3/Signal.html (trap, reset, ignore, dedicated fiber, Portability/Windows), https://crystal-lang.org/api/1.22.3/toplevel.html (at_exit signature and reverse registration order, exit running at_exit procs, abort printing to STDERR then calling exit) and https://crystal-lang.org/api/1.22.3/Process.html (Process.exit terminates immediately and does not trigger at_exit handlers; Process.on_terminate is the preferred portable termination handler that also works on Windows). Also: exit! no longer appears anywhere in the 1.22.3 API (the skip-at_exit variant is now Process.exit), so drop or re-verify that name as the skill's own '(confirm)' hedge suggests; 'SIGKILL and SIGSTOP cannot be trapped' needs a non-Crystal source such as POSIX signal(7); and 'Windows supports a smaller signal set' should be aligned with the documented Portability wording (only ABRT, FPE, ILL, INT, SEGV and TERM are guaranteed on all platforms, and #trap/#reset/#ignore may not be implemented at all on non-POSIX systems).",
+  "attestation_sha256": "0ac27239e2ca64b7553ed78f43867aee3ce507af15bc2bb76e7d26b368ec8f1f"
+}
