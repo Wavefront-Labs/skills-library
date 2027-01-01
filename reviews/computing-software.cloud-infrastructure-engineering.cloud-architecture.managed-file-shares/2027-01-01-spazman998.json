@@ -1,0 +1,167 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cloud-infrastructure-engineering.cloud-architecture.managed-file-shares",
+    "version": "2",
+    "sha256": "53083d3061f972cadbe5ce9f44db625686a35e03e1b218b5c120565f8f4dd1e8"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html",
+      "fetched_at": "2027-01-01T01:05:00Z",
+      "http_status": 200,
+      "content_sha256": "28b460bcbb428f1d805f1a9f4bb24e34239f6a2cd452140cbfdfe34eeb0211ec"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/fsx/",
+      "fetched_at": "2027-01-01T01:05:00Z",
+      "http_status": 200,
+      "content_sha256": "d05bc38c97f4cb92d3b03db448eaf79d9d1b326b3389edf16267f3f98e63b960"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage/files/storage-files-planning",
+      "fetched_at": "2027-01-01T01:05:00Z",
+      "http_status": 200,
+      "content_sha256": "fe940f26a91304ad916b1880b14f62b13ab0747fb52e4fa54df4c88f500156a4"
+    },
+    {
+      "url": "https://cloud.google.com/filestore/docs/service-tiers",
+      "fetched_at": "2027-01-01T01:05:00Z",
+      "http_status": 200,
+      "content_sha256": "58a8b4a649cea385f572753ebfcf5fdc015cf2ec758eeef9b16822f22935b17a"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Linux NFS (EFS, Azure Files NFS, Azure NetApp Files, Filestore,\n   FSx for OpenZFS/ONTAP)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "EFS, Azure Files and Filestore are NFS services per their cited pages ('Amazon EFS supports the Network File System version 4 (NFSv4.1 and NFSv4.0) protocol'; 'SMB (Windows/Linux/macOS) or NFS (Linux only)?'; the Filestore tier table lists 'NFSv3, NFSv4.1'), but Azure NetApp Files appears in no listed source and the FSx landing page names OpenZFS/ONTAP without stating any protocol."
+    },
+    {
+      "claim": "Windows SMB with AD (FSx for Windows File Server, Azure Files SMB,\n   FSx for ONTAP, Azure NetApp Files dual-protocol).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Azure Files SMB with AD is confirmed by the planning page ('You can domain join Azure storage accounts to a customer-owned Active Directory Domain Services'), but no listed source states SMB or AD support for FSx for Windows File Server or FSx for ONTAP - the FSx URL is a TOC landing page - and Azure NetApp Files dual-protocol appears nowhere."
+    },
+    {
+      "claim": "small-file metadata-heavy (home dirs, CMS) vs large sequential\n   (media, HPC)",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html",
+      "evidence_quote": "The General Purpose performance mode is ideal for latency-sensitive applications, like web-serving environments, content-management systems, home directories, and general file serving.",
+      "note": "Confirms the home-directories/CMS half - the EFS overview's General Purpose mode is ideal for 'latency-sensitive applications ... content-management systems, home directories'; no listed source uses 'small-file', 'metadata-heavy', or describes a large-sequential (media, HPC) profile."
+    },
+    {
+      "claim": "HPC scratch needs parallel file systems (FSx for Lustre, Azure Managed Lustre,\n   Google Managed Lustre/Parallelstore).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The FSx landing page lists 'four widely-used file systems: Lustre, NetApp ONTAP, OpenZFS, and Windows File Server' but assigns no HPC/scratch/parallel role; Azure Managed Lustre and Google Managed Lustre/Parallelstore appear in no listed source (Filestore mentions HPC only as 'Optimized for high performance computing (HPC) and localized workloads')."
+    },
+    {
+      "claim": "EFS elastic throughput vs provisioned",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The elastic half is on the page ('The Elastic throughput mode is designed to automatically scale throughput performance up or down'), but 'provisioned' appears nowhere in the EFS overview - the provisioned throughput mode is documented on EFS throughput-modes pages, not a listed source."
+    },
+    {
+      "claim": "Azure Files premium (provisioned)\n   vs standard (pay per transaction)",
+      "verdict": "contradicted",
+      "source_url": "https://learn.microsoft.com/azure/storage/files/storage-files-planning",
+      "evidence_quote": "HDD file shares are available with the provisioned v2 and pay-as-you-go billing models",
+      "note": "The premium half is confirmed ('SSD (premium)' shares 'are available in the provisioned v2 and provisioned v1 billing models'), but the page maps standard to HDD with 'the provisioned v2 and pay-as-you-go billing models' and recommends provisioned v2 for new deployments; 'pay per transaction' appears nowhere on the page."
+    },
+    {
+      "claim": "Filestore tiers by capacity/performance",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/filestore/docs/service-tiers",
+      "evidence_quote": "Each tier offers different capacity options and performance levels to fit different use cases",
+      "note": "The tier comparison table backs this with per-tier 'Provisionable capacity' and 'Performance' columns (e.g. '100 GiB to 10,239 GiB', 'Configurable')."
+    },
+    {
+      "claim": "Check per-share\n   IOPS and throughput limits against peak.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verification advice; the Filestore page gives per-tier capacity and IOPS figures ('100 GiB to 10,239 GiB', 'IOPS increment' 100/1,000), but no listed source frames per-share IOPS/throughput limits to check against peak for the other products."
+    },
+    {
+      "claim": "SMB with AD DS/Entra Kerberos",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/azure/storage/files/storage-files-planning",
+      "evidence_quote": "Microsoft Entra Kerberos allows you to use Microsoft Entra ID to authenticate hybrid or cloud-only identities",
+      "note": "Confirms Azure Files SMB identity; the page also covers 'On-premises Active Directory Domain Services (AD DS)' domain joining ('AD-based authentication uses the Kerberos authentication protocol'). AD support for FSx for Windows File Server is not stated by any listed source."
+    },
+    {
+      "claim": "NFS with POSIX IDs or Kerberos where supported",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html",
+      "evidence_quote": "Amazon EFS also supports controlling access to your file systems through Portable Operating System Interface (POSIX) permissions.",
+      "note": "Confirms the POSIX half for EFS; no listed source shows Kerberos for NFS (the Azure protocol table gives NFS 'Host-based authentication'), so the skill's 'where supported' hedge is stated by no source."
+    },
+    {
+      "claim": "access points for per-app root directories (EFS access points)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'access point' appears in none of the four fetched pages; EFS access points are documented on dedicated EFS pages that are not listed sources."
+    },
+    {
+      "claim": "snapshots, AWS Backup/Azure Backup, cross-region replication options.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Azure's members are confirmed ('Back up your Azure file shares by using share snapshots' ... 'You can also use Azure Backup') and the Filestore tier table lists 'Backups, snapshots, and replication', but AWS Backup and EFS cross-region replication are stated by no listed source - the whatisefs page mentions neither."
+    },
+    {
+      "claim": "per GB-month by tier, lifecycle to infrequent-access tiers (EFS IA/Archive),\n   throughput charges.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source gives per-GB-month pricing (Filestore defers: 'For detailed information about pricing for each service tier, see the Pricing page'), and EFS lifecycle management to IA/Archive tiers is not on the whatisefs overview - it is documented on EFS storage-classes/lifecycle pages."
+    },
+    {
+      "claim": "File shares used as a database store or for lock-heavy apps (SQLite) perform badly and corrupt.",
+      "verdict": "contradicted",
+      "source_url": "https://learn.microsoft.com/azure/storage/files/storage-files-planning",
+      "evidence_quote": "SSD file shares are suitable for a wide variety of workloads, like databases, website hosting, and development environments",
+      "note": "The Azure planning page itself lists databases among workloads suitable for (SSD/premium) file shares, which conflicts with the blanket gotcha; no listed source warns about SQLite or lock-heavy corruption - scope the claim to lock-heavy apps and cite a source that states it."
+    },
+    {
+      "claim": "Latency to shares across zones or regions hurts metadata-heavy workloads.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses access latency across zones or regions; the closest statements are Azure's tier guidance ('If your workload requires single-digit latency ... SSD file shares are probably the best fit') and its availability-zone redundancy descriptions, neither of which states a cross-zone penalty."
+    },
+    {
+      "claim": "Peak IOPS/throughput within the share limits with headroom.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verification checklist action, not a documented behaviour; the Filestore page documents tier capacity and IOPS ranges but no listed source states share-limit headroom guidance."
+    },
+    {
+      "claim": "Backups and restore of a single file tested.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Checklist action; the underlying capability is documented ('You can perform both item-level and share-level restores in the Azure portal using Azure Backup'; Filestore has 'Restore a file from a snapshot'), but 'tested' is a reviewer action, not a source claim."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every product-capability, setting and behavioural assertion: both step-1 protocol enumerations (the Linux NFS list and the Windows SMB with AD list), both step-2 performance profiles plus the HPC parallel-file-system sentence, all three step-3 throughput and tier comparisons (EFS elastic vs provisioned, Azure Files premium vs standard, Filestore tiers) plus the per-share IOPS/throughput check, all three step-4 identity mechanisms, the step-5 data-protection list, the entire step-6 cost line, both gotchas and both verify bullets; the file contains no commands, flags or literal numbers. All four listed URLs were fetched and read in full before verdicts were set.",
+  "verdict": "fail",
+  "attestation_sha256": "84a5ef548e5db8fdbba63c826b85200ae3a6d486ca936b27aaac0cd304eeafcc",
+  "suggested_edits": "Two claims are contradicted and the AWS side is thinly sourced. (1) Reword the gotcha 'File shares used as a database store ... perform badly and corrupt' - the cited Azure page itself says SSD file shares are 'suitable for a wide variety of workloads, like databases'; scope the warning to lock-heavy apps such as SQLite and cite a source that states the locking/corruption risk. (2) Update 'Azure Files premium (provisioned) vs standard (pay per transaction)' - premium SSD shares are indeed provisioned, but the page says HDD/standard shares are 'available with the provisioned v2 and pay-as-you-go billing models' with provisioned v2 recommended for new deployments, and 'pay per transaction' appears nowhere. (3) Replace https://docs.aws.amazon.com/fsx/ - a TOC landing page that only names the four file systems - with per-product pages that state protocols and identity: FSx for Windows File Server (SMB, Active Directory), FSx for NetApp ONTAP (NFS and SMB), FSx for OpenZFS (NFS) and FSx for Lustre (HPC/scratch). (4) Add EFS pages covering the EFS-specific claims the whatisefs overview lacks: throughput modes (elastic vs provisioned), lifecycle management and IA/Archive storage classes, access points, AWS Backup and cross-region replication. (5) Add sources for Azure NetApp Files (dual-protocol NFS/SMB), Azure Managed Lustre and Google Managed Lustre/Parallelstore - none appears in a listed source. The Azure Files planning page and the Filestore service-tiers page already verify the Azure protocol/identity/snapshot-backup and the Filestore tier/NFS/backup-snapshot-replication claims as-is."
+}
