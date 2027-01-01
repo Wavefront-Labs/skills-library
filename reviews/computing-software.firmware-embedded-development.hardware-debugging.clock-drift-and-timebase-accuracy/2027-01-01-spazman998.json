@@ -1,0 +1,225 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.firmware-embedded-development.hardware-debugging.clock-drift-and-timebase-accuracy",
+    "version": "2",
+    "sha256": "cd35fa5a8d70aa4466c1039dca7cd4a7614932a04baa269c120e42b22f1ceb7f"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://www.st.com/resource/en/application_note/an2867-guidelines-for-oscillator-design-on-stm8afals-and-stm32-mcusmpus-stmicroelectronics.pdf",
+      "fetched_at": "2027-01-01T11:38:00Z",
+      "http_status": 200,
+      "content_sha256": "cc868fd2b301d422bb4f58c11c8d9f7214037ae4414a2da56ab9c55f78b5d578"
+    },
+    {
+      "url": "https://www.st.com/resource/en/application_note/an4759-using-the-hardware-realtime-clock-rtc-and-the-tamper-management-unit-tamp-with-stm32-microcontrollers-stmicroelectronics.pdf",
+      "fetched_at": "2027-01-01T11:38:00Z",
+      "http_status": 200,
+      "content_sha256": "25e49aeb1256df4ce09c5dac8da22a1fcc58d4c28a51aa61e5e9e09cd7cda2f1"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "1 ppm = 86.4 ms/day = 2.6 s/month",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4759 gives a consistent monthly figure - 'the total uncertainty per month is 20 ms x 1x 30 = 0.6 s, which is much less than the uncertainty of a typical quartz (53 s/month for ±20 ppm quartz)' (53/20 ≈ 2.65 s per ppm-month) - but states neither '86.4 ms/day' nor the conversion as written, and PDF text cannot be matched by attest.py's refetch."
+    },
+    {
+      "claim": "32.768 kHz tuning-fork crystal | +/-20 ppm at 25 C, plus parabolic loss -0.034 ppm/C^2 (at -20 C: about -70 ppm)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4759 Figure 8 covers the parabola with different numbers: acc = K × (T − T0)², 'To = 25 °C ± 5 °C and K = –0.032 ppm/°C2. Note: The K variable is crystal-dependent'; at -20 °C its K gives ≈ -65 ppm, not 'about -70 ppm'. The ±20 ppm magnitude matches AN4759's 'typical quartz' (53 s/month) but 'at 25 C' and -0.034 appear in no listed source."
+    },
+    {
+      "claim": "HSE MHz crystal | +/-10-30 ppm",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN2867 treats crystal accuracy as external - 'PPMcrystal is the crystal PPM accuracy specified in the datasheet' - and its resonator Tables 6/7 list frequency range, ESR, C0 and CL only, so no listed source states a ±10-30 ppm HSE crystal tolerance."
+    },
+    {
+      "claim": "| TCXO | +/-0.5-2 ppm |",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither ST PDF mentions TCXO anywhere, and the third listed source is dead (403 to urllib, 404 error page to every other fetcher), so the ±0.5-2 ppm figure could not be checked."
+    },
+    {
+      "claim": "Internal RC (HSI, LSI) | +/-1-5% (10 000-50 000 ppm), LSI worse",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither PDF states HSI or LSI accuracy (AN4759 uses LSI only in prescaler tables; AN2867 never covers internal RC oscillators); those figures live in STM32 datasheets, which are not listed sources."
+    },
+    {
+      "claim": "UART tolerates ~2-3% total mismatch, so HSI is often fine for UART; it is never fine for a clock",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses UART tolerance; the apparent 'UART' hits in both PDF texts are the substring inside 'quartz'."
+    },
+    {
+      "claim": "for USB (needs 0.25%; use HSE or HSI48 with CRS sync)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither PDF mentions USB, HSI48 or CRS; the USB 0.25% clock tolerance figure appears in no listed source."
+    },
+    {
+      "claim": "Output the clock on MCO or an RTC calibration pin (STM32 RTC_OUT 512 Hz / 1 Hz)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4759 feature tables list 'RTC outputs ... CALIB 512 Hz ... 1 Hz' for every family and 'The calibration result can be checked by using the calibration output 512 Hz or 1 Hz for the RTC_CALIB signal'; the pin is named RTC_OUT/RTC_OUT1(2) in its pin tables. MCO is mentioned by no listed source."
+    },
+    {
+      "claim": "1 Hz over 100 s gives 10 ppm",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Stated by no listed source and dubious as a count: a 100 s gate on a 1 Hz output gives ±1 count in ~100 counts ≈ 1% (10 000 ppm); 10 ppm needs ~10^5 counts (~200 s at 512 Hz, ~28 h at 1 Hz) or edge-phase comparison vs a GPS-PPS reference (10 ppm over 100 s = 1 ms drift)."
+    },
+    {
+      "claim": "use a gated count over longer windows or the 512 Hz output for faster readings",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4759 says the calibration result 'can be checked by using the calibration output 512 Hz or 1 Hz for the RTC_CALIB signal' but never states the gated-count, longer-window or reading-speed rule."
+    },
+    {
+      "claim": "and measure with\n  a frequency counter or scope with a GPS-disciplined reference",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions frequency counters, scopes or GPS-disciplined references; AN4759 instead checks calibration via the RTC_CALIB output or an input external 1 Hz reference."
+    },
+    {
+      "claim": "count LSE ticks against a timer clocked by a known-good HSE/TCXO",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This firmware-comparison method is described by no listed source; AN4759's methodology is to measure the RTC_CALIB output or feed 'an external 1 Hz reference'."
+    },
+    {
+      "claim": "timestamps from NTP/GPS PPS over hours",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "NTP and GPS appear in neither PDF; AN4759's synchronization section computes the offset against an unspecified 'remote clock' only."
+    },
+    {
+      "claim": "wrong load caps shift frequency by tens of ppm",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Supported by unquotable AN2867 §3.7/Step 5: a worked example with 'a crystal with a pullability of 45 PPM/pF' where ±5% tolerance on two 7 pF load caps shifts CL by ±0.175 pF, and PPMBudget = PPMcrystal + Pullability x Deviation(CL); a ~1 pF CL error at 45 PPM/pF is ~45 ppm, i.e. tens of ppm."
+    },
+    {
+      "claim": "LSE drive level too low = startup failures; too high = ageing/overdrive",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN2867: low gain fails start ('If gain margin > 5, a suitable crystal has been found. If not, then this crystal does not work'); overdrive harms ('An excessive oscillator transconductance ... can saturate the oscillation loop, and cause a startup failure'; gm=25 µA/V 'must be used only with 12.5 pF crystals' else jitter); current must not exceed IQmax; overdrive-ageing link not explicit."
+    },
+    {
+      "claim": "`RTC_CALR` CALP/CALM adds/removes up to 511 pulses per 32 s",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4759: 'The number of masked or added pulses is defined using CALP and CALM[8:0] in RTC_CALR register', 'the calibration window duration is 32 seconds', but the combined offset is 'an offset ranging from -511 to +512 pulses can be added for 32 s (calibration window)' - CALM masks up to 511, CALP adds 512, so 'adds ... up to 511' understates the add side."
+    },
+    {
+      "claim": "~0.954 ppm steps, range -487.1 to +488.5 ppm",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Matches unquotable AN4759 exactly: 'The RTC clock can be calibrated with a resolution of about 0.954 ppm with a range from -487.1 ppm to +488.5 ppm.'"
+    },
+    {
+      "claim": "Store the per-unit value from production\n  test in flash",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Production-test/flash-storage practice stated by no listed source."
+    },
+    {
+      "claim": "HSI trim bits (`HSITRIM`), AVR `OSCCAL`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "HSITRIM is documented in STM32 reference manuals and OSCCAL in AVR datasheets; neither term appears in either PDF, and the dead Microchip source could not be checked."
+    },
+    {
+      "claim": "calibrate against a reference (LSE,\n  UART break timing, USB SOF via CRS)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The reference sources named here (LSE, UART break timing, USB SOF via CRS) are stated by no listed source; AN4759 only offers the RTC_CALIB output or 'an external 1 Hz reference'."
+    },
+    {
+      "claim": "use the on-chip temperature sensor and the crystal's parabola to\n  adjust calibration periodically",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4759 gives the parabola (Figure 8: 'To = 25 °C ± 5 °C and K = –0.032 ppm/°C2', crystal-dependent) and states 'A smooth calibration can be performed on-the-fly, changed when the temperature changes or if other factors are detected', but never mentions the on-chip temperature sensor."
+    },
+    {
+      "claim": "compute offset vs NTP/GNSS and slew (adjust calibration)\n  rather than step, to keep timestamps monotonic",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "AN4759 synchronization computes the offset vs a 'remote clock' and removes it via the RTC shift register (a calendar step), while smooth calibration adjusts frequency; the slew-vs-step/monotonic rule and NTP/GNSS are stated by no listed source."
+    },
+    {
+      "claim": "(`period - 1` mistakes, reload in software) add a\n  cumulative error; use auto-reload hardware and absolute deadlines",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Generic timer-reload advice stated by no listed source."
+    },
+    {
+      "claim": "Low-power modes that switch the RTOS tick from HSE to LSI change the tick accuracy",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither PDF mentions RTOS tick sources or low-power clock switching; AN4759's LSI rows are prescaler configurations only."
+    },
+    {
+      "claim": "32-bit millisecond counters wrap after 49.7 days; always compare with unsigned differences",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The arithmetic is correct (2^32 ms ≈ 49.71 days) but no listed source states the wrap figure or the unsigned-comparison rule."
+    },
+    {
+      "claim": "Measured drift per unit after calibration within spec across temperature range",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill-authored verify step stated by no listed source."
+    },
+    {
+      "claim": "7-day soak against NTP shows expected seconds of error",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Skill-authored verify step stated by no listed source."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and extracting every concrete statement - the ppm conversion, all four accuracy-table rows (tuning-fork +/-20 ppm with parabolic loss and the -70 ppm at -20 C figure, HSE +/-10-30 ppm, TCXO +/-0.5-2 ppm, internal RC +/-1-5%), the UART ~2-3% and USB 0.25% tolerances, the MCO/RTC_OUT measurement paths with the 10 ppm/100 s resolution figure, gated-count advice and GPS-disciplined reference, the two firmware-comparison methods, all five correcting bullets (load caps, RTC_CALR 511 pulses / 0.954 ppm steps / -487.1 to +488.5 ppm range, HSITRIM/OSCCAL trimming, temperature compensation, NTP/GNSS slewing), all three firmware traps and both verify items - so every command, flag, number and behavioural rule in the file is claimed; both listed ST PDFs were fetched and read (HTTP 200, full text extracted) but attest.py matches evidence quotes against raw PDF bytes where Flate-compressed text never appears, and the third listed source (Microchip AN1200) is dead - 403 to urllib with every user agent and a 404 error page to every other fetcher, and AN1200 is not even a Microchip application-note number (it belongs to Semtech's LoRa series) - so it is left out of sources because its fetch raises and would fail --refetch, leaving 8 claims gated and 19 unverifiable with nothing confirmable.",
+  "verdict": "fail",
+  "suggested_edits": "Both ST PDFs download fine (HTTP 200) but attest.py can never match quotes in Flate-compressed PDF bytes, and the third source is dead: microchip.com/en-us/application-notes/an1200 returns 403 to urllib (wavefront-attest/1 and every other user agent) and redirects to Microchip's 404 error page, and AN1200 is not a Microchip number (it is Semtech's LoRa app-note series), so remove or replace it. Re-source with fetchable HTML pages: a 32.768 kHz crystal datasheet page for the +/-20 ppm tolerance and the parabolic coefficient, an HTML STM32 RTC page for the smooth-calibration claims, a UART tolerance reference for the ~2-3% figure, and an AVR page for OSCCAL. Reading the PDFs found the ST numbers accurate except two fixes: (1) 'adds/removes up to 511 pulses' - AN4759 says the combined CALP/CALM offset ranges from -511 to +512 pulses per 32 s window (CALM masks up to 511, CALP adds 512; the -487.1/+488.5 ppm endpoints match those pulse counts), so the add side is 512; (2) '1 Hz over 100 s gives 10 ppm resolution' is wrong as a frequency count: 100 s on a 1 Hz output gives +/-1 count in ~100 counts (~1%, 10 000 ppm), and 10 ppm needs ~10^5 counts (about 200 s on the 512 Hz CALIB output, ~28 h at 1 Hz) or edge-phase comparison against a GPS-PPS reference (10 ppm over 100 s = 1 ms of drift). Minor: AN4759's example parabola uses K = -0.032 ppm/C^2 with T0 = 25 C +/- 5 C and warns K is crystal-dependent, so attribute -0.034 to a crystal datasheet; AN4759 also allows 8 or 16 s calibration windows via CALW8/CALW16, and the MCO, HSITRIM, CRS, UART-tolerance and USB 0.25% claims need non-ST sources.",
+  "attestation_sha256": "5547e28a7502b4cb4a659fa36274a1af879bb57f1bb9f1b5261c1350095050c8"
+}
