@@ -1,0 +1,176 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.security-operations.soar-credential-management",
+    "version": 2,
+    "sha256": "3b0001f771850010dd80a019b4250eaef91ee5dbd4bbc267f8ea7f812d4aebc0"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://developer.hashicorp.com/vault/docs",
+      "fetched_at": "2027-01-01T06:24:09Z",
+      "http_status": 200,
+      "content_sha256": "a0e368e37c6c7ed0e9d8a7f35b00f479785fc2beb2251ad3a36a076612414751"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+      "fetched_at": "2027-01-01T06:24:09Z",
+      "http_status": 200,
+      "content_sha256": "7d746fd37bb73b0e911097ffb3da69ccaba9f3c0fa7b8f03fa6f0d47dbc16799"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "SOAR platforms hold keys to disable users, isolate hosts and block traffic everywhere. Compromise\nof the SOAR = compromise of your defences.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed Splunk source is unreachable: 403 to attest.py's urllib, 307 to the help.splunk.com portal for browser user agents, and no Wayback capture of Admin/Assets exists (there is no such page in the archived SOAR Admin tree). The real archived page, Admin/AppsAssets, says an asset is 'configured with the information required to communicate with the third-party product or service, such as IP address, automation service account, username, and password' - consistent with the premise; the disable/isolate/block action set and the compromise framing are stated nowhere."
+    },
+    {
+      "claim": "One identity per integration**, per environment. Never share an admin account across assets.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Blocked Splunk source. The archived Admin/AppsAssets page shows per-asset credentials - its vSphere example lists a separate user and password per asset, and 'Most assets require authentication information' - but it states no one-identity-per-integration rule and no ban on sharing an admin account across assets."
+    },
+    {
+      "claim": "Least privilege per action**: separate read (enrichment) credentials from write (response)\n  credentials",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetchable source separates read and write credentials: the Entra overview covers managed-identity types and RBAC authorization, not Graph permission splits, and the archived SOAR asset pages show one credential set per asset, not enrichment-vs-response separation."
+    },
+    {
+      "claim": "Entra app with `User.Read.All` for enrichment, another with\n  `User.EnableDisableAccount.All` for response, gated by approval.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither permission name appears in any listed source; the Entra managed-identities overview documents identity types, not Microsoft Graph application permissions. Re-source from the Graph permissions reference."
+    },
+    {
+      "claim": "Prefer workload identities without static secrets:",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+      "evidence_quote": "Applications can use managed identities to obtain Microsoft Entra tokens without having to manage any credentials.",
+      "note": "The page also endorses credential-free workload identities: 'Whenever an Entra ID app is required, this is the recommended way to be credential-free', and defines Entra workload identities as 'applications, service principals, and managed identities'. 'Prefer' is the skill's framing of that endorsement."
+    },
+    {
+      "claim": "Azure managed identity for Logic Apps,",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+      "evidence_quote": "When using a user-assigned managed identity, you assign the managed identity to the \"source\" Azure Resource, such as a Virtual Machine, Azure Logic App or an Azure Web App.",
+      "note": "The page also says a managed identity 'can be assigned to an Azure compute resource ... or any App hosting platform supported by Azure'; 'Azure Logic App' appears among the source resources a user-assigned managed identity is assigned to."
+    },
+    {
+      "claim": "AWS IAM roles for Lambda/SOAR on EC2, OIDC federation.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers AWS: the Entra page covers only Entra workload identity federation (FIC) for Entra ID apps, and the Vault docs landing page mentions 'OIDC workflows, and workload identity federation (WIF)' only as Vault auth features. Neither states IAM roles for Lambda or EC2-hosted workloads."
+    },
+    {
+      "claim": "Scope destructive permissions narrowly: AD delegation to disable users only in user OUs (not\n  admin OUs)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers Active Directory OU delegation; the Entra page's closest text is authorizing managed identities via RBAC to target services, and the archived SOAR pages do not discuss AD delegation."
+    },
+    {
+      "claim": "EDR API key with isolate only.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers EDR API keys or isolate-only scoping."
+    },
+    {
+      "claim": "Use the platform's encrypted credential store, or fetch from an external vault at runtime",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Blocked Splunk source. Archived Admin/AppsAssets: assets hold 'IP address, automation service account, username, and password' and 'Most assets require authentication information'; encryption is documented only for environment-variable values ('Click Secret to encrypt the value so that it is not displayed in the web interface'). Archived Admin/PasswordVaultCloud: 'you can configure to retrieve credentials from these vaults and use them with in assets'."
+    },
+    {
+      "claim": "(HashiCorp Vault, CyberArk, Azure Key Vault integrations) with short TTL secrets.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Blocked Splunk source. The archived Admin/PasswordVaultCloud page lists SOAR's supported vaults as 'CyberArk Vault Privileged Access Manager, Hashicorp Vault, Thycotic Secret Server' - Azure Key Vault is not among them, so that part looks wrong. 'Short TTL' appears in no source; the Vault docs landing page names no TTLs, leases or dynamic secrets, only 'generate credentials on demand'."
+    },
+    {
+      "claim": "No secrets in playbook code, comments or exported content.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers playbook code hygiene; the archived SOAR asset-management and password-vault pages say nothing about secrets in playbooks, comments or exported content."
+    },
+    {
+      "claim": "Rotate on schedule (90 days or vault-dynamic) and on staff changes with platform admin rights;",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 90-day number and the staff-change trigger appear in no listed source. The Vault landing page supports the mechanics ('Centralize secret management, rotate old credentials, generate credentials on demand'; 'Generate and revoke on-demand credentials'), i.e. the vault-dynamic option, but states no schedule."
+    },
+    {
+      "claim": "Entra app secrets expire silently and break playbooks",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Entra overview says 'Manual handling of secrets and certificates are a known source of security issues and outages' and that with managed identities 'Credentials aren't even accessible to you', but states nothing about app client-secret expiry; that lives in app-registration documentation."
+    },
+    {
+      "claim": "Baseline automation account behaviour (source IPs, actions); alert on use from anywhere but the\n  SOAR host IPs or outside expected APIs.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers baselining or alerting on account behaviour; the Entra page's closest text is 'View sign in activity in Microsoft Entra ID sign in logs', and the archived SOAR Audit page tracks action and playbook run events, not source-IP baselines."
+    },
+    {
+      "claim": "Audit SOAR admin actions (asset edits, playbook changes).",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Blocked Splunk source. The archived Admin/Audit page says 'Enable audit trail logging to help you track the activities of various components' with selectable product areas and 'events such as action and playbook runs are automatically tracked and logged as audit events' - but 'By default, all audit tracking in is disabled', and asset-edit or playbook-change categories are not named."
+    },
+    {
+      "claim": "Conditional access / IP restrictions for service principals where supported.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Conditional' appears nowhere in the Entra managed-identities overview; conditional access for service principals is documented on other Entra pages, none of them listed."
+    },
+    {
+      "claim": "Broad API keys created during PoC often remain in production; re-issue at go-live.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses PoC-to-production credential hygiene."
+    },
+    {
+      "claim": "Approval prompts are ineffective if the same analyst can approve their own actions.",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Blocked Splunk source. Archived Admin/AppsAssets documents per-asset approval settings ('Assets created with no approvers run immediately'; primary and secondary approvers with required counts) and a global setting to disable the risk ('On the Response page uncheck Automatic self-approval'), but no page states the self-approval-ineffectiveness rule itself."
+    },
+    {
+      "claim": "Inventory: every asset credential mapped to owner, scope, expiry and last rotation; test that the\nresponse credential cannot act on protected groups/hosts.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers the inventory checklist or the protected-groups test; the Entra page's 'You authorize the managed identity to have access to one or more services' is the only related text."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement at clause level: the SOAR-holds-keys premise with its compromise clause, the one-identity-per-integration rule, the least-privilege read/write credential split with its Entra User.Read.All / User.EnableDisableAccount.All example, all three workload-identity options (prefer workload identities without static secrets, Azure managed identity for Logic Apps, AWS IAM roles for Lambda/SOAR on EC2 with OIDC federation), both destructive-permission scopes (AD delegation to user OUs, EDR isolate-only key), both storage bullets (platform encrypted credential store or external vault with HashiCorp Vault/CyberArk/Azure Key Vault integrations and short TTL secrets, and no secrets in playbook code), the rotation sentence with its 90-day number and staff-change trigger plus the Entra-app-secrets-expire clause, all three monitoring bullets (baseline and alert on SOAR host IPs, audit of asset edits and playbook changes, conditional access for service principals), both gotchas (PoC API keys remaining in production, self-approval) and the whole verify checklist; excluding only the title, headings and frontmatter. The listed Splunk source is unreachable: docs.splunk.com returns 403 to attest.py's urllib and 307-redirects every /Documentation/ path to the help.splunk.com portal for browser user agents (the docs are mid-migration), and the Wayback Machine has never captured the cited Admin/Assets URL - the SOAR Admin tree's real pages are Admin/AppsAssets and Admin/PasswordVaultCloud - so a failed refetch would abort the check and the Splunk URL is dropped from sources[], with the six claims only it could cover marked gated and their notes quoting those pages' archived snapshots (Wayback 20250528133356, 20250425060912, 20230529223643); the Vault docs root and the Entra managed identities overview were fetched with urllib and read in full.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted by a fetchable listed source; the fail is coverage. (1) The Splunk URL is dead: docs.splunk.com 403s attest.py's urllib and 307-redirects all /Documentation/ paths to the help.splunk.com portal for browser user agents, and Wayback never captured Admin/Assets because the page does not exist in the SOAR Admin tree. The real pages are docs.splunk.com/Documentation/SOAR/current/Admin/AppsAssets (asset configuration, credentials, approval settings, JIT credentials) and .../Admin/PasswordVaultCloud (external vaults), readable via Wayback snapshots 20250528133356 and 20250425060912 - re-cite those, or their post-migration URLs, for the six gated claims. (2) The archived PasswordVault page supports HashiCorp Vault (KV v2 REST API) and CyberArk Vault PAM but lists SOAR's supported vaults as 'CyberArk Vault Privileged Access Manager, Hashicorp Vault, Thycotic Secret Server' - Azure Key Vault is not among them, so drop 'Azure Key Vault' or source it separately. (3) 'short TTL secrets' is stated in no source, and the Vault docs landing page mentions no TTLs, leases or dynamic secrets (only 'generate credentials on demand') - cite Vault's dynamic-secrets/lease documentation or drop the TTL wording; likewise the 90-day rotation schedule and staff-change trigger are sourced nowhere. (4) Claims no listed source covers need their own sources: Entra User.Read.All / User.EnableDisableAccount.All (Microsoft Graph permissions reference), Entra app client-secret expiry (app registrations docs), conditional access for service principals, AWS IAM roles for Lambda/EC2, AD OU delegation, EDR isolate-only key scoping, the PoC-key gotcha and the inventory checklist. The Entra managed-identities overview already confirms the managed-identity-for-Logic-Apps and credential-free-identity substance, so keep those two.",
+  "attestation_sha256": "848c66a963b6f9b1c5883a1b282a298bf32b74bace6b7a894449468c0b0d1845"
+}
