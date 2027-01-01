@@ -1,0 +1,121 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.ruby.ruby-csv-processing",
+    "version": "2",
+    "sha256": "442d0d48c556afcb282a59335a74b42aa01e001c948510b21f30b982fb832f13"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3-Coder"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://ruby.github.io/csv/",
+      "fetched_at": "2027-01-01T02:33:34Z",
+      "http_status": 200,
+      "content_sha256": "c7c01113469a91c6d0ef34b0fc353c3ddac2069a2da264ae699fbb7661d91b69"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "add `gem \"csv\"` to the Gemfile",
+      "verdict": "confirmed",
+      "source_url": "https://ruby.github.io/csv/",
+      "evidence_quote": "Add this line to your application’s Gemfile: gem ' csv '",
+      "note": "The README's Installation section prescribes exactly this; the surrounding skill text about Ruby 3.4 and Bundler is not in the source (see next claim)."
+    },
+    {
+      "claim": "became a bundled gem in Ruby 3.4",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README states no Ruby version and no default/bundled-gem status ('3.4', 'bundled', 'default gem' appear zero times in its page text), and the second listed source is dead."
+    },
+    {
+      "claim": "CSV.foreach(\"in.csv\", headers: true, header_converters: :symbol,",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README's only foreach example is CSV.foreach(\"path/to/file.csv\") with no options; 'header' and 'header_converters' appear zero times in its page text."
+    },
+    {
+      "claim": "converters: :numeric, encoding: \"bom|utf-8\") do |row|",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'converters', 'encoding' and 'bom' appear zero times in the fetched README."
+    },
+    {
+      "claim": "CSV::Row; row.to_h for a Hash",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README's usage example yields bare rows with a '# use row here...' comment; 'csv::row' and 'to_h' appear zero times in its page text."
+    },
+    {
+      "claim": "CSV.open(\"out.csv\", \"w\", write_headers: true, headers: %w[id name])",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No writing example or 'write_headers' option appears in the fetched README."
+    },
+    {
+      "claim": "CSV.parse(str, col_sep: \";\", liberal_parsing: true)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'col_sep' and 'liberal_parsing' appear zero times in the fetched README."
+    },
+    {
+      "claim": "Use `CSV.foreach` (streaming) for large files; `CSV.read` / `CSV.table` loads everything into memory.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README shows a bare CSV.foreach example but says nothing about streaming, large files or memory; 'csv.read', 'csv.table', 'streaming' and 'memory' appear zero times ('read' occurs only in the generic 'read and write to and from Strings or IO objects' description)."
+    },
+    {
+      "claim": "`CSV::MalformedCSVError` usually means a stray quote or the wrong `col_sep`/`quote_char`; report `e.message` (it includes the line number).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'malformed', 'quote_char' and 'line number' appear zero times in the fetched README."
+    },
+    {
+      "claim": "Excel files start with a BOM; open with `encoding: \"bom|utf-8\"` or the first header will contain an invisible character.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'excel', 'bom' and 'invisible' appear zero times in the fetched README."
+    },
+    {
+      "claim": "Built-in converters such as `:numeric` and `:date` mutate data (leading zeros are lost on `\"007\"`)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The README documents no converters at all; 'numeric', ':date' and '007' appear zero times in its page text."
+    },
+    {
+      "claim": "Formula injection: cells beginning with `=`, `+`, `-` or `@` run as formulas when opened in a spreadsheet.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'formula' and 'injection' appear zero times in the fetched README."
+    },
+    {
+      "claim": "Prefix such user-supplied values with `'` when exporting.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions prefixing values with a quote when exporting; the README has no exporting guidance at all."
+    }
+  ],
+  "coverage": "Claims were chosen by walking the skill top to bottom and taking every concrete statement: the Ruby 3.4 bundled-gem sentence and its Gemfile fragment, every method call and every option in each code line (CSV.foreach with headers/header_converters/converters/encoding, the CSV::Row/row.to_h comment, CSV.open with write_headers/headers, CSV.parse with col_sep/liberal_parsing), the foreach-streaming vs read/table-memory sentence, and all four gotcha bullets (MalformedCSVError diagnosis and line numbers, the Excel BOM/encoding advice, the :numeric/:date converter mutation with the \"007\" example, and the formula-injection =, +, -, @ characters with the quote-prefix advice) - excluding only the title and the closing Verify line, which is a test procedure rather than a library claim; both listed URLs were fetched and read, but https://ruby.github.io/csv/ is a short RDoc README whose only code is require \"csv\" plus a bare CSV.foreach, and https://docs.ruby-lang.org/en/master/CSV.html returns 404 to both the web fetch tool and attest.py's urllib, so the dead URL cannot remain in sources[] (check --refetch fails on any URL whose fetch raises) and only the Gemfile claim is stated by a listed source.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing is contradicted, but 12 of 13 claims are covered by no live listed source: ruby.github.io/csv/ is the gem README (install/usage only), and docs.ruby-lang.org/en/master/CSV.html is dead (404 to every fetcher; so is docs.ruby-lang.org/en/3.4/CSV.html, and the /en/master/ index itself still loads). Replace the dead URL with the live deep API page on the same host - https://ruby.github.io/csv/CSV.html, probed fetchable (200, ~459 KB) during this review - which documents headers:, header_converters:, converters: (including :numeric), CSV::Row/to_h, col_sep, quote_char, liberal_parsing, write_headers, and encoding 'bom|utf-8' (its BOM passage says 'CSV.parse will not remove BOM automatically' and shows file.open(path, encoding: 'bom|utf-8')), and whose MalformedCSVError example message carries an 'in line 2.'-style line number; source the Ruby 3.4 status from https://www.ruby-lang.org/en/news/2024/12/25/ruby-3-4-0-released/ (live, 200: 'The following bundled gems are promoted from default gems ... csv 3.3.2'); source the formula-injection bullet from https://owasp.org/www-community/attacks/CSV_Injection (live, 200: 'any cells starting with = will be interpreted by the software as a formula') since neither the README nor the CSV.html API page mentions formula injection; the Excel-BOM rationale, the '007' leading-zero example and the foreach-streaming/read-into-memory guidance are stated by none of these pages either (CSV.html does mention memory), so source or soften them - the live recipes page https://ruby.github.io/csv/doc/csv/recipes/parsing_rdoc.html is a further candidate.",
+  "attestation_sha256": "c1ade5a3b36d698319e602cb574c52953565606960c51b111eea4ad926fff691"
+}
