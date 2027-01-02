@@ -1,0 +1,76 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.hpc-parallel-computing.loop-scheduling",
+    "version": "2",
+    "sha256": "34e08c3de2a424c87b50367272240ad9ee6b6e421fb8975cd65c0377afd53480"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://www.mpi-forum.org/docs/",
+      "fetched_at": "2027-01-02T03:13:11Z",
+      "http_status": 200,
+      "content_sha256": "3f6750c79c0ea2031561ed51b79ce35b89e291b7cd5199e628a0df210db0cf05"
+    },
+    {
+      "url": "https://www.openmp.org/specifications/",
+      "fetched_at": "2027-01-02T03:13:11Z",
+      "http_status": 200,
+      "content_sha256": "982e6f5a1f8c9410b3316d868d5054c54f7ddb9e91f89310215b53bbe45efdb6"
+    },
+    {
+      "url": "https://slurm.schedmd.com/documentation.html",
+      "fetched_at": "2027-01-02T03:13:11Z",
+      "http_status": 200,
+      "content_sha256": "0462dfef86c65dfb96973c1d97e4b60b86175ca993751d3bf6b566824e39f123"
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/",
+      "fetched_at": "2027-01-02T03:13:11Z",
+      "http_status": 200,
+      "content_sha256": "7a3cce6670b47504c5be58208d07acced121597851cb4dbd7c59140a81f73bd0"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "`schedule(static)` default-ish; `dynamic,chunk` for irregular work",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source states this. openmp.org/specifications/ is a directory of specification PDFs/HTML, examples and reference guides with no schedule-clause text: 'schedule' and 'chunk' appear nowhere in its page text and 'static'/'dynamic' in the OpenMP sense appear nowhere either. mpi-forum.org/docs/ (MPI standard index), slurm.schedmd.com/documentation.html (Slurm job-scheduling docs index) and docs.nvidia.com/cuda/ (CUDA toolkit docs hub) contain no OpenMP loop-scheduling content at all."
+    },
+    {
+      "claim": "`guided`; `runtime` with `OMP_SCHEDULE`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The words 'guided', 'OMP_SCHEDULE' and 'chunk' appear on none of the four fetched pages, and 'runtime' appears on the OpenMP page only in book titles ('Runtime Library Routines, OMPT, OMPD') and a tools-interface report description, never as the schedule(runtime) clause governed by the OMP_SCHEDULE environment variable."
+    },
+    {
+      "claim": "`collapse(2)` merges nested loops; `nowait` removes the implicit barrier.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers the collapse or nowait clauses: 'nowait' and 'barrier' appear on none of the four pages, and the only 'collapse' hits on the OpenMP page are CSS class names (awb-collapse-link), not specification text."
+    },
+    {
+      "claim": "Measure; dynamic adds overhead.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the four pages discusses scheduling overhead or measuring it; the single 'dynamic' on the Slurm page is a 'Dynamic Nodes' administrator-guide link, unrelated to OpenMP dynamic scheduling."
+    }
+  ],
+  "coverage": "Every factual assertion in the skill body was taken as a claim: the schedule behaviours (static as default-ish, dynamic,chunk for irregular work, guided, runtime with OMP_SCHEDULE), the collapse(2) and nowait clause behaviours, and the dynamic-overhead claim; the skill contains no commands, flags or numbers, and the Goal, Verify and closing draft-note lines are guidance rather than claims (frontmatter tags and the description are metadata).",
+  "verdict": "fail",
+  "suggested_edits": "Replace the sources with pages that actually state these claims: the OpenMP API specification itself (the HTML spec linked from openmp.org/specifications/ — its loop-directive/schedule-clause section for static, dynamic, guided and runtime plus the OMP_SCHEDULE environment-variable section, and the collapse and nowait clause sections). Drop mpi-forum.org/docs/, slurm.schedmd.com/documentation.html and docs.nvidia.com/cuda/, which are landing/index pages for MPI, Slurm job scheduling and CUDA with no OpenMP loop-scheduling content. Also check 'default-ish' against the spec (when no schedule clause is given the schedule is implementation-defined, commonly static — state that precisely), and note that the closing line promises items marked 'confirm' while no item in the skill is so marked.",
+  "attestation_sha256": "e9df2e4acfbb42772c468b579dfdb4ff504181436e844a42baf8bfa36c599f03"
+}
