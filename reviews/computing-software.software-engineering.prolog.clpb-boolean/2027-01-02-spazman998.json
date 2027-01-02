@@ -1,0 +1,85 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.prolog.clpb-boolean",
+    "version": "2",
+    "sha256": "385a4ba39d614704074fb5870e208fc1309e1ed138bff061a9b29f72055cc718"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://www.swi-prolog.org/pldoc/doc_for?object=manual",
+      "fetched_at": "2027-01-02T03:59:45Z",
+      "http_status": 200,
+      "content_sha256": "a81bb96e31b7f36df11b80a1176eeaee2e4e8b02af84658553984d29cc5ad2e4"
+    },
+    {
+      "url": "https://www.metalevel.at/prolog",
+      "fetched_at": "2027-01-02T03:59:45Z",
+      "http_status": 200,
+      "content_sha256": "8dc85cdd1569c6832b7fb0eb2b69ff6d6d0453997f2b1b67789e0328f967f5b4"
+    }
+  ],
+  "claims": [
+    {
+      "claim": ":- use_module(library(clpb)).\n?- sat(X + Y), sat(~X), labeling([X,Y]).     % X=0, Y=1",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source documents loading library(clpb) or using sat/1 with labeling/1: 'use_module', 'sat', 'labeling' and 'X=0' appear zero times in both fetched pages' normalized text. The manual root page's only clpb text is the library-index one-liner 'library(clpb) : clp(b): constraint logic programming over boolean variables', which names the library but no predicate, and the metalevel.at page is a book chapter index."
+    },
+    {
+      "claim": "?- taut(X + ~X, T).                            % T = 1",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'taut' appears zero times in both fetched texts: the manual root page (chapter-1 introduction, chapter/section indexes and a library index only) documents neither taut/2 nor its T = 1 result for a tautology, and metalevel.at/prolog is The Power of Prolog's chapter index with no clpb content."
+    },
+    {
+      "claim": "?- sat_count(A + B + C, N).                    % N = 7\n?- sat(card([2], [A,B,C])), labeling([A,B,C]).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'sat_count' and 'card' appear zero times in both fetched texts, so neither the sat_count(A+B+C, N) = 7 solution count nor the sat(card([2], [A,B,C])) exactly-2-of-3 cardinality constraint is covered by any listed source."
+    },
+    {
+      "claim": "Operators: `~` not, `+` or, `*` and, `#` xor, `=:=` equivalence, `=<` implication, `card(Is, Es)` cardinality.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched page documents clpb's operator table or the meaning of any operator: 'xor', 'equivalence' and 'implication' appear zero times in both normalized page texts, and the manual root page contains no clpb syntax at all - only the library-index one-liner naming the library."
+    },
+    {
+      "claim": "Variables must be Boolean; use `X in 0..1` conflicts with clpfd only if mixed deliberately.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'clpfd' appears on the manual root page only inside the library index ('library(clpfd) : clp(fd): constraint logic programming over finite domains') and nowhere on the book index; neither page states that clpb variables must be Boolean, mentions '0..1' (zero occurrences in both texts), or describes any clpb/clpfd interaction."
+    },
+    {
+      "claim": "BDD size can explode on hard instances.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'bdd' appears zero times in both fetched texts; neither listed source mentions binary decision diagrams or any clpb performance behaviour."
+    },
+    {
+      "claim": "Encode a 3-colouring of a triangle and count solutions with `sat_count`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check exercise: 'colouring' and 'triangle' appear zero times in both fetched texts, and neither source describes encoding graph 3-colouring in clpb or counting its solutions with sat_count."
+    }
+  ],
+  "coverage": "Claims were chosen as every command, predicate, operator, number, limit and behaviour statement in the skill body: the use_module(library(clpb)) load command together with the sat/labeling query and its X=0, Y=1 result, the taut query with T = 1, the sat_count query with N = 7 plus the card([2], [A,B,C]) query, the whole operator line (~ not, + or, * and, # xor, =:= equivalence, =< implication, card(Is, Es) cardinality), both gotchas (Boolean variables and the 0..1/clpfd interaction, BDD explosion) and the sat_count self-check, with the frontmatter description and tags and the CLP(B) heading treated as metadata rather than claims; both listed sources were fetched live with the protocol's refetch User-Agent (wavefront-attest/1): the SWI-Prolog manual root page (HTTP 200, 56,626 bytes) is the reference manual's table of contents - chapter-1 introduction text, chapter/section indexes and a library index whose entire clpb content is the one-liner 'library(clpb) : clp(b): constraint logic programming over boolean variables' - and metalevel.at/prolog (HTTP 200, 3,884 bytes) is The Power of Prolog's 34-chapter book index, which never mentions clpb, Boolean constraints, sat, taut, sat_count, labeling or card; 'use_module', 'taut', 'sat_count', 'labeling', 'card', 'bdd', '0..1', 'xor', 'equivalence' and 'implication' appear zero times in both normalized page texts, so no claim is covered by any listed source: 0 confirmed, 0 contradicted, 7 unverifiable, 0 gated.",
+  "verdict": "fail",
+  "suggested_edits": "Replace both sources with pages that actually document library(clpb). Cite the SWI-Prolog manual's clpb section instead of the manual root TOC: https://www.swi-prolog.org/pldoc/man?section=clpb (fetched with the refetch User-Agent: HTTP 200, 59,607 bytes, and it contains sat_count, taut, labeling, card/2, use_module and the operator table), which would make most claims checkable. Drop https://www.metalevel.at/prolog: it is The Power of Prolog's chapter index and the book has no clpb or Boolean-constraints chapter (https://www.metalevel.at/prolog/clpb returns 404), so it can never back a claim; a second source could be the library source file's header on the same site. When the real source is added, also reword the gotcha 'use `X in 0..1` conflicts with clpfd only if mixed deliberately': X in 0..1 is a CLP(FD) constraint and does not declare clpb's Boolean variables, so as written the sentence is confusing.",
+  "attestation_sha256": "5842b437099062460732618b00d61b0418c1626c090bb1a135c9495318037c5a"
+}
