@@ -1,0 +1,169 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.game-programming.unreal-engine.input-modes-game-ui-and-mouse-cursor",
+    "version": "2",
+    "sha256": "70f9fa286d728c99fe5bfc1b696637dbc72d4b6e2396b3b1b505a16be44e35ea"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/GameFramework/APlayerController/SetInputMode",
+      "fetched_at": "2027-01-02T03:39:41Z",
+      "http_status": 200,
+      "content_sha256": "87e9b9fb13a8db67cff11515e73247fb4e4468f720dd1f334735de6de373a7a7"
+    },
+    {
+      "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/common-ui-quickstart-guide-for-unreal-engine",
+      "fetched_at": "2027-01-02T03:39:41Z",
+      "http_status": 200,
+      "content_sha256": "93246b47a3986c095b95c24df5e9ae43797f3b87b7484477d95ebfbab7b93c56"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "// Gameplay\nFInputModeGameOnly GameOnly;\nPC->SetInputMode(GameOnly); PC->SetShowMouseCursor(false);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed SetInputMode API-reference page is a JavaScript-rendered shell: its fetchable HTML (HTTP 200, 32,008 bytes) contains no API documentation at all - SetInputMode appears only inside the site-header canonical URL, and FInputModeGameOnly and SetShowMouseCursor appear nowhere - and the Common UI quickstart never mentions SetInputMode or SetShowMouseCursor either."
+    },
+    {
+      "claim": "FInputModeUIOnly UIOnly;\nUIOnly.SetWidgetToFocus(Menu->TakeWidget());\nUIOnly.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);\nPC->SetInputMode(UIOnly); PC->SetShowMouseCursor(true);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SetWidgetToFocus, SetLockMouseToViewportBehavior, EMouseLockMode::DoNotLock, TakeWidget and FInputModeUIOnly appear in neither fetched source; the API page's fetchable HTML has no API text and the quickstart never mentions them."
+    },
+    {
+      "claim": "FInputModeGameAndUI Both;\nBoth.SetWidgetToFocus(Inv->TakeWidget()); Both.SetHideCursorDuringCapture(false);\nPC->SetInputMode(Both); PC->SetShowMouseCursor(true);",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "FInputModeGameAndUI, SetWidgetToFocus and SetHideCursorDuringCapture appear in neither fetched source; the API page serves a JS shell and the quickstart's normalized text never mentions HideCursorDuringCapture."
+    },
+    {
+      "claim": "Blueprint: Set Input Mode Game Only / UI Only / Game And UI + Show Mouse Cursor.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched source names the Blueprint nodes Set Input Mode Game Only, Set Input Mode UI Only, Set Input Mode Game And UI or Show Mouse Cursor; 'set input mode' and 'show mouse' appear zero times in both fetched texts."
+    },
+    {
+      "claim": "UI Only: viewport doesn't receive input; Enhanced Input game actions stop.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched source states that the viewport stops receiving input or that Enhanced Input game actions stop under UI Only; 'input mode' and 'enhanced input' appear zero times in both fetched texts."
+    },
+    {
+      "claim": "Escape to close the menu\n  must be handled by the widget (`NativeOnKeyDown`) or a UI action.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "NativeOnKeyDown appears in neither fetched source, and neither page describes how an Escape key is handled while a menu blocks game input."
+    },
+    {
+      "claim": "clicking the viewport captures the mouse (with `HideCursorDuringCapture` default true it\n  hides).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched source describes clicking the viewport capturing the mouse, and HideCursorDuringCapture and its default value appear in neither fetched text."
+    },
+    {
+      "claim": "Mouse capture mode settings in Project Settings > Input (Default Viewport Mouse Capture Mode).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Default Viewport Mouse Capture Mode' and a Project Settings > Input capture-mode setting appear in neither fetched source; the quickstart's Project Settings references are Common Input Settings and the Game Viewport Client Class only."
+    },
+    {
+      "claim": "Gamepad: focus must be on a widget for navigation; set focus explicitly after opening.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The quickstart says cardinal navigation is natively supported and describes Click/Back default navigation actions, but never states that gamepad navigation requires focus on a widget; the API page has no text."
+    },
+    {
+      "claim": "Also pause/unpause (`SetPause`) in the same place if the menu pauses.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SetPause appears in neither fetched source; neither page discusses pausing the game when a menu opens."
+    },
+    {
+      "claim": "With CommonUI, activatable widgets declare `GetDesiredInputConfig()` (Game, Menu, All)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "GetDesiredInputConfig, activatable widgets and the Game/Menu/All input config values appear nowhere in either fetched source; the quickstart covers viewport setup, input action data tables, default navigation actions, controller data assets and styling."
+    },
+    {
+      "claim": "action router applies input mode and cursor automatically as the stack changes — avoid mixing with\nmanual SetInputMode calls.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched source describes an action router applying input mode and cursor visibility as the widget stack changes; the quickstart's closest text says Common UI sends captured input to the Viewport and the top root node, with no mention of input modes, cursors or SetInputMode."
+    },
+    {
+      "claim": "PIE: the first click focuses the viewport; test mouse lock in standalone too.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched source mentions PIE, the first click focusing the viewport, mouse lock or standalone testing."
+    },
+    {
+      "claim": "`bShowMouseCursor` true with Game Only leaves a visible but useless cursor.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "bShowMouseCursor appears in neither fetched source; the quickstart's normalized text contains zero occurrences of 'cursor'."
+    },
+    {
+      "claim": "Multiple local players: input mode is per PlayerController.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "PlayerController and per-player input mode scoping appear in neither fetched source."
+    },
+    {
+      "claim": "Centralise: one UI manager owns the mode based on a stack of open screens; never call\n  SetInputMode from random widgets.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Architectural guidance about a single UI manager owning the input mode is absent from both fetched sources."
+    },
+    {
+      "claim": "Restore on menu close *and* on menu destruction (level change while open).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched source discusses restoring the input mode on menu close or destruction."
+    },
+    {
+      "claim": "Open/close the menu 20 times with mouse and with gamepad: no stuck cursor or dead input.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check procedure; neither fetched source describes menu open/close test counts or stuck-cursor symptoms."
+    },
+    {
+      "claim": "Level travel with menu open restores game mode on arrival.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check procedure; level travel with a menu open is covered by neither fetched source."
+    }
+  ],
+  "coverage": "Claims were chosen as every command, flag, setting, default, number and behaviour statement in the skill: the three SetInputMode code blocks (FInputModeGameOnly, FInputModeUIOnly and FInputModeGameAndUI with SetShowMouseCursor, SetWidgetToFocus/TakeWidget, SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock) and SetHideCursorDuringCapture), the Blueprint node names, every behaviour note (UI Only stopping viewport input and Enhanced Input game actions, NativeOnKeyDown for Escape, viewport click capturing the mouse with the HideCursorDuringCapture default-true claim, Default Viewport Mouse Capture Mode under Project Settings > Input, gamepad navigation needing widget focus), SetPause, both CommonUI-alternative assertions (GetDesiredInputConfig with Game/Menu/All and the action router applying input mode and cursor automatically), all three gotchas (PIE first-click viewport focus, bShowMouseCursor with Game Only, input mode being per PlayerController), the two stuck-state prevention practices and both verify items including the '20 times' number; the goal line and inert code comments were not treated as claims. Both listed sources were fetched live with the protocol's refetch User-Agent (wavefront-attest/1): the SetInputMode API page (HTTP 200, 32,008 bytes) is a JavaScript-rendered shell whose fetchable HTML contains no API documentation at all - SetInputMode appears only in the site-header canonical URL - and the Common UI quickstart (HTTP 200, 148,384 bytes, server-rendered) documents viewport input routing, input action data tables, default navigation actions, controller data assets and widget styling, with zero occurrences of 'input mode', 'cursor', 'SetInputMode', 'GetDesiredInputConfig', 'activatable', 'PlayerController', 'SetPause' or 'Enhanced Input' in its normalized text, so no claim is covered by any listed source: 0 confirmed, 0 contradicted, 19 unverifiable, 0 gated.",
+  "verdict": "fail",
+  "suggested_edits": "Neither listed source can back any claim. The dev.epicgames.com API-reference URL serves a JavaScript shell with no documentation text to any plain fetch (appending .md or sending Accept: text/markdown returns the same shell), so it can never back an evidence_quote under --refetch; and the Common UI quickstart guide covers viewport/input-action/navigation/controller-data/styling setup and never mentions input modes, the mouse cursor or SetInputMode. Replace the API URL with prose pages that document input-mode and mouse-capture behaviour in fetchable text, and swap or supplement the quickstart with the CommonUI input pages that document the plugin's input handling: the Input Fundamentals for CommonUI page (https://dev.epicgames.com/documentation/unreal-engine/input-fundamentals-for-commonui-in-unreal-engine) documents GetDesiredInputConfig, FUIInputConfig, the ECommonInputMode values (Game/Menu/All), the action router's apply/restore behaviour and Epic's warning against mixing CommonUI input configs with manual standard input configuration calls, which would cover the skill's CommonUI section; the UMG-side claims (UI Only blocking viewport input, HideCursorDuringCapture default, per-PlayerController scope, PIE first-click focus, Default Viewport Mouse Capture Mode) still need a server-rendered prose source. Prefer prose documentation URLs over /API/ pages for every claim, since attest.py's refetch cannot see client-side-rendered text.",
+  "attestation_sha256": "04e8198f262bd2b3d5d65e3351a86fb80e2af9ae0f167b3f0ef4219ce8f966b6"
+}
