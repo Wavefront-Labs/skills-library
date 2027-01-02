@@ -1,0 +1,179 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.ai-ml-engineering.ml-platform-engineering.gpu-reservations-and-capacity-blocks",
+    "version": "2",
+    "sha256": "8a6eece31c33de28f6a5ce9eb15fb7553a7ef33c83d6af463f20b41c3888bdce"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html",
+      "fetched_at": "2027-01-02T02:31:00Z",
+      "http_status": 200,
+      "content_sha256": "53180653c40a30ea5c18c0f5583c0b7b9869a52971995fba638a008c928eb7b9"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+      "fetched_at": "2027-01-02T02:31:00Z",
+      "http_status": 200,
+      "content_sha256": "ce3fb46dc32f9384007a1c62523ad36bb9239648b32cdd719d429a3371454138"
+    },
+    {
+      "url": "https://cloud.google.com/compute/docs/instances/reservations-overview",
+      "fetched_at": "2027-01-02T02:31:00Z",
+      "http_status": 200,
+      "content_sha256": "8240f800d7cdcf91461f266e4c06d08aeda91fa9874cd5e5cea524282318979a"
+    },
+    {
+      "url": "https://cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest",
+      "fetched_at": "2027-01-02T02:31:00Z",
+      "http_status": 200,
+      "content_sha256": "2b7904664c5c5cd7b597e0cd5b3723f8dbe4ab8a9cc684206f7cf9d57051b118"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "On-demand | none guaranteed | small, flexible jobs; often unavailable for top GPUs",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses on-demand GPU availability or non-guarantee; the ODCR page only implies reservations add assurance ('to help ensure that you always have access to Amazon EC2 capacity when you need it')."
+    },
+    {
+      "claim": "fixed GPU cluster for a set future window (days to weeks)",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html",
+      "evidence_quote": "Capacity Blocks for ML allow you to reserve GPU-based accelerated computing instances on a future date to support your short duration machine learning (ML) workloads."
+    },
+    {
+      "claim": "a set future window (days to weeks), paid upfront",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'upfront'/'paid' appear nowhere on the listed pages; payment terms are on the unlisted Capacity Blocks pricing and billing sub-page. The listed page says only 'while paying only for the amount of time that you need'. The days-to-weeks window is confirmed separately above."
+    },
+    {
+      "claim": "reserve instances in an AZ",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+      "evidence_quote": "Amazon EC2 Capacity Reservations allow you to reserve compute capacity for your Amazon EC2 instances in a specific Availability Zone for any duration."
+    },
+    {
+      "claim": "billed whether used or not",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Not stated on the listed ODCR page; AWS billing details are on an unlisted pricing sub-page. Closest on-page: 'you can cancel it at any time to release the reserved capacity and to stop incurring charges'. The GCP page states this rule only for GCP reservations."
+    },
+    {
+      "claim": "SageMaker training plans | reserved capacity for SageMaker training/HyperPod",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "SageMaker, HyperPod and training plans are not mentioned on any listed source."
+    },
+    {
+      "claim": "GCP reservations (specific/shared) | reserve VMs in a zone; can be consumed by GKE node pools",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/compute/docs/instances/reservations-overview",
+      "evidence_quote": "Compute Engine reservations provide capacity assurance for virtual machine (VM) instances in a specific zone to support workload growth, migrations, or disaster recovery.",
+      "note": "Specific/shared reservation types are described on the same page, and GKE is listed among products that can use reservations ('You can only use reservations with the following Google Cloud products: Batch Compute Engine Dataflow Managed Service for Apache Spark Google Kubernetes Engine Vertex AI'); 'node pools' is not named verbatim."
+    },
+    {
+      "claim": "GCP Dynamic Workload Scheduler (flex-start / calendar mode)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Flex-start is covered on the GKE page ('Flex-start with queued provisioning is based on Dynamic Workload Scheduler'); calendar-mode appears there only as a navigation link ('request tpus with future reservation in calendar mode') and is not described on any listed source."
+    },
+    {
+      "claim": "queue until all requested GPUs are free, then start together",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest",
+      "evidence_quote": "With flex-start with queued provisioning, GKE allocates all requested resources at the same time.",
+      "note": "Queuing on same page: 'By default, GKE waits up to 14 days for GPU requests and an indeterminate amount of time for TPU requests.'"
+    },
+    {
+      "claim": "then start together; calendar = fixed window",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'then start together' is confirmed on the GKE page (see the flex-start claim); the 'calendar = fixed window' semantics of calendar-mode are not described on any listed source."
+    },
+    {
+      "claim": "Committed use / Savings Plans | discount for spend commitment, not a capacity guarantee",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+      "evidence_quote": "no capacity reserved. billing discount no billing discount. † provides a billing discount.",
+      "note": "Differences table: Savings Plans (with Regional Reserved Instances) show 'No capacity reserved' and 'Provides a billing discount'; 'Requires a fixed one-year or three-year commitment'. GCP committed use is only mentioned on the GCP page as attachable to reservations, not as a capacity guarantee."
+    },
+    {
+      "claim": "a discount commitment does **not** guarantee capacity; a reservation does",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+      "evidence_quote": "capacity reserved in a specific Availability Zone. no capacity reserved.",
+      "note": "Differences table: Capacity Reservations show 'Capacity reserved in a specific Availability Zone' while Savings Plans and Regional Reserved Instances show 'No capacity reserved'."
+    },
+    {
+      "claim": "GKE: `ProvisioningRequest` with Kueue requests capacity via DWS",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest",
+      "evidence_quote": "Kueue automates the lifecycle of flex-start with queued provisioning requests. Kueue implements Job queueing and automatically handles the Provisioning Request lifecycle.",
+      "note": "DWS basis on same page: 'Flex-start with queued provisioning is based on Dynamic Workload Scheduler combined with the Provisioning Request custom resource definition (CRD)'."
+    },
+    {
+      "claim": "pods start only when all nodes are provisioned (avoids partial gang starts)",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest",
+      "evidence_quote": "Kueue changes that flag to false when the nodes are ready for the Job execution.",
+      "note": "Also on the page: 'The nodes are scheduled atomically in one zone' and 'Flex-start with queued provisioning doesn't start the Pods, it only provisions the nodes'."
+    },
+    {
+      "claim": "launch Capacity Block instances through a launch template with the capacity reservation ID in a dedicated node group",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The capacity-blocks page states 'To use a Capacity Block, instances must specifically target the reservation ID' and links to EKS managed/self-managed node-group guides, but the launch-template + dedicated node group procedure itself is in the unlisted Amazon EKS user guide."
+    },
+    {
+      "claim": "label and taint them so only intended jobs land there",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "EKS labelling/tainting practice; not described on any listed source."
+    },
+    {
+      "claim": "Reservations are AZ/zone specific; your storage and other nodes must be there too",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+      "evidence_quote": "Amazon EC2 Capacity Reservations allow you to reserve compute capacity for your Amazon EC2 instances in a specific Availability Zone for any duration.",
+      "note": "GCP likewise: 'Compute Engine reservations provide capacity assurance for virtual machine (VM) instances in a specific zone'. The trailing 'storage and other nodes must be there too' clause is the skill's operational advice following from zone scoping, not stated on any listed source."
+    },
+    {
+      "claim": "Unused reservation hours are not refunded - track utilisation of each reservation as a first-class metric",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/compute/docs/instances/reservations-overview",
+      "evidence_quote": "A reservation incurs charges for its reserved resources for as long as the reservation exists, regardless of whether or not its resources are being used.",
+      "note": "For AWS the refund terms sit on unlisted pricing sub-pages; the listed capacity-blocks page states only 'Capacity Block cancellations aren't allowed'. The GCP page also recommends monitoring 'the consumption trends of your reservations'."
+    },
+    {
+      "claim": "Multi-node training needs the right interconnect (EFA/placement groups on AWS, compact placement on GCP); reserve that topology, not just a GPU count",
+      "verdict": "confirmed",
+      "source_url": "https://cloud.google.com/compute/docs/instances/reservations-overview",
+      "evidence_quote": "A compact placement policy indicates that the reserved VMs should be located as close to each other as possible to reduce network latency between them.",
+      "note": "AWS side: ODCR page 'Capacity Reservations can be created in cluster placement groups. Spread and partition placement groups are not supported'; capacity-blocks page: instances 'automatically placed close together inside Amazon EC2 UltraClusters' and 'Capacity Blocks do not support placement groups' (topology built in); EFA config referenced for P5."
+    }
+  ],
+  "coverage": "All seven Options-table rows (name and shape), the discount/reservation note, both Kubernetes-integration lines and all three gotchas - every behaviour, duration and product fact; the Planning and Verify bullets are practitioner advice with no product facts to check.",
+  "verdict": "fail",
+  "suggested_edits": "Add the pages that carry the material claims: Capacity Blocks pricing/billing (upfront payment), ODCR pricing/billing (billed whether used or not), the Amazon EKS Capacity Blocks pages (launch template, dedicated node group, labels/taints), the SageMaker training plans page, and the GKE Dynamic Workload Scheduler / future-reservations concepts page (calendar-mode fixed windows). Scope the EFA/placement-group interconnect gotcha: Capacity Blocks do not support placement groups (instances are auto-placed in UltraClusters); placement groups apply to ODCR. Cite where GKE node-pool consumption of reservations is documented, and source or soften 'often unavailable for top GPUs'.",
+  "attestation_sha256": "3bfd1f393150448e5fc53738bbb634c23d0b3c1bad5455f194dc29eea621b216"
+}
