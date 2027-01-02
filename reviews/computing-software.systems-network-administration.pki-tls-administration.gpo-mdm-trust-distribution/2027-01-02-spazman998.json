@@ -1,0 +1,156 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.pki-tls-administration.gpo-mdm-trust-distribution",
+    "version": "2",
+    "sha256": "15f768784ac73dcea1b50b30792716cf0537f4f03974d7bbf7214f218fcc2ede"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/mem/intune/protect/certificates-trusted-root",
+      "fetched_at": "2027-01-02T03:20:31Z",
+      "http_status": 200,
+      "content_sha256": "ad696159a80a5a88a3f9024c851453efccf6b2a9f3cb5777a09a787c5c9e7a45"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Computer Configuration > Policies > Windows Settings > Security Settings > Public Key Policies > Trusted Root Certification Authorities > Import",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page is the Intune trusted-certificate-profile article: it never mentions Group Policy, Public Key Policies or the Trusted Root Certification Authorities import, so the GPO path is uncovered."
+    },
+    {
+      "claim": "For intermediates use Intermediate Certification Authorities.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page lists Windows destination stores for Intune profiles ('Computer certificate store - Intermediate') but never mentions the GPO Intermediate Certification Authorities store this claim is about."
+    },
+    {
+      "claim": "certutil -dspublish -f root.crt RootCA",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "certutil appears nowhere in the fetched page; the source covers Intune profiles only, with no AD DS certificate-publishing content."
+    },
+    {
+      "claim": "autoenrolment puts the root in every domain member",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No Active Directory or autoenrolment content in the fetched page."
+    },
+    {
+      "claim": "Devices > Configuration > Create profile > Trusted certificate (upload .cer)",
+      "verdict": "contradicted",
+      "source_url": "https://learn.microsoft.com/en-us/mem/intune/protect/certificates-trusted-root",
+      "evidence_quote": "Select and go to Devices > Manage devices > Configuration > Create",
+      "note": "The current page's path is 'Devices > Manage devices > Configuration > Create' with a profile type 'Trusted certificate'; the .cer upload itself matches ('In Configuration settings, specify the .cer file for the trusted Root CA Certificate you previously exported'), so the navigation in the claim is stale."
+    },
+    {
+      "claim": "assign to device groups; pair with SCEP/PKCS profiles that reference it",
+      "verdict": "contradicted",
+      "source_url": "https://learn.microsoft.com/en-us/mem/intune/protect/certificates-trusted-root",
+      "evidence_quote": "PKCS certificate profiles don't directly reference the trusted certificate profile but do directly reference the server that hosts your CA",
+      "note": "The page says 'Deploy the trusted certificate profile to the same groups that receive the other certificate profile types' and 'SCEP certificate profiles directly reference a trusted certificate profile', but explicitly denies the reference for PKCS, so the claim as written is contradicted."
+    },
+    {
+      "claim": "Configuration profile with a Certificate payload set to trusted",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No Jamf content in the fetched page."
+    },
+    {
+      "claim": "Firefox uses its own store",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No Firefox content in the fetched page."
+    },
+    {
+      "claim": "policy `ImportEnterpriseRoots: true` on Windows/macOS",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "ImportEnterpriseRoots appears nowhere in the fetched page."
+    },
+    {
+      "claim": "Android user-store CAs are ignored by many apps (since API 24)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page's Android section is about manually provisioning deprecated device-administrator devices; it never discusses apps ignoring user-store CAs or API level 24."
+    },
+    {
+      "claim": "use MDM-managed certs for Chrome only",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No Chrome-specific certificate guidance in the fetched page."
+    },
+    {
+      "claim": "Distribute the CA before issuing leaves",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/mem/intune/protect/certificates-trusted-root",
+      "evidence_quote": "Before you create a SCEP, PKCS, or PKCS imported certificate profile, create and deploy a trusted certificate profile.",
+      "note": ""
+    },
+    {
+      "claim": "keep both old and new roots during rollover",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No certificate-rollover guidance in the fetched page."
+    },
+    {
+      "claim": "Browser and OS stores differ",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page does not compare browser and OS certificate stores."
+    },
+    {
+      "claim": "mobile devices on BYOD without MDM will not trust the CA",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page addresses Intune-managed devices only and says nothing about unmanaged BYOD devices."
+    },
+    {
+      "claim": "use a public CA for external users",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page says nothing about public CAs for external users."
+    },
+    {
+      "claim": "`certmgr.msc` or `security find-certificate` on a sample device shows the root",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither certmgr.msc nor the macOS 'security find-certificate' command appears in the fetched page."
+    },
+    {
+      "claim": "A report lists devices missing the profile",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched page covers creating and assigning profiles, not reporting on devices missing the profile."
+    }
+  ],
+  "coverage": "Every command, flag, menu path, number and behaviour in the skill body was taken as a claim: the GPO import path and intermediate-store rule, the certutil -dspublish command and autoenrolment behaviour, the Intune navigation with .cer upload, group assignment with SCEP/PKCS pairing, the Jamf payload, the Firefox ImportEnterpriseRoots policy, the Android API 24 user-store behaviour and Chrome-only guidance, distributing the CA before leaves and keeping old and new roots during rollover, the browser/OS store and BYOD/public-CA gotcha, and the certmgr.msc / security find-certificate verification commands with the missing-profile report; the Goal line states intent rather than a checkable claim.",
+  "verdict": "fail",
+  "suggested_edits": "Fix the Intune wording against the current page: the path is Devices > Manage devices > Configuration > Create (not Devices > Configuration > Create profile), and only SCEP certificate profiles directly reference a trusted certificate profile, while PKCS profiles directly reference the server hosting the CA, so 'SCEP/PKCS profiles that reference it' should be qualified. Add sources for everything else the skill asserts: Microsoft Group Policy docs for the Public Key Policies import path and Intermediate Certification Authorities store, AD DS docs for certutil -dspublish and autoenrolment, Jamf docs for the Certificate payload, Mozilla's ImportEnterpriseRoots policy page, and Android developer docs for user-added CAs being untrusted by apps targeting API 24+, plus a source for the verification commands. The single Intune article can never confirm the GPO, certutil, Jamf, Firefox, Android or verification claims.",
+  "attestation_sha256": "ad4ffa989e4d89354a9119ace0db47912541b123b4fdc1bc791a9d71c235c165"
+}

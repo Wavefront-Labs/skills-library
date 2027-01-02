@@ -1,0 +1,203 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.game-programming.gameplay-programming.top-down-and-twin-stick-movement",
+    "version": "2",
+    "sha256": "c619af5b57f3b2a7dcea86c619a0023a490a5cdc9f2aad898386889110cc7b30"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://docs.unity3d.com/ScriptReference/Plane.Raycast.html",
+      "fetched_at": "2027-01-01T21:43:32Z",
+      "http_status": 200,
+      "content_sha256": "ff010fe3912c9a884fbd98d58303140d68b6524d0102cc59143b4b5d617d3556"
+    },
+    {
+      "url": "https://docs.godotengine.org/en/stable/classes/class_input.html#class-input-method-get_vector",
+      "fetched_at": "2027-01-01T21:43:32Z",
+      "http_status": 200,
+      "content_sha256": "495c07b8608c8bd96dd8a79fdff9ebf2565489b8cc030f6e88efa17e77097d39"
+    },
+    {
+      "url": "https://www.gdcvault.com/play/1020779/Juice-It-or-Lose",
+      "fetched_at": "2027-01-01T21:43:34Z",
+      "http_status": 200,
+      "content_sha256": "6b6a43ff80698912f0af73a279a6723f3bc36d8fbcff00b5ce253893012c7cb7"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "move = read_vector(left_stick or WASD)              # radial dead zone already applied",
+      "verdict": "confirmed",
+      "source_url": "https://docs.godotengine.org/en/stable/classes/class_input.html#class-input-method-get_vector",
+      "evidence_quote": "The vector has its length limited to 1.0 and has a circular deadzone, which is useful for using vector input as movement.",
+      "note": "Godot's Input.get_vector page backs the line: the method serves 'a joystick, directional pad, arrows, or WASD' and its returned vector already has a dead zone and length limit; wording differs - the page says 'circular deadzone', never 'radial'."
+    },
+    {
+      "claim": "if |move| > 1: move = normalize(move)               # keyboard diagonals would be 1.41x faster",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 1.41x figure and the keyboard-diagonal rationale appear on no listed source; the Godot page only says get_vector's returned vector 'has its length limited to 1.0'."
+    },
+    {
+      "claim": "move = camera_relative(move)                        # for angled 3D cameras",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Camera-relative movement for angled 3D cameras is covered by no listed source."
+    },
+    {
+      "claim": "velocity = move_towards(velocity, move * maxSpeed, accel * dt)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "move_towards is documented on no listed source (Godot's equivalents are Vector2.move_toward and float move_toward, Unity's is Mathf.MoveTowards; none of the three pages covers it)."
+    },
+    {
+      "claim": "fwd   = normalize(project_on_plane(camera.forward, up))\nright = normalize(project_on_plane(camera.right, up))",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "project_on_plane (Unity Vector3.ProjectOnPlane) is covered by no listed source."
+    },
+    {
+      "claim": "world = right * move.x + fwd * move.y",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Composing world-space input from projected camera right/forward is covered by no listed source."
+    },
+    {
+      "claim": "Keyboard: digital inputs give 8 directions; for analog sticks keep magnitude for walk/run blending.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Godot page only says get_vector is useful 'when getting vector input, such as from a joystick, directional pad, arrows, or WASD'; it states neither the 8-direction count nor magnitude keeping for walk/run blending."
+    },
+    {
+      "claim": "aim = right stick direction when above a dead zone (~0.3); otherwise keep last aim (or\n  fall back to movement direction).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The ~0.3 right-stick aim dead zone, keeping the last aim and the movement-direction fallback appear on no listed source."
+    },
+    {
+      "claim": "Optional aim smoothing (rotate toward target angle at a max deg/s)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Aim smoothing at a max deg/s is covered by no listed source."
+    },
+    {
+      "claim": "aim assist (bias toward nearby targets within a cone)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Aim assist biasing toward nearby targets within a cone is covered by no listed source."
+    },
+    {
+      "claim": "cast a ray from the camera through the cursor onto the ground plane",
+      "verdict": "confirmed",
+      "source_url": "https://docs.unity3d.com/ScriptReference/Plane.Raycast.html",
+      "evidence_quote": "This script detects mouse clicks on a plane using Plane.Raycast.",
+      "note": "The page's sample builds a ray from the mouse position (Camera.main.ScreenPointToRay) and raycasts it against a Plane; its sample plane faces the camera at camera distance, not the ground at character height."
+    },
+    {
+      "claim": "var plane = new Plane(Vector3.up, new Vector3(0, transform.position.y + aimHeight, 0));",
+      "verdict": "confirmed",
+      "source_url": "https://docs.unity3d.com/ScriptReference/Plane.Raycast.html",
+      "evidence_quote": "Create a new plane with normal (0,0,1) at the position away from the camera you define in the Inspector.",
+      "note": "The page's example constructs the plane with the same (inNormal, inPoint) overload: 'm_Plane = new Plane(Vector3.forward, m_DistanceFromCamera);' - Vector3.up and aimHeight are the skill's own choices."
+    },
+    {
+      "claim": "Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page's example builds the ray with 'Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);' (legacy Input class), so ScreenPointToRay is demonstrated, but Mouse.current.position.ReadValue() - the Input System API the skill uses - appears on no listed source."
+    },
+    {
+      "claim": "if (plane.Raycast(ray, out float t)) aimDir = (ray.GetPoint(t) - transform.position).WithY(0).normalized;",
+      "verdict": "confirmed",
+      "source_url": "https://docs.unity3d.com/ScriptReference/Plane.Raycast.html",
+      "evidence_quote": "This function sets enter to the distance along the ray, where it intersects the plane.",
+      "note": "The page documents 'public readonly bool Raycast(Ray ray, out float enter)' and its example gets the hit point with ray.GetPoint(enter); WithY(0) is a helper not on the page."
+    },
+    {
+      "claim": "Use a plane at weapon height, not the terrain, so aim does not jump on uneven ground.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Unity page's example places its plane at the camera's position; weapon height, terrain and uneven ground are mentioned on no listed source."
+    },
+    {
+      "claim": "Switch input mode automatically on last device used; show a cursor/reticle only for mouse.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Input-mode switching on last device used and cursor/reticle display rules are covered by no listed source."
+    },
+    {
+      "claim": "Body faces aim direction (strafe animations driven by movement relative to facing:",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Strafe animations driven by movement relative to facing are covered by no listed source."
+    },
+    {
+      "claim": "`local = inverse(rotation) * velocity`), or faces movement when not aiming.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The inverse-rotation local-velocity formula and facing movement when not aiming are covered by no listed source."
+    },
+    {
+      "claim": "Blend spaces on local X/Y.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Blend spaces are covered by no listed source."
+    },
+    {
+      "claim": "Kinematic controllers: slide along walls (collide-and-slide / `move_and_slide`) so diagonal input into\na wall keeps moving along it instead of stopping dead.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "move_and_slide appears on the Godot Input page only as a sidebar navigation link (it is a CharacterBody2D/3D method documented on other pages); wall sliding and collide-and-slide are described on no listed source."
+    },
+    {
+      "claim": "Slightly round collision shapes (circles/capsules)\navoid snagging on tile corners.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Rounded collision shapes (circles/capsules) and tile-corner snagging are covered by no listed source."
+    },
+    {
+      "claim": "Dash with brief i-frames, recoil pushback on firing, screen shake scaled by weapon",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The GDC Vault URL serves a different session (1020779 = 'Rolling the Dice: Leveraging Monte-Carlo Tree Search in Game AI', GDC 2014) whose page text has no juice/game-feel content; the actual 'Juice It or Lose It' talk is at gdcvault.com/play/1016487/juice-it-or-lose."
+    },
+    {
+      "claim": "small acceleration\ntimes (~0.05 s) keep it snappy.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The ~0.05 s acceleration figure appears on no listed source."
+    }
+  ],
+  "coverage": "Every code line and number in the skill was taken as a claim - the four movement pseudo-code lines (read_vector with its dead zone, the 1.41x diagonal normalization, camera_relative, move_towards), the camera-relative projection lines, the three Unity C# lines (the Plane constructor, ScreenPointToRay with Mouse.current.position.ReadValue(), plane.Raycast with ray.GetPoint), the ~0.3 aim dead zone, the ~0.05 s acceleration, the 8-direction keyboard input, and every behaviour statement (keeping last aim, aim smoothing, aim assist, the weapon-height aim plane, input-mode switching, strafe facing and blend spaces, move_and_slide wall sliding, rounded collision shapes, dash i-frames, recoil and screen shake); the goal line and the Verify self-check list were treated as methodology rather than claims, and all three listed sources were fetched and read.",
+  "verdict": "fail",
+  "suggested_edits": "Replace the broken GDC source first: https://www.gdcvault.com/play/1020779/Juice-It-or-Lose serves a different session (1020779 is 'Rolling the Dice: Leveraging Monte-Carlo Tree Search in Game AI'); the actual talk is https://www.gdcvault.com/play/1016487/juice-it-or-lose (or its free YouTube copy), which would source the Feel-extras claims (dash i-frames, recoil pushback, screen shake). Add sources for the numbers no listed source covers (1.41x diagonal ratio, ~0.3 aim dead zone, ~0.05 s acceleration), for the Input System's Mouse.current.position.ReadValue() (Unity Input System docs), for move_and_slide (Godot CharacterBody2D/3D pages), for camera-relative input and Vector3.ProjectOnPlane, for the move_towards equivalents, and for blend spaces, aim assist and input-mode switching; then bump version and re-review.",
+  "attestation_sha256": "f951150449f443b7d14f3c87e606c9f413d4f0366f2df161ed546f11bb43be11"
+}

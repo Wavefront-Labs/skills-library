@@ -1,0 +1,142 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.systems-network-administration.dns-dhcp.windows-dhcp-dns-update-credentials-and-dnsupdateproxy",
+    "version": "3",
+    "sha256": "21a22653dfd602bd0e22d25002d4176e4960b990643dfafc6406b48ba6fedce3"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/set-dhcpserverdnscredential",
+      "fetched_at": "2027-01-02T02:45:25Z",
+      "http_status": 200,
+      "content_sha256": "e49f36220a763af28f35b9323b09f4fc99be0dc1d803776047106540dafb391f"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "When the DHCP server registers A/PTR records for clients in secure AD-integrated zones, the record's\nACL owner becomes whichever account created it.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page documents only that the DHCP Server service uses the credential 'to register or deregister client records on a DNS server'; record ACL ownership, A/PTR record types and secure AD-integrated zones appear nowhere on it."
+    },
+    {
+      "claim": "Ownership problems break later updates.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed source is a single-cmdlet reference with no discussion of record ownership or update failures."
+    },
+    {
+      "claim": "Create a dedicated low-privilege user (password not expiring, rotation process) e.g. `svc-dhcpdns`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page documents how to set a credential, not what account to use; privilege level, password expiry and rotation are not discussed."
+    },
+    {
+      "claim": "Set it on every DHCP server",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The examples set a credential on one DHCP server via -ComputerName; nothing states the credential must be set on every server."
+    },
+    {
+      "claim": "$cred = Get-Credential corp\\svc-dhcpdns",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/set-dhcpserverdnscredential",
+      "evidence_quote": "To obtain a PSCredential object, use the Get-Credential cmdlet.",
+      "note": "Example 1 uses the same pattern: '$Credential = Get-Credential' followed by Set-DhcpServerDnsCredential; the page shows only the prompting form of Get-Credential, not an inline user name argument."
+    },
+    {
+      "claim": "Set-DhcpServerDnsCredential -ComputerName dhcp1 -Credential $cred",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/set-dhcpserverdnscredential",
+      "evidence_quote": "The second command specifies the credential object stored in the $Credential variable for the DHCP server named DhcpServer03.Contoso.com.",
+      "note": "Syntax: \"Set-DhcpServerDnsCredential [-ComputerName <String>] [-Credential] <PSCredential>\"; Example 1 runs \"Set-DhcpServerDnsCredential -Credential $Credential -ComputerName DhcpServer03.Contoso.com\"; -Credential is mandatory, position 1."
+    },
+    {
+      "claim": "Set-DhcpServerv4DnsSetting -ComputerName dhcp1 -DynamicUpdates Always -DeleteDnsRROnLeaseExpiry $true -UpdateDnsRRForOlderClients $true",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Set-DhcpServerv4DnsSetting and its -DynamicUpdates, -DeleteDnsRROnLeaseExpiry and -UpdateDnsRRForOlderClients flags appear nowhere on the listed source; the word 'lease' does not occur on the page."
+    },
+    {
+      "claim": "Failover partners must use the same credential so either can update records the other created.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Failover' does not occur anywhere on the listed source; the page documents one cmdlet and never mentions failover relationships or credential parity."
+    },
+    {
+      "claim": "Records created by members of DnsUpdateProxy have no owner security, so anyone can take them over",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "DnsUpdateProxy is not mentioned anywhere on the listed source."
+    },
+    {
+      "claim": "Adding a DHCP server running on a DC to DnsUpdateProxy makes records created by the DC (including\n  SRV records for AD) unsecured.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Domain controllers, SRV records and DnsUpdateProxy are not mentioned on the listed source."
+    },
+    {
+      "claim": "Do not use it on DCs; use the dedicated credential instead.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page contains no guidance on domain controllers or on choosing between DnsUpdateProxy and credentials."
+    },
+    {
+      "claim": "Records can be hijacked by any authenticated client.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Record hijacking and authenticated clients are not mentioned on the listed source."
+    },
+    {
+      "claim": "Stale records owned by an old DHCP server account or the client: delete and let DHCP re-register",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Deleting and re-registering records is not discussed on the listed source."
+    },
+    {
+      "claim": "or grant the credential Full Control on the record (DNS Manager > record > Security).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "DNS Manager record security and Full Control grants are not mentioned on the listed source."
+    },
+    {
+      "claim": "Get-DnsServerResourceRecord -ZoneName corp.example.com -Name host7 | Remove-DnsServerResourceRecord -ZoneName corp.example.com -Force",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither Get-DnsServerResourceRecord nor Remove-DnsServerResourceRecord appears on the listed source; only Get-DhcpServerDnsCredential and Remove-DhcpServerDnsCredential appear, as related links."
+    },
+    {
+      "claim": "New leases create records owned by the dedicated account and lease expiry removes them; `Get-DhcpServerDnsCredential` matches on all servers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Get-DhcpServerDnsCredential appears on the page only as a Related Links entry; lease registration, lease expiry and record ownership are not documented."
+    }
+  ],
+  "coverage": "Every command line and flag in both code blocks (both cmdlets and every parameter value), every behaviour claim (record ACL ownership, DnsUpdateProxy no-owner semantics, the DC/SRV warning, hijacking, failover credential parity, record cleanup and the lease verification checklist) and the account-creation advice; the sole listed source is the single-cmdlet Set-DhcpServerDnsCredential reference page, so only the two command lines it documents are confirmable.",
+  "verdict": "fail",
+  "attestation_sha256": "e2dbe6bb2fa09c7a201a3e44d23c9ec69c4dcb18f6903f927793a92fa35df020",
+  "suggested_edits": "Add the pages that carry the material claims: the Set-DhcpServerv4DnsSetting reference (for -DynamicUpdates Always, -DeleteDnsRROnLeaseExpiry $true and -UpdateDnsRRForOlderClients $true), Microsoft's DHCP-to-DNS dynamic-update guidance that describes DnsUpdateProxy record ownership and the domain-controller warning, the Get-DnsServerResourceRecord and Remove-DnsServerResourceRecord references for the record-cleanup command, and Windows DHCP failover guidance for using the same credential on both partners. The cited page also shows Get-Credential only in its prompting form, not with an inline user name."
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.compiler-construction.lsp-implementation",
+    "version": 2,
+    "sha256": "6a192556286572c00f485c90ea0f5431cf7e3d6db46b32dd065852f6ca7a29e4"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://craftinginterpreters.com/",
+      "fetched_at": "2027-01-01T21:20:56Z",
+      "http_status": 200,
+      "content_sha256": "90acdc21820cf39ca8b9d210e565e352d77044ef0ab2c7e373b5dcb1ca37ec8a"
+    },
+    {
+      "url": "https://llvm.org/docs/",
+      "fetched_at": "2027-01-01T21:20:56Z",
+      "http_status": 200,
+      "content_sha256": "78f115f65567721d6f5e2f4cb9848165e785ba1be9000bba7397967ed0dc82d3"
+    },
+    {
+      "url": "https://llvm.org/docs/tutorial/",
+      "fetched_at": "2027-01-01T21:20:56Z",
+      "http_status": 200,
+      "content_sha256": "d9f463a2b6b82dee113ed71c3b709cbfcd255c14a6885c5de1aaa6205c66e2fc"
+    },
+    {
+      "url": "https://mlir.llvm.org/docs/",
+      "fetched_at": "2027-01-01T21:20:56Z",
+      "http_status": 200,
+      "content_sha256": "5c5346edcfec5d46a64f876c1fc90799ae431a021b23c6e190d9a5fa582ac47f"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "JSON-RPC over stdio; handle `initialize`, `textDocument/didOpen|didChange`, publish diagnostics, `completion`, `definition`, `hover`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions JSON-RPC, stdio, or any LSP method: the Crafting Interpreters homepage, the LLVM docs index, the Kaleidoscope tutorial index and the MLIR docs index all contain no Language Server Protocol content."
+    },
+    {
+      "claim": "Keep a persistent analysis database; cancel stale requests.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the four fetched sources discusses language-server analysis databases or cancelling stale requests."
+    },
+    {
+      "claim": "Libraries: tower-lsp, vscode-languageserver, lsp4j.\nVerify: an editor shows diagnostics and go-to-definition.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "tower-lsp, vscode-languageserver and lsp4j appear nowhere in the fetched sources; the only LSP trace anywhere is a navigation link titled 'MLIR : Language Server Protocol' on the MLIR docs index, which supports none of the skill's claims."
+    }
+  ],
+  "coverage": "Every concrete statement in the skill body was taken as a claim: the JSON-RPC-over-stdio transport and LSP method list, the persistent-analysis-database and stale-request-cancellation behaviours, the three recommended libraries, and the verify step (the skill contains no commands, flags, numbers or limits beyond these); all four listed sources were fetched and read, and none covers the Language Server Protocol, so every claim is unverifiable.",
+  "verdict": "fail",
+  "suggested_edits": "List sources that actually document the claims: the LSP specification at https://microsoft.github.io/language-server-protocol/ for the JSON-RPC-over-stdio transport and the initialize, textDocument/didOpen, textDocument/didChange, publishDiagnostics, completion, definition and hover methods, plus the tower-lsp, vscode-languageserver and lsp4j project documentation for the library recommendations. The current sources cover interpreter and compiler construction but contain no LSP content, so the skill's whole body is unverifiable as sourced; after swapping the sources (and bumping version), the review can be redone.",
+  "attestation_sha256": "f7f94996628d2cf567705128114a9cfd88e73610414b3a5cf5babcb226a8acb5"
+}

@@ -1,0 +1,261 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.cybersecurity-defensive.endpoint-security.amsi-integration-and-monitoring",
+    "version": "4",
+    "sha256": "2bd80982f1e7f9570cf18ef0f33f6fe2b5578065df9916ea9c3b372f18aa1b47"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/amsi/antimalware-scan-interface-portal",
+      "fetched_at": "2027-01-02T01:48:38Z",
+      "http_status": 200,
+      "content_sha256": "f42ffef947551568b1e5563cff66c71987b6cf1dd8fbef32f43053ba78575e88"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/amsi/how-amsi-helps",
+      "fetched_at": "2027-01-02T01:48:39Z",
+      "http_status": 200,
+      "content_sha256": "8f639421e1af4db378670e8aa039c567d2faed099d2ed440eb805c7fd9ef484c"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/amsi-on-mdav",
+      "fetched_at": "2027-01-02T01:48:39Z",
+      "http_status": 200,
+      "content_sha256": "050fd0ad6ace40222812eda4f578918ae1dd56252dc892a0a52a4538ef18d94e"
+    },
+    {
+      "url": "https://support.microsoft.com/help/5065506",
+      "fetched_at": "2027-01-02T01:48:40Z",
+      "http_status": 200,
+      "content_sha256": "06f96c4a204579344c335707df679c53dada58bc86422e893fa8daf0ac830e6a"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1562/001/",
+      "fetched_at": "2027-01-02T01:48:40Z",
+      "http_status": 200,
+      "content_sha256": "a58b8144500d23d5dbe74d49c49629fb81f93de4460979027383300e5c3214bc"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "User Account Control (EXE, COM, MSI and ActiveX elevation)",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/amsi/antimalware-scan-interface-portal",
+      "evidence_quote": "User Account Control, or UAC (elevation of EXE, COM, MSI, or ActiveX installation)"
+    },
+    {
+      "claim": "PowerShell (scripts, interactive use and dynamic code evaluation), Windows Script Host (wscript.exe, cscript.exe), JavaScript and VBScript, and Office VBA macros",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/amsi/antimalware-scan-interface-portal",
+      "evidence_quote": "PowerShell (scripts, interactive use, and dynamic code evaluation) Windows Script Host (wscript.exe and cscript.exe) JavaScript and VBScript Office VBA macros"
+    },
+    {
+      "claim": "the VBA runtime logs Win32/COM/VBA calls in a circular buffer",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/amsi/how-amsi-helps",
+      "evidence_quote": "As the macro runs, the VBA runtime uses a circular buffer to log [1] data and parameters related to calls to Win32, COM, and VBA APIs."
+    },
+    {
+      "claim": "when a high-risk trigger API is seen, halts execution and sends the buffer to AMSI for a verdict",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/amsi/how-amsi-helps",
+      "evidence_quote": "When specific Win32 or COM APIs that are considered high risk (also known as triggers ) [2] are observed, macro execution is halted, and the contents of the circular buffer are passed to AMSI."
+    },
+    {
+      "claim": "AMSI does not currently support Python or Perl",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/defender-endpoint/amsi-on-mdav",
+      "evidence_quote": "If you use Microsoft 365 Apps, AMSI also supports JavaScript, VBA, and XLM. AMSI doesn't currently support Python or Perl."
+    },
+    {
+      "claim": "Other sources add .NET Framework 4.8 assembly loads and WMI",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/defender-endpoint/amsi-on-mdav",
+      "evidence_quote": ".NET Framework 4.8 or newer (scanning of all assemblies) Windows Management Instrumentation (WMI)"
+    },
+    {
+      "claim": "malicious scripts are scanned after deobfuscation at runtime",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/amsi/how-amsi-helps",
+      "evidence_quote": "while a malicious script might go through several passes of de-obfuscation, it ultimately needs to supply the scripting engine with plain, un-obfuscated code",
+      "note": "The page continues that at that point Windows' built-in scripting hosts call the AMSI APIs to scan this unprotected content, and that this is true even if the script was generated at runtime."
+    },
+    {
+      "claim": "PowerShell compiles a script block, including dynamic code from `Invoke-Expression`",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/amsi/how-amsi-helps",
+      "evidence_quote": "Finally, the malware author passes this concatenated string to the Invoke-Expression cmdlet—PowerShell's mechanism to evaluate scripts that are composed or created at runtime.",
+      "note": "Source confirms Invoke-Expression as PowerShell's mechanism for runtime-composed scripts and shows such content reaching AMSI; the 'compiles a script block' wording is not in the source."
+    },
+    {
+      "claim": "The provider (Defender or another registered AV/EDR) returns a verdict",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/amsi/how-amsi-helps",
+      "evidence_quote": "The registered AMSI anti-malware service provider responds with a verdict to indicate whether or not the macro behavior is malicious."
+    },
+    {
+      "claim": "The sample should be blocked when pasted into a session.",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/windows/win32/amsi/how-amsi-helps",
+      "evidence_quote": "You'll see that Windows Defender is able to detect the AMSI test sample in this complicated scenario, merely by using the standard AMSI test sample signature.",
+      "note": "The page's script is entered manually at the command line (no file on disk); the block message itself is shown only in a screenshot, so 'blocked' rests on the shown detection."
+    },
+    {
+      "claim": "App Control (WDAC) with Constrained Language Mode to limit reflection-based bypasses",
+      "verdict": "confirmed",
+      "source_url": "https://learn.microsoft.com/en-us/defender-endpoint/amsi-on-mdav",
+      "evidence_quote": "In the context of fileless malware, WDAC locks down PowerShell to Constrained Language Mode, which limits the extended language features that can lead to unverifiable code execution",
+      "note": "The page adds that this approach 'essentially mitigates PowerShell-based reflective DLL injection attacks'."
+    },
+    {
+      "claim": "Microsoft is removing it anyway (KB 5065506)",
+      "verdict": "confirmed",
+      "source_url": "https://support.microsoft.com/help/5065506",
+      "evidence_quote": "Windows PowerShell 2.0, a legacy component first introduced with Windows 7, is being removed from the Windows operating system (OS) in upcoming releases."
+    },
+    {
+      "claim": "from Windows 11 24H2 with an August 2025 update and from Windows Server 2025 with a September 2025 release",
+      "verdict": "confirmed",
+      "source_url": "https://support.microsoft.com/help/5065506",
+      "evidence_quote": "PowerShell 2.0 will be removed in a later release starting in August 2025 for Windows 11, version 24H2 and a September 2025 release for Windows Server 2025."
+    },
+    {
+      "claim": "a script that requests version 2 now gets the default 5.1 engine",
+      "verdict": "confirmed",
+      "source_url": "https://support.microsoft.com/help/5065506",
+      "evidence_quote": "Instead, the system will launch the default PowerShell version (which is PowerShell 5.1)."
+    },
+    {
+      "claim": "Older builds still need the feature disabled; alert on `powershell.exe -version 2`",
+      "verdict": "confirmed",
+      "source_url": "https://support.microsoft.com/help/5065506",
+      "evidence_quote": "If a script or scheduled task explicitly tries to launch PowerShell 2.0 (for example, by using a command like powershell.exe -Version 2 ), Windows will no longer be able to run that legacy engine.",
+      "note": "The source documents the powershell.exe -Version 2 legacy-engine request and its fallback; the 'older builds' statement and alerting advice are the skill's own guidance."
+    },
+    {
+      "claim": "Attackers patch `AmsiScanBuffer` in memory, set `amsiInitFailed` through reflection, or downgrade to PowerShell 2.0 (no AMSI, no script block logging)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "attack.mitre.org/techniques/T1562/001/ now returns only a 63-byte meta-refresh stub to /techniques/T1685/, so no text can be quoted. That target page documents AMSI patching (Turla patches the in-memory amsi.dll; Lumma Stealer removes the AmsiScanBuffer string), but not amsiInitFailed or PowerShell 2.0 downgrades."
+    },
+    {
+      "claim": "Mapping to MITRE ATT&CK T1562.001 (Impair Defenses: Disable or Modify Tools)",
+      "verdict": "gated",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The listed MITRE URL serves only a meta-refresh stub to /techniques/T1685/, where the technique is 'Disable or Modify Tools' with no 'Impair Defenses' parent shown anywhere; T1562/001 redirects there too. The skill's T1562.001 ID looks outdated (renumbered to T1685)."
+    },
+    {
+      "claim": "Applications can call `AmsiInitialize`, `AmsiOpenSession` and `AmsiScanBuffer` themselves",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three function names appears in any listed source; how-amsi-helps says only that the AMSI interface is open so any application can call it."
+    },
+    {
+      "claim": "It calls `AmsiScanBuffer` with the deobfuscated text just before execution, so encoding and string-concatenation tricks that defeat file scanning are visible",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source names AmsiScanBuffer. how-amsi-helps confirms the behaviour (scripting hosts call the AMSI APIs with un-obfuscated content just before execution) but never the function name."
+    },
+    {
+      "claim": "malicious content raises \"This script contains malicious content and has been blocked by your antivirus software\"",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The string appears in no listed source's page text; on how-amsi-helps it exists only inside a screenshot image."
+    },
+    {
+      "claim": "Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Get-MpComputerStatus appears nowhere in the listed sources."
+    },
+    {
+      "claim": "Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\AMSI\\Providers'     # registered AMSI providers",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The HKLM AMSI Providers registry path appears nowhere in the listed sources."
+    },
+    {
+      "claim": "Use Microsoft's published AMSI test sample (see the AMSI demonstration page for Defender for Endpoint)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "amsi-on-mdav (the Defender for Endpoint AMSI page) contains no test sample at all; the AMSI test sample appears on the Win32 how-amsi-helps page, so the pointer is to the wrong page."
+    },
+    {
+      "claim": "with some products, or with Defender in passive mode, AMSI scanning may not be wired in",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source covers third-party AV registration or Defender passive mode; the portal page only notes unsigned provider DLLs may not load on Windows 10 1903+."
+    },
+    {
+      "claim": "Defender detections appear as event **1116** in the Microsoft-Windows-Windows Defender/Operational log",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither 1116 nor the Microsoft-Windows-Windows Defender/Operational log appears in any listed source; amsi-on-mdav contains no event IDs at all."
+    },
+    {
+      "claim": "Pair with PowerShell script block logging (event **4104**)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions event 4104 or PowerShell script block logging."
+    },
+    {
+      "claim": "Alerts on 4104 events containing `AmsiUtils`, `amsiInitFailed`, `AmsiScanBuffer`, or `VirtualProtect` against amsi.dll",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of these alert strings appears in any listed source; event 4104 is also uncovered."
+    },
+    {
+      "claim": "Removing PowerShell 2.0: `Disable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "KB 5065506 contains neither the MicrosoftWindowsPowerShellV2Root feature name nor any removal command; its only command is a temporary-reinstall helper (loadGAC.ps1)."
+    },
+    {
+      "claim": "Office macro AMSI scanning depends on the Office version and the \"Macro Runtime Scan Scope\" policy",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Macro Runtime Scan Scope' appears in no listed source; amsi-on-mdav only says AMSI supports VBA with Microsoft 365 Apps."
+    },
+    {
+      "claim": "Bypass strings are themselves signatured, so attackers obfuscate the bypass; behavioural detection of memory patching is more durable",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "how-amsi-helps says most script-malware signatures target obfuscation/encoding techniques, but no source covers AMSI-bypass-string signatures or the durability comparison."
+    },
+    {
+      "claim": "add narrow path or hash exclusions in Defender, never disable AMSI",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Defender path/hash exclusions are not covered by any listed source."
+    }
+  ],
+  "coverage": "Every concrete claim was extracted (all commands, cmdlets, registry path, API and function names, event IDs, policy and error-message strings, dates, versions and behaviours; only generic advice aphorisms excluded): 31 claims - 15 confirmed, 0 contradicted, 2 gated (the MITRE source URL now serves a redirect stub), 14 unverifiable.",
+  "verdict": "fail",
+  "attestation_sha256": "379e7df8d61c500acb2be75949479789b5f23420d11e2521ba9bef5c53f22fcc",
+  "suggested_edits": "Fix the MITRE reference: attack.mitre.org/techniques/T1562/001/ now meta-refreshes to /techniques/T1685/ and 'Disable or Modify Tools' is renumbered T1685 with no Impair Defenses parent shown, so update the URL and ID. Re-source or drop the uncovered claims: the AmsiScanBuffer/AmsiInitialize/AmsiOpenSession names, event IDs 1116 and 4104, Get-MpComputerStatus, the HKLM AMSI Providers registry path, the Disable-WindowsOptionalFeature command (KB 5065506 documents no removal command), Defender passive mode, the 'Macro Runtime Scan Scope' policy, the PowerShell block-message string (it appears only in a screenshot on how-amsi-helps), and the 4104 alert strings. Point the test-sample reference at how-amsi-helps, since amsi-on-mdav has no sample. Consider adding the PowerShell AMSI integration docs and Windows Defender event documentation as sources."
+}

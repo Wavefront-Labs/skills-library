@@ -1,0 +1,209 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.computer-graphics-engineering.gpu-optimisation.nvidia-reflex-and-amd-anti-lag",
+    "version": "2",
+    "sha256": "0bc6f7b4930680896d51b44bd8c44c04cd021ae3ec95a3518ccc0961bd295d0a"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://developer.nvidia.com/performance-rendering-tools/reflex",
+      "fetched_at": "2027-01-02T00:49:11Z",
+      "http_status": 200,
+      "content_sha256": "3c508d7e7ceccfddaeb8438d1c2491cb828746a9755ede0295476126437b1125"
+    },
+    {
+      "url": "https://gpuopen.com/anti-lag-2/",
+      "fetched_at": "2027-01-02T00:49:12Z",
+      "http_status": 200,
+      "content_sha256": "222492e6f46c359cf0d6d8cd0435aa4cc854941f35efc647f905b8084cee05dc"
+    },
+    {
+      "url": "https://github.com/NVIDIAGameWorks/Streamline",
+      "fetched_at": "2027-01-02T00:49:12Z",
+      "http_status": 200,
+      "content_sha256": "9d411a4943c2ad34e605d4db980f21fe5ff317db25e0ed543e35e0b4f3b4aa59"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "When GPU-bound, the CPU runs ahead and queues frames",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Reflex page only says Low-Latency Mode works by 'eliminating the GPU render queue and reducing CPU back pressure in GPU-bound scenarios'; no source describes the CPU running ahead to queue frames."
+    },
+    {
+      "claim": "input sampled at the start of a CPU frame is\ndisplayed 2-3 frames later",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source gives a 2-3 frame input-to-display figure; gpuopen's Latency Monitor text says native game latency 'is usually close to 3, 4 or 5 frames', a different measure."
+    },
+    {
+      "claim": "Latency = queue depth x frame time + render time.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "This latency formula appears in none of the three fetched sources."
+    },
+    {
+      "claim": "The game calls a **sleep** function at the start of each frame",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Reflex landing page describes just-in-time alignment but never a per-frame sleep call; no listed source documents the sleep API."
+    },
+    {
+      "claim": "work finishes \"just in time\" for the GPU, keeping the render queue empty",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/performance-rendering-tools/reflex",
+      "evidence_quote": "Integrate this mode to align game engine work to complete just-in-time for rendering, eliminating the GPU render queue and reducing CPU back pressure in GPU-bound scenarios."
+    },
+    {
+      "claim": "later, cutting latency (often 30-50% when GPU-bound).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source contains any latency-reduction percentage; both vendors describe reductions only qualitatively."
+    },
+    {
+      "claim": "Integration via Reflex SDK (NVAPI) or Streamline:",
+      "verdict": "confirmed",
+      "source_url": "https://developer.nvidia.com/performance-rendering-tools/reflex",
+      "evidence_quote": "If Streamline does not work for your needs, download the Reflex SDK to integrate low-latency mode into your game.",
+      "note": "The same page's 'Integrate Reflex SDK Through Streamline' section and system requirements 'Dependencies : NVAPI' cover the NVAPI half of the claim."
+    },
+    {
+      "claim": "NvAPI_D3D_SetSleepMode(device, &params) with bLowLatencyMode = true (and boost optional)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "NvAPI_D3D_SetSleepMode, bLowLatencyMode and boost appear in none of the three sources; the Reflex page is a landing page with no API reference."
+    },
+    {
+      "claim": "NvAPI_D3D_Sleep(device);                                 // before input sampling / simulation",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "NvAPI_D3D_Sleep is not documented on any of the three listed sources."
+    },
+    {
+      "claim": "NvAPI_D3D_SetLatencyMarker(device, SIMULATION_START), ... SIMULATION_END, RENDERSUBMIT_START, RENDERSUBMIT_END, PRESENT_START, PRESENT_END;",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Reflex page mentions markers generically ('developers can implement measurement markers that help calculate and visualize PC latency') but never the SetLatencyMarker API or the marker names."
+    },
+    {
+      "claim": "// INPUT_SAMPLE marker when reading input; TRIGGER_FLASH for click-to-photon test tools",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "INPUT_SAMPLE and TRIGGER_FLASH appear on no listed source; the Reflex page mentions click-to-photon latency only as a goal, not as marker names."
+    },
+    {
+      "claim": "Vulkan: `VK_NV_low_latency2`. Markers let the driver and tools (FrameView, GeForce overlay \"PC\nLatency\") measure each stage.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "VK_NV_low_latency2, FrameView and the GeForce overlay PC Latency feature appear on none of the sources; the Reflex page does say markers 'help calculate and visualize PC latency' and metrics are 'broken down by game pipeline stage'."
+    },
+    {
+      "claim": "SDK with a similar in-game integration: call `AntiLag2::Update` (or the D3D12/Vulkan variants)",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The page references 'the Radeon Anti-Lag 2 Update() function' and DirectX 12/Vulkan driver support, but the C++ names (AMD::AntiLag2DX11::Update / AntiLag2DX12::Update) are documented only in the SDK readme on GitHub, an unlisted source."
+    },
+    {
+      "claim": "once per frame right before input polling; the driver delays the CPU to minimise queueing",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "gpuopen states AL 2's insertion point is 'just before the user controls are sampled' (covers placement); 'once per frame' and the driver CPU-delay mechanism are not stated on any listed source."
+    },
+    {
+      "claim": "supported Radeon drivers/GPUs. Integrate via the FidelityFX SDK.",
+      "verdict": "confirmed",
+      "source_url": "https://gpuopen.com/anti-lag-2/",
+      "evidence_quote": "Hardware: AMD RDNA™ 1 architecture-based products, including the AMD Radeon™ RX 5000 Series and newer. Driver: AMD Software: Adrenalin Edition™ 24.6.1 and onwards for DirectX® 11 support.",
+      "note": "Driver bullets continue with Adrenalin 24.7.1 for DirectX 12 and 24.9.1 for Vulkan; the same page's FidelityFX SDK 1.1.1 release card states 'support for AL2', covering the FidelityFX half."
+    },
+    {
+      "claim": "Place the sleep/update call before input sampling, not after.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "gpuopen confirms the Anti-Lag 2 half ('AL 2's point of insertion is ... just before the user controls are sampled'); the Reflex sleep-call placement is stated on none of the listed sources."
+    },
+    {
+      "claim": "Frame generation (DLSS FG / FSR FG) adds latency; Reflex/Anti-Lag are required/recommended",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No source states that frame generation adds latency or that Reflex/Anti-Lag are required alongside; gpuopen only documents the AL 2 UE plugin interoperating with AMD FSR Frame Generation enabled."
+    },
+    {
+      "claim": "Frame rate limiters: use the Reflex-aware limiter or let Reflex handle pacing; external limiters\n  can conflict.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Reflex page and Streamline README never mention limiters; gpuopen's bullet 'Optionally also limit frame rate' is about Anti-Lag 2 itself, not Reflex-aware limiting or external-limiter conflicts."
+    },
+    {
+      "claim": "NVIDIA FrameView / overlay PC Latency (needs markers); LDAT or high-speed camera for end-to-end.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "FrameView and LDAT appear on none of the sources; the Reflex page says only that measurement markers help calculate and visualize PC latency."
+    },
+    {
+      "claim": "Compare GPU-bound scenarios with Reflex off/on; CPU-bound scenes see little change.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No source discusses low-latency-mode results in CPU-bound scenes; the Reflex page attributes CPU-bound latency reduction to Frame Warp ('Lowers latency in GPU- and CPU-bound scenarios'), a separate feature."
+    },
+    {
+      "claim": "Missing or misordered markers make metrics wrong and can reduce effectiveness.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Marker ordering and its effect on metrics are not discussed on any listed source."
+    },
+    {
+      "claim": "Anti-cheat/injection-based driver-level \"Anti-Lag+\" was withdrawn; use the SDK path (Anti-Lag 2).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'Anti-Lag+' appears nowhere on the gpuopen page, which only contrasts 'the driver-based AL 1' with the in-game AL 2 SDK; no listed source covers the withdrawal."
+    },
+    {
+      "claim": "PC latency reduced in GPU-bound tests with no frame rate loss beyond a few percent.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify-section self-check; no listed source quantifies expected latency gains or frame-rate cost."
+    },
+    {
+      "claim": "Markers present for each stage in latency tools.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Verify-section self-check; the sources name no latency tools showing per-stage markers."
+    }
+  ],
+  "coverage": "Every command, flag, marker name, number and behaviour statement in the skill body was taken as a claim: the queue-depth latency model with its 2-3 frames and 30-50% figures, each API line (NvAPI_D3D_SetSleepMode flags, NvAPI_D3D_Sleep placement, the NvAPI_D3D_SetLatencyMarker marker list, INPUT_SAMPLE/TRIGGER_FLASH, VK_NV_low_latency2, AntiLag2::Update and its D3D12/Vulkan variants), and every Requirements, Measuring, Gotcha and Verify bullet, split at the file's line wraps; all three listed sources were fetched (HTTP 200) and read, and each claim was checked against every page's text.",
+  "verdict": "fail",
+  "suggested_edits": "Fail is driven by source choice rather than wrong claims. The NVIDIA source is a marketing landing page with no API reference: swap or supplement it with the Reflex SDK docs and Streamline's docs/ProgrammingGuideReflex.md (linked from the listed Streamline README; fetched today, HTTP 200), which lists Reflex Low Latency and Frame Rate Limiter sub-features (sl::ReflexOptions::mode, sl::ReflexOptions::frameLimitUs) and says the application 'should always call slReflexSleep and slPCLSetMarker' - that covers the sleep/marker claims and the Reflex-aware limiter. For Anti-Lag 2, add the SDK readme on GitHub (https://github.com/GPUOpen-LibrariesAndSDKs/AntiLag2-SDK, linked from the fetched gpuopen page; fetched today, HTTP 200), which documents AMD::AntiLag2DX11::Update and AMD::AntiLag2DX12::Update 'at the point just before the game polls for input' with an optional framerate-limiter parameter, covering the API variants, the call placement and part of the limiter guidance. No fetched page covers the 2-3 frames or 30-50% figures, the queue-depth latency formula, FrameView/LDAT/GeForce overlay tooling, VK_NV_low_latency2, the frame-generation latency interaction or the Anti-Lag+ withdrawal - those need NVIDIA/AMD announcement and docs pages. Bump version and re-review after updating sources.",
+  "attestation_sha256": "c916b0bb8f0be5c3b38c927b6eec65f15d144114bd8ecca9128ca0bae03fcff3"
+}

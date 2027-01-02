@@ -1,0 +1,126 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.database-administration.time-series-databases.tsdb-iot-schema-design",
+    "version": "2",
+    "sha256": "ceb49122dc93a7e99b79e1b4a3f42a202e54311b99d9f0b43d154ec92fd26e08"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://prometheus.io/docs/prometheus/latest/storage/",
+      "fetched_at": "2027-01-01T23:51:28Z",
+      "http_status": 200,
+      "content_sha256": "481f4ca764c267c5420534cb0bb7f0874ab35439e10118abbb92e6ede33fc066"
+    },
+    {
+      "url": "https://docs.timescale.com/",
+      "fetched_at": "2027-01-01T23:51:28Z",
+      "http_status": 200,
+      "content_sha256": "11dc0b330df95b744d7b18959162357e0e9f8a2470b1a7e119a10e24de3cc6cf"
+    },
+    {
+      "url": "https://docs.influxdata.com/influxdb/v2/",
+      "fetched_at": "2027-01-01T23:51:28Z",
+      "http_status": 200,
+      "content_sha256": "b6a2eea619090ae74141f370de7ec3c39707704e4e010350b698804ee5d8f907"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Wide row per reading time: `(time, device_id, temp, humidity, battery)` suits sensors reporting several values together",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source discusses row layout: the Prometheus page describes its label-based TSDB (two-hour blocks, WAL, retention) and the Timescale and InfluxDB URLs are landing/index pages; 'device_id' and any row-schema guidance never appear in the fetched texts."
+    },
+    {
+      "claim": "narrow `(time, device_id, metric, value)` suits sparse or heterogeneous metrics",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither the Prometheus storage page nor the Timescale/Tiger Data and InfluxDB landing pages mention narrow or long-format schemas, sparse or heterogeneous metrics, or a metric/value column pair."
+    },
+    {
+      "claim": "Keep device metadata (location, model, firmware) in a separate relational table joined by `device_id`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Tiger Data landing page calls TimescaleDB a relational database for time-series data but gives no schema advice; 'device_id', 'firmware' and 'metadata' do not appear in any fetched source."
+    },
+    {
+      "claim": "do not repeat it per row",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source addresses normalising device metadata or repeating it per row."
+    },
+    {
+      "claim": "Use device-assigned UTC timestamps and also store ingest time to measure lag",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "None of the three fetched pages mentions UTC, device-assigned timestamps, ingest time or lag; the Prometheus page's timestamps concern block windows and retention only."
+    },
+    {
+      "claim": "Use smallint or int codes for status values",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions status codes or smallint/int column types; 'smallint' does not appear in any fetched text."
+    },
+    {
+      "claim": "typed numeric columns compress better than text/JSON",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Tiger Data page only advertises 'Transparent columnar compression that reduces storage by up to 95%' without comparing column types, and Prometheus's 'average of only 1-2 bytes per sample' concerns its own sample encoding, not numeric-vs-text columns."
+    },
+    {
+      "claim": "Partition or order by `(device_id, time)` for per-device queries, time-only for fleet scans",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The Tiger Data landing page mentions automatic time-based partitioning and hypertables, but nothing about a (device_id, time) key, per-device query patterns or fleet scans; Prometheus blocks are time-windowed only."
+    },
+    {
+      "claim": "Plan late and out-of-order data with idempotent keys `(device_id, time)`",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No fetched source text covers late or out-of-order data or idempotent keys; the InfluxDB landing page shows only a 'Handle duplicate points' link title with no content on the page."
+    },
+    {
+      "claim": "Storing JSON blobs per reading prevents column compression and server-side aggregation",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source mentions JSON blobs; the only 'json' occurrences in the fetched texts are Prometheus's meta.json filename and an InfluxDB task-tutorial link, and no page discusses server-side aggregation of JSON row data."
+    },
+    {
+      "claim": "Per-device last-24h query runs in milliseconds",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check expectation for the reader's deployment; no listed source states a per-device query latency, and 'milliseconds' does not appear in the fetched texts."
+    },
+    {
+      "claim": "Row size and compressed size per day match the capacity estimate",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check expectation; the closest source text is Prometheus's server capacity formula (retention_time_seconds * ingested_samples_per_second * bytes_per_sample), which is about Prometheus disk sizing, not row or compressed size per day."
+    }
+  ],
+  "coverage": "Every concrete statement in the skill body was taken as a claim - the six Steps bullets split into their component rules (wide vs narrow row, separate metadata table, UTC plus ingest time, smallint status codes, numeric-column compression, partition ordering, idempotent keys), the Gotcha sentence, and both Verify lines; the skill contains no commands, flags or settings, so these behaviours and numbers are the whole of it; all three listed sources were fetched (HTTP 200) and read, and every claim was checked against each page.",
+  "verdict": "fail",
+  "suggested_edits": "Nothing in the skill is covered by the listed sources: the Prometheus page is TSDB internals (two-hour blocks, WAL, retention flags, 1-2 bytes per sample) and the Timescale and InfluxDB URLs are landing/index pages with no schema-design text. Swap in content pages: InfluxDB's schema-design best practices (https://docs.influxdata.com/influxdb/v2/write-data/best-practices/schema-design/, fetched today, HTTP 200) covers tag/field choices, storing metadata in tags and numeric values as field values, backing the metadata and numeric-type bullets; Tiger Data's hypertable page (https://www.tigerdata.com/docs/learn/hypertables/understand-hypertables/, fetched today, HTTP 200) states hypertables 'automatically partition your time-series data by time and optionally by other dimensions', partly backing the partitioning bullet; sources for wide-vs-narrow rows, UTC plus ingest time, the JSON-blob gotcha and the duplicate-point/idempotency rule are still needed. Bump version and re-review after updating sources.",
+  "attestation_sha256": "afdd2b5547924deae94a31e50697dcd25e88abc0f9fceb09655e6a2be06d7b12"
+}

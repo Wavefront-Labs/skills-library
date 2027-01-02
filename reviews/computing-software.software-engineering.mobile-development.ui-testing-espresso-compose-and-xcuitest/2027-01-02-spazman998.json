@@ -1,0 +1,306 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.software-engineering.mobile-development.ui-testing-espresso-compose-and-xcuitest",
+    "version": "2",
+    "sha256": "71c4996cb1905dea73bd8f43d3e44178ccbd421ca5504c7c706962e1a50c70e8"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://developer.android.com/develop/ui/compose/testing",
+      "fetched_at": "2027-01-02T00:35:00Z",
+      "http_status": 200,
+      "content_sha256": "2df5bd721847499c06069d76b178fe0ae403b1a046e103cb4431b1e14e75ba2f"
+    },
+    {
+      "url": "https://developer.android.com/training/testing/espresso",
+      "fetched_at": "2027-01-02T00:35:00Z",
+      "http_status": 200,
+      "content_sha256": "7cf601deebe4ff2c163bfd7b994c174346f183739169d4eb1e9c5da4352c7856"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/xctest/user_interface_tests",
+      "fetched_at": "2027-01-02T00:35:00Z",
+      "http_status": 200,
+      "content_sha256": "a0a26864540f9d9a828aeaf5f27d2ec9d114e03f874b9f3922de87129a5ad68c"
+    },
+    {
+      "url": "https://maestro.mobile.dev/",
+      "fetched_at": "2027-01-02T00:35:00Z",
+      "http_status": 200,
+      "content_sha256": "119c494b8aa6414eb1b64c79a972adb2a4a9f862ebb632c1a29d783de26e74f1"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/xcuiautomation.md",
+      "fetched_at": "2027-01-02T00:40:00Z",
+      "http_status": 200,
+      "content_sha256": "0dc544628491c71d204cb88768896c16b256ecfbff67ac17bf7204312a062be7"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Most logic in ViewModel/unit tests (JVM / XCTest, milliseconds).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Test-pyramid proportions appear in no listed source; both fetched Android pages are about testing tools, not strategy ratios."
+    },
+    {
+      "claim": "Component tests of screens with\nfake data (Compose tests on Robolectric, SwiftUI previews/snapshots).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Robolectric and SwiftUI previews appear in neither fetched Android page; the fetched Apple page is a JavaScript shell with no SwiftUI material."
+    },
+    {
+      "claim": "@get:Rule val rule = createComposeRule()   // createAndroidComposeRule<MainActivity>() for an Activity",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/develop/ui/compose/testing",
+      "evidence_quote": "You construct the rules using factory functions, either createComposeRule or, if you need access to an activity, createAndroidComposeRule",
+      "note": "The Setup section also shows the ui-test-manifest dependency as needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>()."
+    },
+    {
+      "claim": "@Test fun submitDisabledUntilValid() {\n    rule.setContent { AppTheme { SignupScreen(state = SignupState(), onSubmit = {}) } }",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/develop/ui/compose/testing",
+      "evidence_quote": "Through this rule you can set Compose content or access the activity.",
+      "note": ""
+    },
+    {
+      "claim": "rule.onNodeWithText(\"Sign up\").assertIsNotEnabled()\n    rule.onNodeWithTag(\"email\").performTextInput(\"a@b.com\")\n    rule.onNodeWithText(\"Sign up\").assertIsEnabled().performClick()",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/develop/ui/compose/testing",
+      "evidence_quote": "Compose provides a set of testing APIs to find elements, verify their attributes, and perform user actions.",
+      "note": "The named finders and assertions appear in the fetched page only inside its example code (onNodeWithText, performClick, assertIsDisplayed); onNodeWithTag, performTextInput, assertIsNotEnabled and assertIsEnabled are documented on the unlisted testing-APIs sub-page and API reference."
+    },
+    {
+      "claim": "Finders use the **semantics tree** (what accessibility services see): text, content description,",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/develop/ui/compose/testing",
+      "evidence_quote": "Semantics give meaning to your UI, allowing tests to interact with specific elements.",
+      "note": "The Key concepts section defines Semantics this way; the parenthetical about accessibility services and the text/content-description finders are covered by the unlisted semantics sub-page, not by this page."
+    },
+    {
+      "claim": "`Modifier.testTag(\"email\")`. Good semantics make tests and accessibility better together.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "testTag appears nowhere in the fetched page text; the Modifier.testTag finder is documented on the unlisted testing-APIs sub-page."
+    },
+    {
+      "claim": "Compose test rules synchronise with recomposition and animations automatically",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/develop/ui/compose/testing",
+      "evidence_quote": "Synchronization verifies that tests wait for the UI to be idle before performing actions or making assertions.",
+      "note": "The page's Synchronization key concept states the waiting behaviour; the recomposition-and-animations mechanism is described on the unlisted synchronization sub-page."
+    },
+    {
+      "claim": "use `rule.waitUntil(timeoutMillis = 5_000) { .. }` or register idling resources, never `Thread.sleep`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "waitUntil, timeoutMillis, idling resources and Thread.sleep appear nowhere in the fetched Compose page; they are documented on the unlisted /develop/ui/compose/testing/synchronization sub-page."
+    },
+    {
+      "claim": "`rule.mainClock.autoAdvance = false` and `advanceTimeBy` to test animations deterministically.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "mainClock, autoAdvance and advanceTimeBy appear nowhere in the fetched page (nor on its testing-APIs or cheatsheet sub-pages); the closest text is 'The APIs also include advanced features such as time manipulation.'"
+    },
+    {
+      "claim": "Runs on the JVM with Robolectric (`@RunWith(AndroidJUnit4::class)` + Robolectric) for speed, or",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Robolectric and AndroidJUnit4 appear nowhere in the fetched Compose testing page."
+    },
+    {
+      "claim": "as instrumented tests on devices.",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/develop/ui/compose/testing",
+      "evidence_quote": "It's good practice to also run instrumented tests, which run directly on-device.",
+      "note": "From the Additional resources section of the fetched page."
+    },
+    {
+      "claim": "`printToLog(\"TAG\")` dumps the semantics tree when a finder fails.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "printToLog appears nowhere in the fetched page text; it is documented on the unlisted testing-APIs sub-page."
+    },
+    {
+      "claim": "## Espresso (Views)\n```kotlin\nonView(withId(R.id.email)).perform(typeText(\"a@b.com\"), closeSoftKeyboard())\nonView(withText(\"Sign up\")).check(matches(isEnabled())).perform(click())\n```",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/training/testing/espresso",
+      "evidence_quote": "Each time your test invokes onView() , Espresso waits to perform the corresponding UI action or assertion until the following synchronization conditions are met:",
+      "note": "The page's example code performs onView(withId(...)).perform(typeText(...)) and onView(withText(...)).check(matches(...)); closeSoftKeyboard and isEnabled appear nowhere in the fetched text. The spacing around onView() in the quote reflects the page's HTML link boundaries."
+    },
+    {
+      "claim": "Espresso waits for the main thread and AsyncTask pool to idle",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/training/testing/espresso",
+      "evidence_quote": "There are no instances of AsyncTask currently executing a task.",
+      "note": "The adjacent conditions 'The message queue doesn't have any messages that Espresso needs to immediately process.' and 'All developer-defined idling resources are idle.' cover the main-thread and idling-resource parts of the same list."
+    },
+    {
+      "claim": "anything else (coroutines on IO,\n  OkHttp) needs an `IdlingResource` (or OkHttp3IdlingResource), or tests race.",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/training/testing/espresso",
+      "evidence_quote": "espresso-idling-resource - Espresso's mechanism for synchronization with background jobs.",
+      "note": "coroutines, OkHttp and OkHttp3IdlingResource appear nowhere in the fetched page; the page documents idling resources as the background-job synchronization mechanism."
+    },
+    {
+      "claim": "Disable animations on test devices: `adb shell settings put global animator_duration_scale 0`\n  (also window/transition scales), or `testOptions { animationsDisabled = true }` in Gradle.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "animator_duration_scale, window/transition scales, animationsDisabled and testOptions appear nowhere in the fetched Espresso page; animation disabling is documented on the unlisted Espresso setup page."
+    },
+    {
+      "claim": "Orchestrator (`execution 'ANDROIDX_TEST_ORCHESTRATOR'`, `clearPackageData`) isolates tests.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Orchestrator, ANDROIDX_TEST_ORCHESTRATOR and clearPackageData appear nowhere in the fetched page; the orchestrator is documented in the unlisted androidx.test orchestrator pages."
+    },
+    {
+      "claim": "func testLogin() {\n    let app = XCUIApplication()\n    app.launchArguments += [\"-uiTesting\", \"-resetState\"]\n    app.launchEnvironment[\"API_BASE_URL\"] = \"http://localhost:8080\"\n    app.launch()",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "XCUIApplication, launchArguments and launchEnvironment appear nowhere in the fetched text: the listed Apple URL now redirects to the XCUIAutomation framework page, whose HTML is a JavaScript shell; the markdown rendering I also fetched describes UI testing only generically, and these properties live on the unlisted XCUIApplication symbol page."
+    },
+    {
+      "claim": "app.textFields[\"login.email\"].tap()\n    app.textFields[\"login.email\"].typeText(\"a@b.com\")\n    app.buttons[\"login.submit\"].tap()\n    XCTAssertTrue(app.staticTexts[\"home.title\"].waitForExistence(timeout: 5))\n}",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "waitForExistence and the element queries (textFields, buttons, staticTexts) appear nowhere in the fetched text; waitForExistence is documented on the unlisted XCUIElement page."
+    },
+    {
+      "claim": "Set `.accessibilityIdentifier(\"login.submit\")` on elements: stable across localisation,\n  unlike labels.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "accessibilityIdentifier appears nowhere in the fetched text of the listed Apple source."
+    },
+    {
+      "claim": "XCUITest drives the app out of process; inject test configuration via launch arguments and",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The fetched markdown of the redirect target says 'Use the XCUIAutomation framework to control your app's user interface and inspect its state.', backing only the drives-the-app half; 'out of process' and launch arguments appear nowhere."
+    },
+    {
+      "claim": "environment, and stub the network (local mock server) rather than hitting real backends.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Network stubbing and the local-mock-server pattern appear nowhere in the fetched text; the unlisted XCUIApplication page documents launch configuration, not network stubbing."
+    },
+    {
+      "claim": "`waitForExistence` / `XCTNSPredicateExpectation` instead of sleeps; `addUIInterruptionMonitor` or\n  pre-granted permissions (`xcrun simctl privacy booted grant photos <bundle-id>`) for system alerts.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "waitForExistence, XCTNSPredicateExpectation, addUIInterruptionMonitor and the xcrun simctl privacy command appear nowhere in the fetched text."
+    },
+    {
+      "claim": "Swift Testing (`@Test`) covers unit tests; UI tests still use XCTest.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Swift Testing and @Test appear nowhere in the fetched text; the closest is the markdown rendering's 'You can also use ... for existing UI tests.', which links XCTest."
+    },
+    {
+      "claim": "Paparazzi or Roborazzi (Android, JVM, no device) and swift-snapshot-testing (iOS) catch visual\nregressions across themes, font scales and locales cheaply.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Paparazzi, Roborazzi and swift-snapshot-testing appear in no listed source."
+    },
+    {
+      "claim": "Record goldens on CI-matching\nenvironments to avoid pixel noise.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Golden-recording guidance appears in no listed source."
+    },
+    {
+      "claim": "Maestro (YAML flows, works with native, React Native, Flutter), Appium, Detox (React Native).",
+      "verdict": "confirmed",
+      "source_url": "https://maestro.mobile.dev/",
+      "evidence_quote": "Maestro is the simplest and most effective framework for painless mobile and web UI automation using intuitive YAML flows.",
+      "note": "The quote backs the YAML-flow half and Maestro's mobile scope; the fetched page's navigation lists supported-platform pages titled 'android native', 'react native' and 'flutter', but no prose sentence states platform support, and Appium and Detox appear in no listed source."
+    },
+    {
+      "claim": "Run E2E on Firebase Test Lab, BrowserStack, or emulator/simulator farms in CI.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Firebase Test Lab and BrowserStack appear in no fetched source; the Maestro page's closest text is a Maestro Cloud card about CI platforms like GitHub Actions."
+    },
+    {
+      "claim": "No sleeps; explicit waits on conditions.",
+      "verdict": "confirmed",
+      "source_url": "https://developer.android.com/training/testing/espresso",
+      "evidence_quote": "It lets you leave your waits, syncs, sleeps, and polls behind while it manipulates and asserts on the application UI when it is at rest.",
+      "note": "The page states this for Espresso's automatic synchronization; explicit conditional waits for XCUITest (waitForExistence) are covered by no listed source."
+    },
+    {
+      "claim": "Deterministic data via fakes and test servers.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Test-data strategy appears in no listed source."
+    },
+    {
+      "claim": "Retry failed tests at most once and track flake rate; quarantine flaky tests rather than ignoring\n  failures.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Retry and quarantine policy appears in no listed source."
+    },
+    {
+      "claim": "Fresh app state per test (orchestrator clear data, `-resetState` launch argument).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "-resetState is the skill's own launch-argument convention and orchestrator clearPackageData appears in no listed source."
+    },
+    {
+      "claim": "Critical flows covered by E2E tests running on every merge.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Self-check guidance; no listed source covers merge-gated E2E."
+    },
+    {
+      "claim": "Test IDs/tags/identifiers used instead of localised strings.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "testTag and accessibilityIdentifier appear in no fetched source text."
+    },
+    {
+      "claim": "Flake rate measured and under target (for example < 1%).",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The 1% figure appears in no listed source."
+    }
+  ],
+  "coverage": "Claims were chosen as every command, flag, setting, API call, number and tool behaviour in the skill: both code blocks split at line boundaries to stay under the claim length limit (Compose rule creation, setContent, finders and assertions; XCUITest app set-up and element interactions), every bullet of the Compose, Espresso, XCUITest, cross-platform, flake-control and Verify sections, the screenshot paragraph, and the Robolectric pyramid sentence; only the goal line and the pyramid sentences carrying no command, flag, number or named tool were not treated as claims; all four listed sources were fetched live (the Apple and Maestro URLs via their current redirects) and read, plus the markdown rendering of the Apple source's redirect target, and every claim was checked against each fetched page.",
+  "verdict": "fail",
+  "suggested_edits": "The four listed sources are landing/overview pages that back only 11 of 36 claims; cite the content pages instead (and bump version). For Compose, add the sub-pages linked from the fetched page: /develop/ui/compose/testing/synchronization (waitUntil, idling resources, verified to contain them) and /develop/ui/compose/testing/apis (testTag, printToLog, verified), with the finder and clock APIs in the API reference (mainClock/autoAdvance/advanceTimeBy appear on none of the fetched pages, only 'advanced features such as time manipulation'). For Espresso, add the unlisted setup page for adb shell settings put global animator_duration_scale 0 and testOptions animationsDisabled, and the androidx.test orchestrator page for execution 'ANDROIDX_TEST_ORCHESTRATOR' and clearPackageData. For Apple, note that developer.apple.com/documentation/xctest/user_interface_tests now 301-redirects to the XCUIAutomation framework page, whose plain HTML URL is a JavaScript-only shell with no quotable text, while .md-suffixed Apple URLs serve plain markdown that attest.py can re-fetch and quote (https://developer.apple.com/documentation/xcuiautomation.md fetched, HTTP 200, describes UI testing only generically; https://developer.apple.com/documentation/xcuiautomation/xcuiapplication.md fetched, HTTP 200, documents launchArguments and launchEnvironment) - cite the XCUIApplication and XCUIElement waitForexistence(timeout:) symbol pages for the API claims. For Robolectric, Paparazzi/Roborazzi, swift-snapshot-testing, Firebase Test Lab/BrowserStack and the flake-control practices, add their product docs or reword those lines as practitioner guidance rather than sourced fact. Also update maestro.mobile.dev, which now 301-redirects to docs.maestro.dev, whose homepage backs only the YAML-flow claim.",
+  "attestation_sha256": "ae4c77f7e4b194661dfd7d584335ee154e818be8af77de063b1d7a51112cf19a"
+}

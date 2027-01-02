@@ -1,0 +1,162 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.digital-forensics-incident-response.volatility.analysing-vmware-and-hyper-v-snapshot-memory",
+    "version": "3",
+    "sha256": "98241c1f8a9cbbc67c8fbea4f9a95c36daf8a277534af85932c3371af60e60a2"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://volatility3.readthedocs.io/en/latest/",
+      "fetched_at": "2027-01-02T01:41:08Z",
+      "http_status": 200,
+      "content_sha256": "f5b3be2fc40c2ea71bfb57cb20a3a9a88e9a0b999a8deb05c92b2f4d417f0200"
+    },
+    {
+      "url": "https://github.com/ufrisk/MemProcFS",
+      "fetched_at": "2027-01-02T01:41:08Z",
+      "http_status": 200,
+      "content_sha256": "36baa06684aa56e13c114b8533df5376fa70cdfacb8b3e016feb3909e90867da"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Suspend creates `<vm>.vmss` + `<vm>.vmem`; a snapshot with memory creates",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'vmss', 'vmsn' and 'vmem' appear nowhere in the fetched Volatility 3 docs landing page; on the MemProcFS page 'vmem' occurs only as the repository directory name 'm_vmemd'. Neither source states the suspend/snapshot file naming."
+    },
+    {
+      "claim": "The `.vmem` is the RAM; the `.vmss`/`.vmsn` holds the memory region layout.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "No listed source describes the contents of these files: neither fetched page says what .vmem, .vmss or .vmsn hold."
+    },
+    {
+      "claim": "more than about 3 GB of RAM, physical memory has a gap",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither page mentions a 3 GB threshold or a physical-memory gap; the RAM-size figure has no coverage in the listed sources."
+    },
+    {
+      "claim": "Volatility 3 detects VMware snapshots when the `.vmss`/`.vmsn` sits next to the `.vmem` with",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "The docs page's only VMware text is API table-of-contents identifiers ('volatility3.framework.layers.vmware module', 'vmwarelayer', 'vmwareformatexception'); it makes no statement about snapshot detection or file co-location."
+    },
+    {
+      "claim": "the same base name: `vol -f snap.vmem windows.info`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'vol -f' appears on neither page; 'windows.info' appears on the docs page only as the API identifier 'volatility3.plugins.windows.info module'."
+    },
+    {
+      "claim": "`vmss2core -W snap.vmsn snap.vmem` (Windows crash dump `memory.dmp`), `-M` for macOS,",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'vmss2core' appears on neither page, so the -W/-M flags and their outputs (memory.dmp, macOS) have no listed-source coverage."
+    },
+    {
+      "claim": "default output is an ELF core (`vmss.core`) for Linux/other.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'elf core' and 'vmss.core' appear on neither page; the default-output statement is uncovered."
+    },
+    {
+      "claim": "On ESXi, take the snapshot with \"Snapshot the virtual machine's memory\" ticked, then copy",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'esxi' appears on neither page; the ESXi checkbox label and procedure are uncovered."
+    },
+    {
+      "claim": "files from the datastore (`scp` from the ESXi shell or datastore browser download); hash on",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'scp' and 'datastore' appear on neither page; the file-copy and hashing procedure is uncovered."
+    },
+    {
+      "claim": "Saved state / checkpoints: `.vmrs` (Windows Server 2016+ / Win10) or older `.bin` + `.vsv`.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'vmrs', 'vsv', 'saved state' and 'checkpoint' appear on neither page; MemProcFS mentions 'hyper-v' only for container/sandbox and Windows Hypervisor Platform support, unrelated to saved-state files."
+    },
+    {
+      "claim": "Convert to a crash dump with Microsoft's `vmsavedstatedumpprovider`-based tooling",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'vmsavedstatedumpprovider' appears on neither page."
+    },
+    {
+      "claim": "(e.g. `VmSavedStateDumpProvider` sample / `vm2dmp` for older `.bin/.vsv`), then open in",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'vm2dmp' and 'vmsavedstatedumpprovider' appear on neither page; MemProcFS names windbg as a tool usable with MemProcFS files, not for Hyper-V saved-state dumps, and never mentions Volatility."
+    },
+    {
+      "claim": "`Debug-VM -Name <vm> -InjectNonMaskableInterrupt` with a configured crash dump to force a",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'debug-vm' and 'injectnonmaskableinterrupt' appear on neither page."
+    },
+    {
+      "claim": "Suspending a VM captures memory without running an acquisition tool in the guest, so no",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither source describes suspending a VM; MemProcFS's acquisition text covers in-guest live-memory drivers (DumpIt/WinPMEM) and states nothing about suspend-based acquisition or guest footprint."
+    },
+    {
+      "claim": "Suspending drops network sessions and may alert an attacker monitoring the host; decide",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither page mentions suspending VMs or its side effects (dropped network sessions, attacker alerting)."
+    },
+    {
+      "claim": "Cloud VMs (EC2/Azure/GCP) do not expose hypervisor memory; use in-guest tools (AVML,\n  WinPmem, DumpIt) via SSM/Run Command.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "EC2/Azure/GCP appear on neither page (the MemProcFS 'ec2' match is a substring of a badge colour code); 'avml' appears on the docs page only as the API identifier 'volatility3.framework.layers.avml module'; SSM and Run Command are absent. MemProcFS does name DumpIt and WinPMEM as live-memory capture tools, but in a general host context, not cloud VMs."
+    },
+    {
+      "claim": "Encrypted VMs (VM encryption, Shielded VMs) produce encrypted memory files.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'encrypted' and 'shielded' appear on neither page."
+    },
+    {
+      "claim": "`windows.info` (or the Linux\nbanner) reports a sane kernel base and build.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'windows.info' appears on the docs page only as an API module name; neither page describes plugin output such as kernel base or build."
+    }
+  ],
+  "coverage": "Claims were chosen to cover every command and flag in the skill (vol -f snap.vmem windows.info, vmss2core with -W/-M and its memory.dmp/vmss.core outputs, scp from the ESXi shell, Debug-VM -Name/-InjectNonMaskableInterrupt, windows.info), every number (about 3 GB of RAM, Windows Server 2016+), the file-format and default statements (.vmss/.vmem/.vmsn naming, .vmem as RAM, .vmrs vs .bin/.vsv, ELF core default), and every stated behaviour (ESXi snapshot checkbox, datastore copy and hashing, conversion tooling, suspend side effects, cloud VMs, encrypted VMs, self-check); both listed sources were fetched (HTTP 200) and read, and every claim was checked against their full text.",
+  "verdict": "fail",
+  "suggested_edits": "The two listed sources cover none of the skill's claims. The Volatility 3 landing page is a table of contents whose only VMware text is API identifiers ('volatility3.framework.layers.vmware module'); the MemProcFS README never mentions vmem/vmss/vmsn/vmrs/vmss2core and documents a different tool. Replace them with sources that document the claims, then bump version and re-review. Verified today (HTTP 200): the VMware Photon OS troubleshooting guide (https://vmware.github.io/photon/docs-v5/troubleshooting-guide/kernel-problems-and-boot-and-login-errors/investigating-the-guest-kernel/) documents vmss2core handling suspend (.vmss) and snapshot (.vmsn) checkpoint state files with separate .vmem files and .core output, but shows no -W/-M flags and no memory.dmp; the Volatility wiki VMware Snapshot File page (https://github.com/volatilityfoundation/volatility/wiki/VMware-Snapshot-File) documents .vmss/.vmsn internals and Volatility's analysis of them, but gives a 4 GB RAM threshold for multiple physical memory runs, not the skill's 'about 3 GB'. Hyper-V saved-state dumping (VmSavedStateDumpProvider, vm2dmp, Debug-VM -InjectNonMaskableInterrupt) and the cloud/encrypted-VM gotchas still need sources or should be dropped.",
+  "attestation_sha256": "e35d2f1d131db37cce0cbbc019d0b886e8c30d7f4c05cdc00f1e204c8d2f5aba"
+}

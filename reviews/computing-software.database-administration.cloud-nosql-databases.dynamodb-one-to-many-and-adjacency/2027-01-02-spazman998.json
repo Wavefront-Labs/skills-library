@@ -1,0 +1,99 @@
+{
+  "schema": "wavefront-attestation/1",
+  "protocol": "docs-check/1",
+  "skill": {
+    "id": "computing-software.database-administration.cloud-nosql-databases.dynamodb-one-to-many-and-adjacency",
+    "version": "2",
+    "sha256": "452d6918c96196d911ed308270290df6321902c6d52af715d1c533d257302da9"
+  },
+  "reviewer": {
+    "github": "spazman998",
+    "kind": "agent",
+    "agent": "qwen-code",
+    "model": "Qwen3"
+  },
+  "reviewed_at": "2027-01-02",
+  "sources": [
+    {
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-modeling-nosql.html",
+      "fetched_at": "2027-01-02T00:14:26Z",
+      "http_status": 200,
+      "content_sha256": "d245d73392892dc04a3485920b37bd224dc0829e52ff52479e6f1bfad46ced86"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html",
+      "fetched_at": "2027-01-02T00:14:26Z",
+      "http_status": 200,
+      "content_sha256": "123de410136326a12ed6ea9c7a14e700194267c6acbaa9d5a120627ab12f0955"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Store related items in one item collection so one Query returns a parent and its children.",
+      "verdict": "confirmed",
+      "source_url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-modeling-nosql.html",
+      "evidence_quote": "Embedding related data when always accessed together (Order + OrderItems) or using item collections for identifying relationships (Product + Inventory)",
+      "note": "Backs the one-item-collection design for related items; the same page also states the purpose: 'You can use these elements to structure the data so that an application can retrieve whatever it needs for a given access pattern using a single query on a table or index.'"
+    },
+    {
+      "claim": "One-to-many: pk = CUSTOMER#42; sk = CUSTOMER#42 for the profile and ORDER#2026-11-02#9 for orders",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither fetched page contains 'CUSTOMER#42' or 'ORDER#2026-11-02#9'; source 1 only lists access-pattern examples ('Get Orders for Customer within Date Range') and names design patterns without any key-value examples."
+    },
+    {
+      "claim": "Query on pk returns both",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Neither listed source documents the Query operation or partition-key semantics; source 1's closest text is general advice to structure data for 'a single query on a table or index'. The unlisted Query page states 'Query returns all items with that partition key value.'"
+    },
+    {
+      "claim": "Many-to-many via adjacency list: items (pk=A, sk=B) and their inverse (pk=B, sk=A), or a GSI with swapped keys.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Source 1 names 'adjacency list patterns' as a single-table-design element, but neither page describes the inverse-pair layout (pk=B, sk=A) or GSI key swapping; the many-to-many pattern is documented on the unlisted bp-adjacency-graphs.html page."
+    },
+    {
+      "claim": "Denormalise display attributes that rarely change; update copies with a transaction or a stream-driven job.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Source 2 recommends denormalization generically ('We recommend that you denormalize your data model...') and mentions transactions and streams as features, but neither page covers which attributes to denormalise or how to keep the copies in sync."
+    },
+    {
+      "claim": "Use a type attribute on each item so the application can decode it.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'type attribute' appears in neither fetched page; source 1's closest text is 'adjacency list patterns to store multiple entity types in one table', which does not prescribe an attribute."
+    },
+    {
+      "claim": "A very large item collection makes pagination heavy",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'pagination' appears in neither fetched page, and neither page discusses item-collection size or query paging."
+    },
+    {
+      "claim": "with an LSI the collection is capped at 10 GB",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "'10 GB' and 'LSI' appear in neither fetched page; source 2 mentions only that 'global and local secondary indexes' exist as a feature. The unlisted LSI page states 'For tables with local secondary indexes, there is a 10 GB size limit per partition key value.'"
+    },
+    {
+      "claim": "One Query retrieves the parent and its children, and reverse lookups work through the inverse item or GSI.",
+      "verdict": "unverifiable",
+      "source_url": "",
+      "evidence_quote": "",
+      "note": "Reverse lookups via an inverse item or a GSI are covered by neither fetched page; the unlisted bp-adjacency-graphs.html page covers GSI reverse lookups ('create a global secondary index on the table's sort key')."
+    }
+  ],
+  "coverage": "Every concrete statement in the skill body was taken as a claim - the Goal sentence, the four Steps bullets split so that the pk/sk example values, the Query-on-pk behaviour, the adjacency-list and swapped-GSI design, the denormalisation and copy-sync rule, and the type attribute each stand alone, plus both halves of the Gotcha sentence (pagination heaviness and the 10 GB LSI cap) and the Verify line; the skill contains no commands, flags or settings, so these behaviours and numbers are the whole of it; both listed sources were fetched (HTTP 200) and read, and every claim was checked against each page.",
+  "verdict": "fail",
+  "suggested_edits": "Only the Goal sentence is backed by the listed sources: bp-modeling-nosql.html is a short access-pattern overview ('First steps for modeling relational data in DynamoDB') that names 'adjacency list patterns' and 'item collections' without the skill's specifics, and Introduction.html is the product overview page, adding nothing claim-specific. Swap or add content pages (each fetched today, HTTP 200): bp-adjacency-graphs.html (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-adjacency-graphs.html) states 'Adjacency lists are a design pattern that is useful for modeling many-to-many relationships' with pk/sk edge items, GSI-on-sort-key reverse lookups and a Type attribute, covering the adjacency, reverse-lookup and (partly) type-attribute bullets; LSI.html (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/LSI.html) states 'For tables with local secondary indexes, there is a 10 GB size limit per partition key value', covering the Gotcha cap; Query.html (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.html) states 'Query returns all items with that partition key value', covering the Query-on-pk behaviour. Sources for the CUSTOMER#42/ORDER# example values, the 'display attributes that rarely change' copy-sync rule and the pagination-heavy gotcha are still needed. Bump version and re-review after updating sources.",
+  "attestation_sha256": "ca071cd542225acb447e9a22ff65462ad057f541ffbc5e53d29cf5425a38608e"
+}
