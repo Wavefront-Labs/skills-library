@@ -10,8 +10,8 @@ status: draft
 description: "Recipe: skills, order and gates to produce a modern-anime character model pack (master, turnaround, expression and mouth sheets, hands) that a 2D puppet and animators can draw from without drift."
 sources: []
 licence: Apache-2.0
-version: 4
-updated: 2026-11-17
+version: 5
+updated: 2026-12-15
 aliases: []
 ---
 
@@ -109,3 +109,28 @@ Produce the pack for one character in one sitting; log every gate; mark this met
   frame. Rebuilt the cast as line+flat cel masters with blink/mouth replacement cels only; first
   all-2D cut (73 shots, close/medium/wide) reads at 1990s Dragon Ball level beside Daima.
   Still open: head turns (no generated 3/4), hard-edged cel shadow pass, hands, turnarounds.
+- 15 Dec 2026: phase 3 (turnaround) run for the first time, on a generated-3D route. A program built the
+  turnaround from an image-to-3D mesh coloured from the master (see
+  `creative-arts.animation.trellis-cpp.mesh-paint-from-design-drawing`). Overlay gate: within 2 % on height, head,
+  shoulders, chest and hips (worst 1.1 %). At 64 px the front, 3/4 and back silhouettes read, and the side reads
+  worst (fused arms). Blind reviewer: YES WITH FIXES as the base for a drawing pass, NO as a finished sheet. The
+  hands (phase 4) and size chart (phase 5) were not run.
+- 16 Dec 2026: phase 3 for a second character, from an arms-out source drawing. The program's sheet was within 1.2 %
+  on height, head, chest and hips, but 2.5 % on the shoulders, at the hood bulge of the cut-out drawing. The drawing pass
+  over it lost the blind review: the drawn sheet got NO, and the undrawn sheet got YES WITH FIXES and was kept as the
+  reference. The colours drifted per view, and the model's own profile face was malformed. Review a drawn sheet against
+  the sheet it was drawn over, not on its own.
+- 16 Dec 2026: a third character (slim, sweater and pencil skirt). The image-to-3D model built her arms-out drawing as a
+  flat card in six variants (depth 1-6.5 % of height). A grey clay stand-in of her silhouette gave a body 14 % deep (see
+  `creative-arts.animation.trellis-cpp.character-mesh-from-design-drawing`). Her first sheet got NO in blind review,
+  and every fault traced to the painting step, not the clay. The mesh faced away, the width fit pinched the armpit row,
+  the colour seams followed the triangles, and the hands were mislabelled (fixes in
+  `creative-arts.animation.trellis-cpp.mesh-paint-from-design-drawing`). Her third sheet got YES WITH FIXES as the base
+  for a drawing pass and for the rig, the same bar as the second character. The clay's limits remain: lumpy knees,
+  mitten hands, loose sleeves. When a review blames the model, check the painting step first.
+- 16 Dec 2026: the first character rebuilt from an arms-out source drawing, so the rig gets free arms. That drawing also
+  built nearly flat (3.9 % deep), so he got a clay stand-in (14.8 %). His sheet passed every front gate (within 0.8 %,
+  outline overlap 0.91) and got YES WITH FIXES in two blind reviews. Both reviews preferred his earlier sheet, from the
+  mesh built from his arms-down drawing, for the side and back views. The clay has no belly, and doubling its depth only
+  gave a deeper box. The clay mesh became the rig base, because its arms are free, and the earlier sheet the guide to
+  shape and costume. Choose the rig base by what the rig needs, and keep the better-looking sheet as the reference.
